@@ -13,7 +13,6 @@
     "         retired     -> hidden everywhere; the record is kept so it can be revived",
     "An album section is hidden automatically when it has no live or coming-soon products."
   ],
-
   "albums": [
     {
       "id": "great-peace",
@@ -44,31 +43,32 @@
       "sortOrder": 4
     }
   ],
-
   "products": [
     {
       "id": "gp-halftone-tee",
       "album": "great-peace",
-      "name": "Halftone Tee",
+      "name": "Halftone Tee — Front & Back",
       "price": "$35.00",
       "description": "Black tee, front and back. One gold screen, verse on the back.",
       "images": [
-        "/site-img/merch/great-peace/halftone-tee-front.webp",
-        "/site-img/merch/great-peace/halftone-tee-back.webp"
+        "/site-img/merch/great-peace/halftone-tee-front-printful.webp",
+        "/site-img/merch/great-peace/halftone-tee-back-printful.webp"
       ],
-      "etsyUrl": "",
-      "status": "coming-soon",
+      "etsyUrl": "https://www.etsy.com/listing/4626893305/sanc-great-peace-tee-gold-halftone-album",
+      "status": "live",
       "sortOrder": 1
     },
     {
       "id": "gp-front-only-tee",
       "album": "great-peace",
-      "name": "Front-Only Tee",
+      "name": "Halftone Tee — Front Print",
       "price": "$29.00",
       "description": "Black tee, front print only, with the verse set under the art.",
-      "images": ["/site-img/merch/great-peace/front-only-tee.webp"],
-      "etsyUrl": "",
-      "status": "coming-soon",
+      "images": [
+        "/site-img/merch/great-peace/front-only-tee-printful.webp"
+      ],
+      "etsyUrl": "https://www.etsy.com/listing/4626899257/sanc-great-peace-tee-gold-halftone-album",
+      "status": "live",
       "sortOrder": 2
     },
     {
@@ -77,20 +77,24 @@
       "name": "Cream Tee",
       "price": "$29.00",
       "description": "Cream tee, single dark ink, front print only.",
-      "images": ["/site-img/merch/great-peace/cream-tee.webp"],
-      "etsyUrl": "",
-      "status": "coming-soon",
+      "images": [
+        "/site-img/merch/great-peace/cream-tee-printful.webp"
+      ],
+      "etsyUrl": "https://www.etsy.com/listing/4626912224/sanc-great-peace-cream-tee-halftone",
+      "status": "live",
       "sortOrder": 3
     },
     {
       "id": "gp-black-tote",
       "album": "great-peace",
       "name": "Black Tote",
-      "price": "",
+      "price": "$26.00",
       "description": "Black cotton tote, 15 x 16 in, one gold screen.",
-      "images": ["/site-img/merch/great-peace/black-tote.webp"],
-      "etsyUrl": "",
-      "status": "coming-soon",
+      "images": [
+        "/site-img/merch/great-peace/black-tote-printful.webp"
+      ],
+      "etsyUrl": "https://www.etsy.com/listing/4626915736/sanc-great-peace-tote-bag-gold-halftone",
+      "status": "live",
       "sortOrder": 4
     },
     {
@@ -99,23 +103,26 @@
       "name": "Sticker Sheet",
       "price": "",
       "description": "A5 kiss-cut sheet. Three stickers: cover, logo, mark.",
-      "images": ["/site-img/merch/great-peace/sticker-sheet.webp"],
-      "etsyUrl": "",
-      "status": "coming-soon",
+      "images": [
+        "/site-img/merch/great-peace/sticker-sheet-printful.webp"
+      ],
+      "etsyUrl": "https://www.etsy.com/listing/4626915539/sanc-great-peace-sticker-sheet-gold",
+      "status": "live",
       "sortOrder": 5
     },
     {
       "id": "gp-poster",
       "album": "great-peace",
       "name": "18 x 24 Poster",
-      "price": "",
+      "price": "$17.50",
       "description": "Matte poster, full-colour watercolour inside a gold keyline.",
-      "images": ["/site-img/merch/great-peace/poster.webp"],
-      "etsyUrl": "",
-      "status": "coming-soon",
+      "images": [
+        "/site-img/merch/great-peace/poster-printful.webp"
+      ],
+      "etsyUrl": "https://www.etsy.com/listing/4626923088/sanc-great-peace-poster-18x24-watercolor",
+      "status": "live",
       "sortOrder": 6
     },
-
     {
       "id": "gp-tee-2025",
       "album": "great-peace",
@@ -144,14 +151,15 @@
       "status": "retired",
       "sortOrder": 90
     },
-
     {
       "id": "ate-cd",
       "album": "able-to-enable",
       "name": "Able to Enable - Physical CD",
       "price": "$10.00",
       "description": "Limited stock &middot; Ships from Poughkeepsie, NY",
-      "images": ["/site-img/merch/able-to-enable-cd.webp"],
+      "images": [
+        "/site-img/merch/able-to-enable-cd.webp"
+      ],
       "etsyUrl": "https://www.etsy.com/listing/4511338015/able-to-enable-physical-cd",
       "status": "live",
       "sortOrder": 1
@@ -170,14 +178,15 @@
       "status": "retired",
       "sortOrder": 90
     },
-
     {
       "id": "sanc-tee",
       "album": "sanc",
       "name": "SANC T-Shirt",
       "price": "$23.00",
       "description": "Official SANC logo tee",
-      "images": ["/site-img/merch/sanc-tee.webp"],
+      "images": [
+        "/site-img/merch/sanc-tee.webp"
+      ],
       "etsyUrl": "https://www.etsy.com/listing/4511345620/sanc-tee",
       "status": "retired",
       "sortOrder": 90
@@ -188,7 +197,9 @@
       "name": "SANC Tank",
       "price": "$26.50",
       "description": "Official SANC logo tank",
-      "images": ["/site-img/merch/sanc-tank.webp"],
+      "images": [
+        "/site-img/merch/sanc-tank.webp"
+      ],
       "etsyUrl": "https://www.etsy.com/listing/4511343563/sanc-tank",
       "status": "retired",
       "sortOrder": 91
@@ -199,7 +210,9 @@
       "name": "SANC Trucker Cap",
       "price": "$23.50",
       "description": "Embroidered SANC logo",
-      "images": ["/site-img/merch/trucker-cap.webp"],
+      "images": [
+        "/site-img/merch/trucker-cap.webp"
+      ],
       "etsyUrl": "https://www.etsy.com/listing/4511326298/trucker-cap",
       "status": "retired",
       "sortOrder": 92
