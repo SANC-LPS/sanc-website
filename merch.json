@@ -1,0 +1,208 @@
+{
+  "_README": [
+    "Single source of truth for the merch page. Edit this file, nothing else.",
+    "Run `npm run build:merch` (Netlify runs it automatically) to regenerate merch/index.html.",
+    "",
+    "album:   id | title | year (null = no year shown) | cover | sortOrder",
+    "product: id | album (an album id) | name | price (display string, '' = hidden)",
+    "         | description (may contain inline HTML) | images (1 = static, 2 = front/back flip)",
+    "         | etsyUrl ('' = no Buy button) | status (live | coming-soon | retired) | sortOrder",
+    "",
+    "status:  live        -> shows, Buy button links to etsyUrl",
+    "         coming-soon -> shows, 'Coming soon' label instead of a Buy button",
+    "         retired     -> hidden everywhere; the record is kept so it can be revived",
+    "An album section is hidden automatically when it has no live or coming-soon products."
+  ],
+
+  "albums": [
+    {
+      "id": "great-peace",
+      "title": "Great Peace",
+      "year": 2025,
+      "cover": "/site-img/great-peace.jpg",
+      "sortOrder": 1
+    },
+    {
+      "id": "pilgrims-progress",
+      "title": "Pilgrim's Progress",
+      "year": 2023,
+      "cover": "/site-img/pilgrims-progress.jpg",
+      "sortOrder": 2
+    },
+    {
+      "id": "able-to-enable",
+      "title": "Able to Enable",
+      "year": 2015,
+      "cover": "/site-img/able-to-enable.jpg",
+      "sortOrder": 3
+    },
+    {
+      "id": "sanc",
+      "title": "SANC",
+      "year": null,
+      "cover": "/site-img/og-sanc.jpg",
+      "sortOrder": 4
+    }
+  ],
+
+  "products": [
+    {
+      "id": "gp-halftone-tee",
+      "album": "great-peace",
+      "name": "Halftone Tee",
+      "price": "$35.00",
+      "description": "Black tee, front and back. One gold screen, verse on the back.",
+      "images": [
+        "/site-img/merch/great-peace/halftone-tee-front.webp",
+        "/site-img/merch/great-peace/halftone-tee-back.webp"
+      ],
+      "etsyUrl": "",
+      "status": "coming-soon",
+      "sortOrder": 1
+    },
+    {
+      "id": "gp-front-only-tee",
+      "album": "great-peace",
+      "name": "Front-Only Tee",
+      "price": "$29.00",
+      "description": "Black tee, front print only, with the verse set under the art.",
+      "images": ["/site-img/merch/great-peace/front-only-tee.webp"],
+      "etsyUrl": "",
+      "status": "coming-soon",
+      "sortOrder": 2
+    },
+    {
+      "id": "gp-cream-tee",
+      "album": "great-peace",
+      "name": "Cream Tee",
+      "price": "$29.00",
+      "description": "Cream tee, single dark ink, front print only.",
+      "images": ["/site-img/merch/great-peace/cream-tee.webp"],
+      "etsyUrl": "",
+      "status": "coming-soon",
+      "sortOrder": 3
+    },
+    {
+      "id": "gp-black-tote",
+      "album": "great-peace",
+      "name": "Black Tote",
+      "price": "",
+      "description": "Black cotton tote, 15 x 16 in, one gold screen.",
+      "images": ["/site-img/merch/great-peace/black-tote.webp"],
+      "etsyUrl": "",
+      "status": "coming-soon",
+      "sortOrder": 4
+    },
+    {
+      "id": "gp-sticker-sheet",
+      "album": "great-peace",
+      "name": "Sticker Sheet",
+      "price": "",
+      "description": "A5 kiss-cut sheet. Three stickers: cover, logo, mark.",
+      "images": ["/site-img/merch/great-peace/sticker-sheet.webp"],
+      "etsyUrl": "",
+      "status": "coming-soon",
+      "sortOrder": 5
+    },
+    {
+      "id": "gp-poster",
+      "album": "great-peace",
+      "name": "18 x 24 Poster",
+      "price": "",
+      "description": "Matte poster, full-colour watercolour inside a gold keyline.",
+      "images": ["/site-img/merch/great-peace/poster.webp"],
+      "etsyUrl": "",
+      "status": "coming-soon",
+      "sortOrder": 6
+    },
+
+    {
+      "id": "gp-tee-2025",
+      "album": "great-peace",
+      "name": "Great Peace T-Shirt",
+      "price": "$41.50",
+      "description": "Art by <a href=\"https://www.instagram.com/jennycsweeneyart/\" target=\"_blank\" rel=\"noopener\">Jenny C. Sweeney</a>",
+      "images": [
+        "/site-img/merch/great-peace-tee-front.webp",
+        "/site-img/merch/great-peace-tee-back.webp"
+      ],
+      "etsyUrl": "https://www.etsy.com/listing/4511320601/great-peace-tee",
+      "status": "retired",
+      "sortOrder": 90
+    },
+    {
+      "id": "pp-tee",
+      "album": "pilgrims-progress",
+      "name": "Pilgrim's Progress T-Shirt",
+      "price": "$31.00",
+      "description": "Art by <a href=\"https://www.instagram.com/jennycsweeneyart/\" target=\"_blank\" rel=\"noopener\">Jenny C. Sweeney</a>",
+      "images": [
+        "/site-img/merch/pilgrims-progress-tee-front.webp",
+        "/site-img/merch/pilgrims-progress-tee-back.webp"
+      ],
+      "etsyUrl": "https://www.etsy.com/listing/4511202733/pilgrims-progress-tee",
+      "status": "retired",
+      "sortOrder": 90
+    },
+
+    {
+      "id": "ate-cd",
+      "album": "able-to-enable",
+      "name": "Able to Enable - Physical CD",
+      "price": "$10.00",
+      "description": "Limited stock &middot; Ships from Poughkeepsie, NY",
+      "images": ["/site-img/merch/able-to-enable-cd.webp"],
+      "etsyUrl": "https://www.etsy.com/listing/4511338015/able-to-enable-physical-cd",
+      "status": "live",
+      "sortOrder": 1
+    },
+    {
+      "id": "ate-tee",
+      "album": "able-to-enable",
+      "name": "Able to Enable T-Shirt",
+      "price": "$34.50",
+      "description": "Art by <a href=\"https://www.facebook.com/jennifer.giammatteo\" target=\"_blank\" rel=\"noopener\">Jennifer Giammatteo</a>",
+      "images": [
+        "/site-img/merch/able-to-enable-tee-front.webp",
+        "/site-img/merch/able-to-enable-tee-back.webp"
+      ],
+      "etsyUrl": "https://www.etsy.com/listing/4511294273/able-to-enable-t-shirt",
+      "status": "retired",
+      "sortOrder": 90
+    },
+
+    {
+      "id": "sanc-tee",
+      "album": "sanc",
+      "name": "SANC T-Shirt",
+      "price": "$23.00",
+      "description": "Official SANC logo tee",
+      "images": ["/site-img/merch/sanc-tee.webp"],
+      "etsyUrl": "https://www.etsy.com/listing/4511345620/sanc-tee",
+      "status": "retired",
+      "sortOrder": 90
+    },
+    {
+      "id": "sanc-tank",
+      "album": "sanc",
+      "name": "SANC Tank",
+      "price": "$26.50",
+      "description": "Official SANC logo tank",
+      "images": ["/site-img/merch/sanc-tank.webp"],
+      "etsyUrl": "https://www.etsy.com/listing/4511343563/sanc-tank",
+      "status": "retired",
+      "sortOrder": 91
+    },
+    {
+      "id": "sanc-trucker-cap",
+      "album": "sanc",
+      "name": "SANC Trucker Cap",
+      "price": "$23.50",
+      "description": "Embroidered SANC logo",
+      "images": ["/site-img/merch/trucker-cap.webp"],
+      "etsyUrl": "https://www.etsy.com/listing/4511326298/trucker-cap",
+      "status": "retired",
+      "sortOrder": 92
+    }
+  ]
+}

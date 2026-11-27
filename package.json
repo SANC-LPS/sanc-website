@@ -4,5 +4,9 @@
   "devDependencies": {
     "@11ty/eleventy": "^3.0.0",
     "markdown-it": "^15.0.2"
+  },
+  "scripts": {
+    "build:merch": "node build-merch.js",
+    "build": "node build-merch.js && npx @11ty/eleventy"
   }
 }

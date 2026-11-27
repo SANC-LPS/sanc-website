@@ -7,12 +7,12 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/site-img/favicon-32.png">
 <link rel="icon" href="/site-img/favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" sizes="180x180" href="/site-img/apple-touch-icon.png">
-<meta name="description" content="Official Second Adam &amp; the New Creations merch: album tees, logo tee and tank, trucker cap, and the Able to Enable CD.">
+<meta name="description" content="Official Second Adam &amp; the New Creations merch, grouped by release: the Great Peace line and the Able to Enable CD.">
 <link rel="canonical" href="https://secondadamnewcreations.com/merch/">
 <meta property="og:site_name" content="Second Adam &amp; the New Creations">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Merch &mdash; Second Adam &amp; the New Creations">
-<meta property="og:description" content="Official Second Adam &amp; the New Creations merch: album tees, logo tee and tank, trucker cap, and the Able to Enable CD.">
+<meta property="og:description" content="Official Second Adam &amp; the New Creations merch, grouped by release: the Great Peace line and the Able to Enable CD.">
 <meta property="og:url" content="https://secondadamnewcreations.com/merch/">
 <meta property="og:image" content="https://secondadamnewcreations.com/site-img/og-sanc.jpg">
 <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="Second Adam &amp; the New Creations merch">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Merch &mdash; Second Adam &amp; the New Creations">
-<meta name="twitter:description" content="Official Second Adam &amp; the New Creations merch: album tees, logo tee and tank, trucker cap, and the Able to Enable CD.">
+<meta name="twitter:description" content="Official Second Adam &amp; the New Creations merch, grouped by release: the Great Peace line and the Able to Enable CD.">
 <meta name="twitter:image" content="https://secondadamnewcreations.com/site-img/og-sanc.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Special+Elite&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <style>
@@ -51,13 +51,22 @@
   .merch-header h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3rem, 8vw, 6rem); color: var(--gold); letter-spacing: 0.12em; line-height: 1; }
   .merch-header .sub { font-family: 'Special Elite', cursive; font-size: 0.65rem; letter-spacing: 0.3em; color: var(--muted); text-transform: uppercase; margin-top: 0.5rem; }
 
-  .merch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2px; max-width: 1200px; margin: 0 auto; padding: 3rem 2rem; }
+  /* One section per release. */
+  .album-section { max-width: 1200px; margin: 0 auto; padding: 3rem 2rem 1rem; }
+  .album-section + .album-section { border-top: 1px solid rgba(232,184,75,0.1); }
+  .album-head { display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1.75rem; }
+  .album-cover { width: 120px; height: 120px; object-fit: cover; flex: none; border: 1px solid rgba(232,184,75,0.25); }
+  .album-meta h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(1.8rem, 4vw, 2.6rem); color: var(--gold); letter-spacing: 0.1em; line-height: 1; font-weight: 400; }
+  .album-year { font-family: 'Special Elite', cursive; font-size: 0.65rem; letter-spacing: 0.25em; color: var(--muted); margin-top: 0.5rem; }
+
+  .merch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2px; }
 
   .product-card { background: var(--charcoal); position: relative; overflow: hidden; transition: transform 0.3s ease; }
   .product-card:hover { transform: translateY(-4px); }
 
   /* Flip container */
-  .product-art { width: 100%; aspect-ratio: 1; position: relative; cursor: pointer; }
+  .product-art { width: 100%; aspect-ratio: 1; position: relative; }
+  .product-art[onclick] { cursor: pointer; }
   .product-art .flip-inner { width: 100%; height: 100%; position: relative; transition: opacity 0.3s ease; }
   .product-art img { width: 100%; height: 100%; object-fit: cover; display: block; position: absolute; top: 0; left: 0; transition: opacity 0.4s ease; }
   .product-art img.back { opacity: 0; }
@@ -79,25 +88,36 @@
     pointer-events: none;
   }
 
-  .product-info { padding: 1.25rem 1.5rem 1.5rem; border-top: 1px solid rgba(232,184,75,0.1); }
+  /* Column layout so every card's CTA lines up, whatever the copy length. */
+  .product-card { display: flex; flex-direction: column; }
+  .product-info { padding: 1.25rem 1.5rem 1.5rem; border-top: 1px solid rgba(232,184,75,0.1); flex: 1; display: flex; flex-direction: column; }
+  .product-price { margin-top: auto; }
   .product-category { font-family: 'Special Elite', cursive; font-size: 0.65rem; letter-spacing: 0.2em; color: var(--gold); text-transform: uppercase; margin-bottom: 0.4rem; }
   .product-name { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--parchment); margin-bottom: 0.5rem; }
   .product-credit { font-family: 'IM Fell English', serif; font-style: italic; font-size: 0.78rem; color: var(--muted); margin-bottom: 1.1rem; line-height: 1.5; }
   .product-credit a { color: var(--amber); text-decoration: none; border-bottom: 1px solid rgba(200,135,42,0.3); transition: color 0.2s; }
   .product-credit a:hover { color: var(--gold); }
   .product-price { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; color: var(--gold); letter-spacing: 0.05em; margin-bottom: 1rem; }
+  /* No price yet: a spacer keeps the CTA on the same baseline as priced cards. */
+  .price-tbd { margin-top: auto; }
 
   .btn-buy { display: block; width: 100%; padding: 0.75rem 1rem; background: transparent; border: 1px solid var(--gold); color: var(--gold); font-family: 'Special Elite', cursive; font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; text-align: center; text-decoration: none; cursor: pointer; transition: background 0.2s, color 0.2s; }
   .btn-buy:hover { background: var(--gold); color: var(--ink); }
 
-  .merch-footer { text-align: center; padding: 2rem 2rem 4rem; border-top: 1px solid rgba(232,184,75,0.1); }
+  /* Coming soon: same footprint as the Buy button, but inert. */
+  .btn-soon { display: block; width: 100%; padding: 0.75rem 1rem; border: 1px dashed rgba(138,128,112,0.6); color: var(--muted); font-family: 'Special Elite', cursive; font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; text-align: center; }
+
+  .merch-footer { text-align: center; padding: 2rem 2rem 4rem; border-top: 1px solid rgba(232,184,75,0.1); margin-top: 2rem; }
   .merch-footer p { font-family: 'IM Fell English', serif; font-style: italic; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem; }
   .merch-footer a { font-family: 'Special Elite', cursive; font-size: 0.7rem; letter-spacing: 0.15em; color: var(--gold); text-decoration: none; }
 
   @media (max-width: 600px) {
     nav { padding: 1rem 1.25rem; }
     .nav-links { gap: 1rem; }
-    .merch-grid { padding: 2rem 1rem; gap: 1px; }
+    .album-section { padding: 2rem 1rem 0.5rem; }
+    .album-head { gap: 1rem; margin-bottom: 1.25rem; }
+    .album-cover { width: 84px; height: 84px; }
+    .merch-grid { gap: 1px; }
   }
 </style>
 </head>
@@ -121,131 +141,133 @@
   <p class="sub">Second Adam & the New Creations</p>
 </header>
 
-<div class="merch-grid">
-
-  <!-- Able to Enable Tee — with flip -->
+<section class="album-section" id="album-great-peace">
+  <header class="album-head">
+    <img class="album-cover" src="/site-img/great-peace.jpg" alt="Great Peace cover art" width="120" height="120" loading="lazy" decoding="async">
+    <div class="album-meta">
+      <h2>Great Peace</h2>
+      <p class="album-year">2025</p>
+    </div>
+  </header>
+  <div class="merch-grid">
   <div class="product-card">
     <div class="product-art" onclick="this.classList.toggle('showing-back')">
       <div class="flip-inner">
-        <img class="front" src="/site-img/merch/able-to-enable-tee-front.webp" alt="Able to Enable Tee Front" width="1000" height="1000">
-        <img class="back" src="/site-img/merch/able-to-enable-tee-back.webp" alt="Able to Enable Tee Back" width="1000" height="1000" loading="lazy" decoding="async">
+        <img class="front" src="/site-img/merch/great-peace/halftone-tee-front.webp" alt="Halftone Tee front" width="1000" height="1000" loading="lazy" decoding="async">
+        <img class="back" src="/site-img/merch/great-peace/halftone-tee-back.webp" alt="Halftone Tee back" width="1000" height="1000" loading="lazy" decoding="async">
       </div>
       <span class="flip-hint">Tap to flip</span>
     </div>
     <div class="product-info">
-      <p class="product-category">Able to Enable EP — 2015</p>
-      <p class="product-name">Able to Enable T-Shirt</p>
-      <p class="product-credit">Art by <a href="https://www.facebook.com/jennifer.giammatteo" target="_blank">Jennifer Giammatteo</a></p>
-      <p class="product-price">$34.50</p>
-      <a href="https://www.etsy.com/listing/4511294273/able-to-enable-t-shirt" target="_blank" class="btn-buy">Shop on Etsy →</a>
+      <p class="product-category">Great Peace &mdash; 2025</p>
+      <p class="product-name">Halftone Tee</p>
+      <p class="product-credit">Black tee, front and back. One gold screen, verse on the back.</p>
+      <p class="product-price">$35.00</p>
+      <p class="btn-soon">Coming soon</p>
     </div>
   </div>
-
-  <!-- Pilgrim's Progress Tee — with flip -->
-  <div class="product-card">
-    <div class="product-art" onclick="this.classList.toggle('showing-back')">
-      <div class="flip-inner">
-        <img class="front" src="/site-img/merch/pilgrims-progress-tee-front.webp" alt="Pilgrim's Progress Tee Front" width="1000" height="1000" loading="lazy" decoding="async">
-        <img class="back" src="/site-img/merch/pilgrims-progress-tee-back.webp" alt="Pilgrim's Progress Tee Back" width="1000" height="1000" loading="lazy" decoding="async">
-      </div>
-      <span class="flip-hint">Tap to flip</span>
-    </div>
-    <div class="product-info">
-      <p class="product-category">Pilgrim's Progress — 2023</p>
-      <p class="product-name">Pilgrim's Progress T-Shirt</p>
-      <p class="product-credit">Art by <a href="https://www.instagram.com/jennycsweeneyart/" target="_blank">Jenny C. Sweeney</a></p>
-      <p class="product-price">$31.00</p>
-      <a href="https://www.etsy.com/listing/4511202733/pilgrims-progress-tee" target="_blank" class="btn-buy">Shop on Etsy →</a>
-    </div>
-  </div>
-
-  <!-- Great Peace Tee — with flip -->
-  <div class="product-card">
-    <div class="product-art" onclick="this.classList.toggle('showing-back')">
-      <div class="flip-inner">
-        <img class="front" src="/site-img/merch/great-peace-tee-front.webp" alt="Great Peace Tee Front" width="1000" height="1000" loading="lazy" decoding="async">
-        <img class="back" src="/site-img/merch/great-peace-tee-back.webp" alt="Great Peace Tee Back" width="1000" height="1000" loading="lazy" decoding="async">
-      </div>
-      <span class="flip-hint">Tap to flip</span>
-    </div>
-    <div class="product-info">
-      <p class="product-category">Great Peace EP — 2025</p>
-      <p class="product-name">Great Peace T-Shirt</p>
-      <p class="product-credit">Art by <a href="https://www.instagram.com/jennycsweeneyart/" target="_blank">Jenny C. Sweeney</a></p>
-      <p class="product-price">$41.50</p>
-      <a href="https://www.etsy.com/listing/4511320601/great-peace-tee" target="_blank" class="btn-buy">Shop on Etsy →</a>
-    </div>
-  </div>
-
-  <!-- SANC Tee — no flip -->
   <div class="product-card">
     <div class="product-art">
       <div class="flip-inner">
-        <img class="front" src="/site-img/merch/sanc-tee.webp" alt="SANC Tee" width="1000" height="1000" loading="lazy" decoding="async">
+        <img class="front" src="/site-img/merch/great-peace/front-only-tee.webp" alt="Front-Only Tee" width="1000" height="1000" loading="lazy" decoding="async">
       </div>
     </div>
     <div class="product-info">
-      <p class="product-category">Logo</p>
-      <p class="product-name">SANC T-Shirt</p>
-      <p class="product-credit">Official SANC logo tee</p>
-      <p class="product-price">$23.00</p>
-      <a href="https://www.etsy.com/listing/4511345620/sanc-tee" target="_blank" class="btn-buy">Shop on Etsy →</a>
+      <p class="product-category">Great Peace &mdash; 2025</p>
+      <p class="product-name">Front-Only Tee</p>
+      <p class="product-credit">Black tee, front print only, with the verse set under the art.</p>
+      <p class="product-price">$29.00</p>
+      <p class="btn-soon">Coming soon</p>
     </div>
   </div>
-
-  <!-- SANC Tank — no flip -->
   <div class="product-card">
     <div class="product-art">
       <div class="flip-inner">
-        <img class="front" src="/site-img/merch/sanc-tank.webp" alt="SANC Tank" width="1000" height="1000" loading="lazy" decoding="async">
+        <img class="front" src="/site-img/merch/great-peace/cream-tee.webp" alt="Cream Tee" width="1000" height="1000" loading="lazy" decoding="async">
       </div>
     </div>
     <div class="product-info">
-      <p class="product-category">Logo</p>
-      <p class="product-name">SANC Tank</p>
-      <p class="product-credit">Official SANC logo tank</p>
-      <p class="product-price">$26.50</p>
-      <a href="https://www.etsy.com/listing/4511343563/sanc-tank" target="_blank" class="btn-buy">Shop on Etsy →</a>
+      <p class="product-category">Great Peace &mdash; 2025</p>
+      <p class="product-name">Cream Tee</p>
+      <p class="product-credit">Cream tee, single dark ink, front print only.</p>
+      <p class="product-price">$29.00</p>
+      <p class="btn-soon">Coming soon</p>
     </div>
   </div>
-
-  <!-- Trucker Cap — no flip -->
   <div class="product-card">
     <div class="product-art">
       <div class="flip-inner">
-        <img class="front" src="/site-img/merch/trucker-cap.webp" alt="SANC Trucker Cap" width="1000" height="1000" loading="lazy" decoding="async">
+        <img class="front" src="/site-img/merch/great-peace/black-tote.webp" alt="Black Tote" width="1000" height="1000" loading="lazy" decoding="async">
       </div>
     </div>
     <div class="product-info">
-      <p class="product-category">Headwear</p>
-      <p class="product-name">SANC Trucker Cap</p>
-      <p class="product-credit">Embroidered SANC logo</p>
-      <p class="product-price">$23.50</p>
-      <a href="https://www.etsy.com/listing/4511326298/trucker-cap" target="_blank" class="btn-buy">Shop on Etsy →</a>
+      <p class="product-category">Great Peace &mdash; 2025</p>
+      <p class="product-name">Black Tote</p>
+      <p class="product-credit">Black cotton tote, 15 x 16 in, one gold screen.</p>
+      <div class="price-tbd"></div>
+      <p class="btn-soon">Coming soon</p>
     </div>
   </div>
-
-  <!-- Physical CD — no flip -->
   <div class="product-card">
     <div class="product-art">
       <div class="flip-inner">
-        <img class="front" src="/site-img/merch/able-to-enable-cd.webp" alt="Able to Enable CD" width="1000" height="750" loading="lazy" decoding="async">
+        <img class="front" src="/site-img/merch/great-peace/sticker-sheet.webp" alt="Sticker Sheet" width="1000" height="1000" loading="lazy" decoding="async">
       </div>
     </div>
     <div class="product-info">
-      <p class="product-category">Able to Enable EP — 2015</p>
-      <p class="product-name">Able to Enable — Physical CD</p>
-      <p class="product-credit">Limited stock · Ships from Poughkeepsie, NY</p>
+      <p class="product-category">Great Peace &mdash; 2025</p>
+      <p class="product-name">Sticker Sheet</p>
+      <p class="product-credit">A5 kiss-cut sheet. Three stickers: cover, logo, mark.</p>
+      <div class="price-tbd"></div>
+      <p class="btn-soon">Coming soon</p>
+    </div>
+  </div>
+  <div class="product-card">
+    <div class="product-art">
+      <div class="flip-inner">
+        <img class="front" src="/site-img/merch/great-peace/poster.webp" alt="18 x 24 Poster" width="1000" height="1000" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="product-info">
+      <p class="product-category">Great Peace &mdash; 2025</p>
+      <p class="product-name">18 x 24 Poster</p>
+      <p class="product-credit">Matte poster, full-colour watercolour inside a gold keyline.</p>
+      <div class="price-tbd"></div>
+      <p class="btn-soon">Coming soon</p>
+    </div>
+  </div>
+  </div>
+</section>
+
+<section class="album-section" id="album-able-to-enable">
+  <header class="album-head">
+    <img class="album-cover" src="/site-img/able-to-enable.jpg" alt="Able to Enable cover art" width="120" height="120" loading="lazy" decoding="async">
+    <div class="album-meta">
+      <h2>Able to Enable</h2>
+      <p class="album-year">2015</p>
+    </div>
+  </header>
+  <div class="merch-grid">
+  <div class="product-card">
+    <div class="product-art">
+      <div class="flip-inner">
+        <img class="front" src="/site-img/merch/able-to-enable-cd.webp" alt="Able to Enable - Physical CD" width="1000" height="1000" loading="lazy" decoding="async">
+      </div>
+    </div>
+    <div class="product-info">
+      <p class="product-category">Able to Enable &mdash; 2015</p>
+      <p class="product-name">Able to Enable - Physical CD</p>
+      <p class="product-credit">Limited stock &middot; Ships from Poughkeepsie, NY</p>
       <p class="product-price">$10.00</p>
-      <a href="https://www.etsy.com/listing/4511338015/able-to-enable-physical-cd" target="_blank" class="btn-buy">Shop on Etsy →</a>
+      <a href="https://www.etsy.com/listing/4511338015/able-to-enable-physical-cd" target="_blank" rel="noopener" class="btn-buy">Shop on Etsy &rarr;</a>
     </div>
   </div>
-
-</div>
+  </div>
+</section>
 
 <div class="merch-footer">
   <p>Apparel fulfilled through Printful print-on-demand.</p>
-  <a href="https://etsy.com/shop/SANCMERCH" target="_blank">Visit the full shop at SANCMERCH ↗</a>
+  <a href="https://etsy.com/shop/SANCMERCH" target="_blank" rel="noopener">Visit the full shop at SANCMERCH ↗</a>
 </div>
 
 </body>

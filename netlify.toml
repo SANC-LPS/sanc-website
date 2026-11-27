@@ -1,5 +1,5 @@
 [build]
-  command = "npx @11ty/eleventy"
+  command = "node build-merch.js && npx @11ty/eleventy"
   publish = "."
 
 # ---------------------------------------------------------------------------
