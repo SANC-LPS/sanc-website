@@ -97,7 +97,7 @@
       "id": "gp-halftone-tee",
       "album": "great-peace",
       "name": "Halftone Tee — Front & Back",
-      "price": "$35.00",
+      "price": "$28.50",
       "description": "Black tee, front and back. One gold screen, verse on the back.",
       "images": [
         "/site-img/merch/great-peace/halftone-tee-front-printful.webp",
@@ -111,7 +111,7 @@
       "id": "gp-front-only-tee",
       "album": "great-peace",
       "name": "Halftone Tee — Front Print",
-      "price": "$29.00",
+      "price": "$27.00",
       "description": "Black tee, front print only, with the verse set under the art.",
       "images": [
         "/site-img/merch/great-peace/front-only-tee-printful.webp"
@@ -150,7 +150,7 @@
       "id": "gp-sticker-sheet",
       "album": "great-peace",
       "name": "Sticker Sheet",
-      "price": "",
+      "price": "$8.00",
       "description": "A5 kiss-cut sheet. Three stickers: cover, logo, mark.",
       "images": [
         "/site-img/merch/great-peace/sticker-sheet-printful.webp"
@@ -201,6 +201,33 @@
       "sortOrder": 90
     },
     {
+      "id": "ate-charcoal-tee",
+      "album": "able-to-enable",
+      "name": "Charcoal on Paper Tee",
+      "price": "$27.00",
+      "description": "The original charcoal cover drawing in one dark ink on an ivory Comfort Colors heavyweight tee. Front print.",
+      "images": [
+        "/site-img/merch/able-to-enable/ate-charcoal-tee-printful.webp"
+      ],
+      "etsyUrl": "https://www.etsy.com/listing/4627545222/sanc-able-to-enable-tee-charcoal-drawing",
+      "status": "live",
+      "sortOrder": 1
+    },
+    {
+      "id": "ate-xerox-tee",
+      "album": "able-to-enable",
+      "name": "Photocopy Zine Tee — Front & Back",
+      "price": "$28.50",
+      "description": "The cover drawing run through a photocopier, SANC stamp over the tree, track list on the back. One dark ink on a granite Comfort Colors heavyweight tee.",
+      "images": [
+        "/site-img/merch/able-to-enable/ate-xerox-tee-printful.webp",
+        "/site-img/merch/able-to-enable/ate-xerox-tee-back-printful.webp"
+      ],
+      "etsyUrl": "https://www.etsy.com/listing/4627549021/sanc-able-to-enable-tee-photocopy-zine",
+      "status": "live",
+      "sortOrder": 2
+    },
+    {
       "id": "ate-cd",
       "album": "able-to-enable",
       "name": "Able to Enable - Physical CD",
@@ -211,7 +238,7 @@
       ],
       "etsyUrl": "https://www.etsy.com/listing/4511338015/able-to-enable-physical-cd",
       "status": "live",
-      "sortOrder": 1
+      "sortOrder": 3
     },
     {
       "id": "ate-tee",
