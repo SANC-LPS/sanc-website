@@ -26,9 +26,13 @@ const TYPES = [
   { id: 'stickers', label: 'Stickers' },
   { id: 'totes', label: 'Totes' },
   { id: 'posters', label: 'Posters' },
-  { id: 'music', label: 'Music' }
+  // A disc sitting among print-on-demand apparel has to say so out loud, so
+  // this type also stamps a badge on the card: the name alone can truncate.
+  { id: 'music', label: 'CDs', badge: 'Physical CD' }
 ];
 const TYPE_IDS = TYPES.map(function (t) { return t.id; });
+const TYPE_BY_ID = {};
+TYPES.forEach(function (t) { TYPE_BY_ID[t.id] = t; });
 
 // --- load + validate -----------------------------------------------------
 const data = JSON.parse(fs.readFileSync(DATA, 'utf8'));
@@ -148,6 +152,8 @@ function productCard(p, album) {
       '" width="1000" height="1000" loading="lazy" decoding="async">');
   });
   lines.push('      </div>');
+  const badge = (TYPE_BY_ID[p.type] || {}).badge;
+  if (badge) lines.push('      <span class="product-badge">' + esc(badge) + '</span>');
   if (flip) lines.push('      <span class="flip-hint">Tap to flip</span>');
   lines.push('    </div>');
   lines.push('    <div class="product-info">');
@@ -434,6 +440,21 @@ const html = `<!DOCTYPE html>
   .product-art img.back { opacity: 0; }
   .product-art.showing-back img.front { opacity: 0; }
   .product-art.showing-back img.back { opacity: 1; }
+
+  /* Says what the thing is, right on the artwork. */
+  .product-badge {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.6rem;
+    background: var(--gold);
+    color: var(--ink);
+    font-family: 'Special Elite', cursive;
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.55rem;
+    pointer-events: none;
+  }
 
   .flip-hint {
     position: absolute;

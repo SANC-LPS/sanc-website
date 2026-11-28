@@ -151,6 +151,21 @@
   .product-art.showing-back img.front { opacity: 0; }
   .product-art.showing-back img.back { opacity: 1; }
 
+  /* Says what the thing is, right on the artwork. */
+  .product-badge {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.6rem;
+    background: var(--gold);
+    color: var(--ink);
+    font-family: 'Special Elite', cursive;
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.55rem;
+    pointer-events: none;
+  }
+
   .flip-hint {
     position: absolute;
     bottom: 0.6rem;
@@ -244,7 +259,7 @@
     <a class="filter-opt" href="/merch/?type=stickers" data-filter="type:stickers" data-label="Stickers">Stickers</a>
     <a class="filter-opt" href="/merch/?type=totes" data-filter="type:totes" data-label="Totes">Totes</a>
     <a class="filter-opt" href="/merch/?type=posters" data-filter="type:posters" data-label="Posters">Posters</a>
-    <a class="filter-opt" href="/merch/?type=music" data-filter="type:music" data-label="Music">Music</a>
+    <a class="filter-opt" href="/merch/?type=music" data-filter="type:music" data-label="CDs">CDs</a>
   </div>
 </div>
 
@@ -396,13 +411,14 @@
   <div class="product-card" data-type="music">
     <div class="product-art">
       <div class="flip-inner">
-        <img class="front" src="/site-img/merch/able-to-enable-cd.webp" alt="Able to Enable - Physical CD" width="1000" height="1000" loading="lazy" decoding="async">
+        <img class="front" src="/site-img/merch/able-to-enable-cd.webp" alt="Able to Enable — Physical CD" width="1000" height="1000" loading="lazy" decoding="async">
       </div>
+      <span class="product-badge">Physical CD</span>
     </div>
     <div class="product-info">
       <p class="product-category">Able to Enable &mdash; 2015</p>
-      <p class="product-name">Able to Enable - Physical CD</p>
-      <p class="product-credit">Limited stock &middot; Ships from Poughkeepsie, NY</p>
+      <p class="product-name">Able to Enable — Physical CD</p>
+      <p class="product-credit">A physical CD of the four-song album, shipped by the band. Limited stock &middot; Ships from Poughkeepsie, NY</p>
       <p class="product-price">$5.00</p>
       <a href="https://www.etsy.com/listing/4511338015/able-to-enable-physical-cd" target="_blank" rel="noopener" class="btn-buy">Shop on Etsy &rarr;</a>
     </div>
