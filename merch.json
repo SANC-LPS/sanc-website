@@ -192,6 +192,32 @@
       "sortOrder": 1
     },
     {
+      "id": "bir-bumper-sticker",
+      "album": "sanc",
+      "name": "#biblicalindierock Bumper Sticker",
+      "price": "$7.50",
+      "description": "15 × 3.75 in gold-on-black vinyl bumper sticker.",
+      "images": [
+        "/site-img/merch/sanc/bir-bumper-printful.webp"
+      ],
+      "etsyUrl": "https://www.etsy.com/listing/4627238465/bumper-sticker-biblicalindierock-15-x",
+      "status": "live",
+      "sortOrder": 2
+    },
+    {
+      "id": "bir-badge-sticker",
+      "album": "sanc",
+      "name": "#biblicalindierock Badge Sticker",
+      "price": "$7.50",
+      "description": "4 × 4 in round SANC badge sticker, gold on black vinyl.",
+      "images": [
+        "/site-img/merch/sanc/bir-badge-printful.webp"
+      ],
+      "etsyUrl": "https://www.etsy.com/listing/4627251974/badge-sticker-biblicalindierock-4-x-4",
+      "status": "live",
+      "sortOrder": 3
+    },
+    {
       "id": "sanc-tee",
       "album": "sanc",
       "name": "SANC T-Shirt",
