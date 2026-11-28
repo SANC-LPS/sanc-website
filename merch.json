@@ -197,6 +197,35 @@
       "sortOrder": 90
     },
     {
+      "id": "pp-lantern-tee",
+      "album": "pilgrims-progress",
+      "type": "tees",
+      "name": "Lantern Tee",
+      "price": "$27.00",
+      "description": "The album painting in full colour on a black Comfort Colors heavyweight tee. The night dissolves into the shirt so the lantern is the only warm light. Album art by Jenny C. Sweeney.",
+      "images": [
+        "/site-img/merch/pilgrims-progress/pp-lantern-tee-printful.webp"
+      ],
+      "etsyUrl": "https://www.etsy.com/listing/4627681803/sanc-pilgrims-progress-tee-lantern-album",
+      "status": "live",
+      "sortOrder": 1
+    },
+    {
+      "id": "pp-lantern-light-tee",
+      "album": "pilgrims-progress",
+      "type": "tees",
+      "name": "Lantern Light Tee — Front & Back",
+      "price": "$28.50",
+      "description": "One lamp-gold ink printed only where the lantern's light falls, with the full track list on the back. Black Comfort Colors heavyweight tee. Album art by Jenny C. Sweeney.",
+      "images": [
+        "/site-img/merch/pilgrims-progress/pp-lantern-light-tee-printful.webp",
+        "/site-img/merch/pilgrims-progress/pp-lantern-light-tee-back-printful.webp"
+      ],
+      "etsyUrl": "https://www.etsy.com/listing/4627685669/sanc-pilgrims-progress-tee-lantern-light",
+      "status": "live",
+      "sortOrder": 2
+    },
+    {
       "id": "pp-tee",
       "album": "pilgrims-progress",
       "type": "tees",
