@@ -138,9 +138,10 @@ const html = `<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Merch — Second Adam & the New Creations</title>
-<link rel="icon" type="image/png" sizes="32x32" href="/site-img/favicon-32.png">
 <link rel="icon" href="/site-img/favicon.ico" sizes="48x48">
+<link rel="icon" href="/site-img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="/site-img/apple-touch-icon.png">
+<link rel="manifest" href="/site-img/site.webmanifest">
 <meta name="description" content="${DESC}">
 <link rel="canonical" href="https://secondadamnewcreations.com/merch/">
 <meta property="og:site_name" content="Second Adam &amp; the New Creations">

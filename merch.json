@@ -39,7 +39,7 @@
       "id": "sanc",
       "title": "SANC",
       "year": null,
-      "cover": "/site-img/og-sanc.jpg",
+      "cover": "/site-img/sanc-square.webp",
       "sortOrder": 4
     }
   ],
@@ -182,7 +182,7 @@
       "id": "sanc-dad-hat",
       "album": "sanc",
       "name": "SANC Dad Hat",
-      "price": "$28.00",
+      "price": "$16.00",
       "description": "SANC logo embroidered in gold thread on a black dad hat. Adjustable strap.",
       "images": [
         "/site-img/merch/sanc/dad-hat-printful.webp"
