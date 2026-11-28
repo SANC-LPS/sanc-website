@@ -60,6 +60,19 @@
   .album-meta h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(1.8rem, 4vw, 2.6rem); color: var(--gold); letter-spacing: 0.1em; line-height: 1; font-weight: 400; }
   .album-year { font-family: 'Special Elite', cursive; font-size: 0.65rem; letter-spacing: 0.25em; color: var(--muted); margin-top: 0.5rem; }
 
+  /* Music + support links: compact pills, lighter than the product Buy button
+     so they read as secondary to the merch the page is actually for. */
+  .album-links, .support-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1.75rem; }
+  .link-lead { font-family: 'Special Elite', cursive; font-size: 0.6rem; letter-spacing: 0.25em; color: var(--muted); text-transform: uppercase; margin-right: 0.25rem; }
+  .album-btn { display: inline-block; padding: 0.45rem 0.9rem; border: 1px solid var(--gold); color: var(--gold); font-family: 'Special Elite', cursive; font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+  .album-btn:hover { background: var(--gold); color: var(--ink); }
+  .album-btn.svc { border-color: rgba(138,128,112,0.5); color: var(--muted); }
+  .album-btn.svc:hover { border-color: var(--gold); background: var(--gold); color: var(--ink); }
+
+  .support-block { max-width: 1200px; margin: 0 auto; padding: 2.5rem 2rem 0.5rem; border-top: 1px solid rgba(232,184,75,0.1); }
+  .support-block h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(1.5rem, 3vw, 2rem); color: var(--gold); letter-spacing: 0.1em; font-weight: 400; line-height: 1; }
+  .support-block p { font-family: 'IM Fell English', serif; font-style: italic; font-size: 0.85rem; color: var(--muted); margin: 0.6rem 0 1.1rem; }
+
   .merch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2px; }
 
   .product-card { background: var(--charcoal); position: relative; overflow: hidden; transition: transform 0.3s ease; }
@@ -119,6 +132,9 @@
     .album-head { gap: 1rem; margin-bottom: 1.25rem; }
     .album-cover { width: 84px; height: 84px; }
     .merch-grid { gap: 1px; }
+    .album-links, .support-links { gap: 0.4rem; margin-bottom: 1.25rem; }
+    .album-btn { padding: 0.4rem 0.7rem; font-size: 0.58rem; letter-spacing: 0.12em; }
+    .support-block { padding: 2rem 1rem 0.25rem; }
   }
 </style>
 </head>
@@ -150,6 +166,10 @@
       <p class="album-year">2025</p>
     </div>
   </header>
+  <div class="album-links">
+    <span class="link-lead">Listen</span>
+    <a class="album-btn" href="https://ffm.to/great-peace" target="_blank" rel="noopener">Stream / Buy</a>
+  </div>
   <div class="merch-grid">
   <div class="product-card">
     <div class="product-art" onclick="this.classList.toggle('showing-back')">
@@ -248,6 +268,10 @@
       <p class="album-year">2015</p>
     </div>
   </header>
+  <div class="album-links">
+    <span class="link-lead">Listen</span>
+    <a class="album-btn" href="https://ffm.to/able-to-enable" target="_blank" rel="noopener">Stream / Buy</a>
+  </div>
   <div class="merch-grid">
   <div class="product-card">
     <div class="product-art">
@@ -259,7 +283,7 @@
       <p class="product-category">Able to Enable &mdash; 2015</p>
       <p class="product-name">Able to Enable - Physical CD</p>
       <p class="product-credit">Limited stock &middot; Ships from Poughkeepsie, NY</p>
-      <p class="product-price">$10.00</p>
+      <p class="product-price">$5.00</p>
       <a href="https://www.etsy.com/listing/4511338015/able-to-enable-physical-cd" target="_blank" rel="noopener" class="btn-buy">Shop on Etsy &rarr;</a>
     </div>
   </div>
@@ -316,6 +340,14 @@
       <a href="https://www.etsy.com/listing/4627251974/badge-sticker-biblicalindierock-4-x-4" target="_blank" rel="noopener" class="btn-buy">Shop on Etsy &rarr;</a>
     </div>
   </div>
+  </div>
+</section>
+
+<section class="support-block">
+  <h2>Support the artist</h2>
+  <p>Buy the music direct from the band, or send something their way.</p>
+  <div class="support-links">
+    <a class="album-btn" href="https://secondadamnewcreations.bandcamp.com" target="_blank" rel="noopener">Buy on Bandcamp</a>
   </div>
 </section>
 

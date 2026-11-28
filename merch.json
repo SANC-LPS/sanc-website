@@ -4,43 +4,92 @@
     "Run `npm run build:merch` (Netlify runs it automatically) to regenerate merch/index.html.",
     "",
     "album:   id | title | year (null = no year shown) | cover | sortOrder",
+    "         | smartUrl   one link that both streams and buys (the ffm.to smart links)",
+    "         | digitalUrl buy the digital album direct",
+    "         | stream { spotify, apple, youtube, bandcamp, soundcloud }",
     "product: id | album (an album id) | name | price (display string, '' = hidden)",
     "         | description (may contain inline HTML) | images (1 = static, 2 = front/back flip)",
     "         | etsyUrl ('' = no Buy button) | status (live | coming-soon | retired) | sortOrder",
+    "support: site-level block, rendered once under the last album section.",
     "",
     "status:  live        -> shows, Buy button links to etsyUrl",
     "         coming-soon -> shows, 'Coming soon' label instead of a Buy button",
     "         retired     -> hidden everywhere; the record is kept so it can be revived",
-    "An album section is hidden automatically when it has no live or coming-soon products."
+    "An album section is hidden automatically when it has no live or coming-soon products.",
+    "",
+    "Every link field is optional and its button renders only when the URL is filled",
+    "in. An empty string means we do not have that link yet -- never guess one."
   ],
+  "support": {
+    "heading": "Support the artist",
+    "note": "Buy the music direct from the band, or send something their way.",
+    "bandcampUrl": "https://secondadamnewcreations.bandcamp.com",
+    "tipUrl": ""
+  },
   "albums": [
     {
       "id": "great-peace",
       "title": "Great Peace",
       "year": 2025,
       "cover": "/site-img/great-peace.jpg",
-      "sortOrder": 1
+      "sortOrder": 1,
+      "smartUrl": "https://ffm.to/great-peace",
+      "digitalUrl": "",
+      "stream": {
+        "spotify": "",
+        "apple": "",
+        "youtube": "",
+        "bandcamp": "",
+        "soundcloud": ""
+      }
     },
     {
       "id": "pilgrims-progress",
       "title": "Pilgrim's Progress",
       "year": 2023,
       "cover": "/site-img/pilgrims-progress.jpg",
-      "sortOrder": 2
+      "sortOrder": 2,
+      "smartUrl": "https://ffm.to/pilgrims-progress",
+      "digitalUrl": "",
+      "stream": {
+        "spotify": "",
+        "apple": "",
+        "youtube": "",
+        "bandcamp": "",
+        "soundcloud": ""
+      }
     },
     {
       "id": "able-to-enable",
       "title": "Able to Enable",
       "year": 2015,
       "cover": "/site-img/able-to-enable.jpg",
-      "sortOrder": 3
+      "sortOrder": 3,
+      "smartUrl": "https://ffm.to/able-to-enable",
+      "digitalUrl": "",
+      "stream": {
+        "spotify": "",
+        "apple": "",
+        "youtube": "",
+        "bandcamp": "",
+        "soundcloud": ""
+      }
     },
     {
       "id": "sanc",
       "title": "SANC",
       "year": null,
       "cover": "/site-img/sanc-square.webp",
-      "sortOrder": 4
+      "sortOrder": 4,
+      "smartUrl": "",
+      "digitalUrl": "",
+      "stream": {
+        "spotify": "",
+        "apple": "",
+        "youtube": "",
+        "bandcamp": "",
+        "soundcloud": ""
+      }
     }
   ],
   "products": [
@@ -155,7 +204,7 @@
       "id": "ate-cd",
       "album": "able-to-enable",
       "name": "Able to Enable - Physical CD",
-      "price": "$10.00",
+      "price": "$5.00",
       "description": "Limited stock &middot; Ships from Poughkeepsie, NY",
       "images": [
         "/site-img/merch/able-to-enable-cd.webp"

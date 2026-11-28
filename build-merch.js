@@ -25,6 +25,49 @@ const albumIds = new Set(albums.map(function (a) { return a.id; }));
 const seen = new Set();
 const problems = [];
 
+// Every link an album can carry, in render order. A slot whose URL is an empty
+// string is simply absent: no button, no placeholder. Nothing is ever defaulted
+// or guessed -- an unknown link stays empty in merch.json until someone has it.
+const STREAM_SERVICES = [
+  { key: 'spotify', label: 'Spotify' },
+  { key: 'apple', label: 'Apple Music' },
+  { key: 'youtube', label: 'YouTube' },
+  { key: 'bandcamp', label: 'Bandcamp' },
+  { key: 'soundcloud', label: 'SoundCloud' }
+];
+
+function albumLinks(a) {
+  const out = [];
+  if (a.digitalUrl) {
+    out.push({ key: 'digitalUrl', label: 'Buy digital', url: a.digitalUrl, kind: 'primary' });
+  }
+  // One smart link that both streams and buys; the label says so, rather than
+  // promising a storefront the link does not go straight to.
+  if (a.smartUrl) {
+    out.push({ key: 'smartUrl', label: 'Stream / Buy', url: a.smartUrl, kind: 'primary' });
+  }
+  STREAM_SERVICES.forEach(function (sv) {
+    const url = (a.stream || {})[sv.key];
+    if (url) out.push({ key: 'stream.' + sv.key, label: sv.label, url: url, kind: 'service' });
+  });
+  return out;
+}
+
+// Site-level support block, rendered once under the last album section.
+const support = (function () {
+  const raw = data.support || {};
+  const buttons = [];
+  if (raw.bandcampUrl) {
+    buttons.push({ key: 'bandcampUrl', label: 'Buy on Bandcamp', url: raw.bandcampUrl });
+  }
+  if (raw.tipUrl) buttons.push({ key: 'tipUrl', label: 'Tip or gift', url: raw.tipUrl });
+  return {
+    heading: raw.heading || 'Support the artist',
+    note: raw.note || '',
+    buttons: buttons
+  };
+})();
+
 products.forEach(function (p) {
   if (seen.has(p.id)) problems.push('duplicate product id: ' + p.id);
   seen.add(p.id);
@@ -42,6 +85,14 @@ albums.forEach(function (a) {
   if (a.cover && !fs.existsSync(path.join(ROOT, a.cover.replace(/^\//, '')))) {
     problems.push('album ' + a.id + ': missing cover ' + a.cover);
   }
+  albumLinks(a).forEach(function (l) {
+    if (!/^https:\/\//.test(l.url)) {
+      problems.push('album ' + a.id + ': ' + l.key + ' must be an https URL');
+    }
+  });
+});
+support.buttons.forEach(function (b) {
+  if (!/^https:\/\//.test(b.url)) problems.push('support: ' + b.key + ' must be an https URL');
 });
 if (problems.length) {
   console.error('[merch] merch.json is not valid:');
@@ -99,6 +150,20 @@ function productCard(p, album) {
   return lines.join('\n');
 }
 
+// A row of compact link buttons. Returns '' when there is nothing to link to,
+// and the '' is dropped by the .filter(Boolean) on the caller's line array.
+function linkRow(links, cls, lead) {
+  if (!links.length) return '';
+  const lines = ['  <div class="' + cls + '">'];
+  if (lead) lines.push('    <span class="link-lead">' + lead + '</span>');
+  links.forEach(function (l) {
+    lines.push('    <a class="album-btn' + (l.kind === 'service' ? ' svc' : '') +
+      '" href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + '</a>');
+  });
+  lines.push('  </div>');
+  return lines.join('\n');
+}
+
 function albumSection(album, items) {
   const head = [
     '<section class="album-section" id="album-' + esc(album.id) + '">',
@@ -110,6 +175,7 @@ function albumSection(album, items) {
     (album.year ? '      <p class="album-year">' + album.year + '</p>' : ''),
     '    </div>',
     '  </header>',
+    linkRow(albumLinks(album), 'album-links', 'Listen'),
     '  <div class="merch-grid">'
   ].filter(Boolean);
   const body = items.map(function (p) { return productCard(p, album); });
@@ -126,6 +192,16 @@ albums.forEach(function (a) {
   shownCount += items.length;
   sections.push(albumSection(a, items));
 });
+
+const supportBlock = support.buttons.length ? [
+  '<section class="support-block">',
+  '  <h2>' + esc(support.heading) + '</h2>',
+  (support.note ? '  <p>' + esc(support.note) + '</p>' : ''),
+  linkRow(support.buttons.map(function (b) {
+    return { url: b.url, label: b.label, kind: 'primary' };
+  }), 'support-links', ''),
+  '</section>'
+].filter(Boolean).join('\n') : '';
 
 const liveCount = products.filter(function (p) { return p.status === 'live'; }).length;
 const soonCount = products.filter(function (p) { return p.status === 'coming-soon'; }).length;
@@ -194,6 +270,19 @@ const html = `<!DOCTYPE html>
   .album-meta h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(1.8rem, 4vw, 2.6rem); color: var(--gold); letter-spacing: 0.1em; line-height: 1; font-weight: 400; }
   .album-year { font-family: 'Special Elite', cursive; font-size: 0.65rem; letter-spacing: 0.25em; color: var(--muted); margin-top: 0.5rem; }
 
+  /* Music + support links: compact pills, lighter than the product Buy button
+     so they read as secondary to the merch the page is actually for. */
+  .album-links, .support-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1.75rem; }
+  .link-lead { font-family: 'Special Elite', cursive; font-size: 0.6rem; letter-spacing: 0.25em; color: var(--muted); text-transform: uppercase; margin-right: 0.25rem; }
+  .album-btn { display: inline-block; padding: 0.45rem 0.9rem; border: 1px solid var(--gold); color: var(--gold); font-family: 'Special Elite', cursive; font-size: 0.62rem; letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; white-space: nowrap; transition: background 0.2s, color 0.2s, border-color 0.2s; }
+  .album-btn:hover { background: var(--gold); color: var(--ink); }
+  .album-btn.svc { border-color: rgba(138,128,112,0.5); color: var(--muted); }
+  .album-btn.svc:hover { border-color: var(--gold); background: var(--gold); color: var(--ink); }
+
+  .support-block { max-width: 1200px; margin: 0 auto; padding: 2.5rem 2rem 0.5rem; border-top: 1px solid rgba(232,184,75,0.1); }
+  .support-block h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(1.5rem, 3vw, 2rem); color: var(--gold); letter-spacing: 0.1em; font-weight: 400; line-height: 1; }
+  .support-block p { font-family: 'IM Fell English', serif; font-style: italic; font-size: 0.85rem; color: var(--muted); margin: 0.6rem 0 1.1rem; }
+
   .merch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2px; }
 
   .product-card { background: var(--charcoal); position: relative; overflow: hidden; transition: transform 0.3s ease; }
@@ -253,6 +342,9 @@ const html = `<!DOCTYPE html>
     .album-head { gap: 1rem; margin-bottom: 1.25rem; }
     .album-cover { width: 84px; height: 84px; }
     .merch-grid { gap: 1px; }
+    .album-links, .support-links { gap: 0.4rem; margin-bottom: 1.25rem; }
+    .album-btn { padding: 0.4rem 0.7rem; font-size: 0.58rem; letter-spacing: 0.12em; }
+    .support-block { padding: 2rem 1rem 0.25rem; }
   }
 </style>
 </head>
@@ -277,6 +369,8 @@ const html = `<!DOCTYPE html>
 </header>
 
 ${sections.join('\n\n')}
+
+${supportBlock}
 
 <div class="merch-footer">
   <p>Apparel fulfilled through Printful print-on-demand.</p>
