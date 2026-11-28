@@ -17,6 +17,19 @@ const OUT = path.join(ROOT, 'merch', 'index.html');
 const VISIBLE = ['live', 'coming-soon'];
 const STATUSES = ['live', 'coming-soon', 'retired'];
 
+// Product types, in filter-menu order. Every product carries exactly one.
+// The menu is built from the types that actually have a visible product, so a
+// filter can never land on an empty page.
+const TYPES = [
+  { id: 'tees', label: 'Tees' },
+  { id: 'hats', label: 'Hats' },
+  { id: 'stickers', label: 'Stickers' },
+  { id: 'totes', label: 'Totes' },
+  { id: 'posters', label: 'Posters' },
+  { id: 'music', label: 'Music' }
+];
+const TYPE_IDS = TYPES.map(function (t) { return t.id; });
+
 // --- load + validate -----------------------------------------------------
 const data = JSON.parse(fs.readFileSync(DATA, 'utf8'));
 const albums = (data.albums || []).slice().sort(byOrder);
@@ -53,6 +66,12 @@ function albumLinks(a) {
   return out;
 }
 
+// The smart link is now the big button laid over the cover art, so it drops
+// out of the compact pill row underneath the header.
+function albumPills(a) {
+  return albumLinks(a).filter(function (l) { return l.key !== 'smartUrl'; });
+}
+
 // Site-level support block, rendered once under the last album section.
 const support = (function () {
   const raw = data.support || {};
@@ -73,6 +92,7 @@ products.forEach(function (p) {
   seen.add(p.id);
   if (!albumIds.has(p.album)) problems.push(p.id + ': unknown album "' + p.album + '"');
   if (STATUSES.indexOf(p.status) === -1) problems.push(p.id + ': bad status "' + p.status + '"');
+  if (TYPE_IDS.indexOf(p.type) === -1) problems.push(p.id + ': bad type "' + p.type + '"');
   if (!p.images || !p.images.length) problems.push(p.id + ': no images');
   (p.images || []).forEach(function (src) {
     if (!fs.existsSync(path.join(ROOT, src.replace(/^\//, '')))) {
@@ -117,7 +137,8 @@ function esc(s) {
 function productCard(p, album) {
   const flip = p.images.length > 1;
   const lines = [];
-  lines.push('  <div class="product-card">');
+  // data-type is what the client-side filter reads.
+  lines.push('  <div class="product-card" data-type="' + esc(p.type) + '">');
   lines.push('    <div class="product-art"' +
     (flip ? ' onclick="this.classList.toggle(\'showing-back\')"' : '') + '>');
   lines.push('      <div class="flip-inner">');
@@ -164,18 +185,36 @@ function linkRow(links, cls, lead) {
   return lines.join('\n');
 }
 
+// The cover art. When the album has a smart link the whole cover is that link,
+// with a Stream / Buy button laid over the bottom of the artwork -- always
+// visible, since a phone has no hover. No smart link, no button, no link.
+function albumCover(album) {
+  const img = '<img class="album-cover-img" src="' + esc(album.cover) + '" alt="' +
+    esc(album.title) + ' cover art" width="400" height="400" loading="lazy" decoding="async">';
+  if (!album.smartUrl) {
+    return ['    <div class="album-cover">', '      ' + img, '    </div>'].join('\n');
+  }
+  return [
+    '    <a class="album-cover" href="' + esc(album.smartUrl) + '" target="_blank" rel="noopener"',
+    '       aria-label="' + esc(album.title) + ' &mdash; stream or buy">',
+    '      ' + img,
+    '      <span class="cover-cta"><span class="cover-cta-btn">Stream / Buy</span></span>',
+    '    </a>'
+  ].join('\n');
+}
+
 function albumSection(album, items) {
   const head = [
-    '<section class="album-section" id="album-' + esc(album.id) + '">',
+    '<section class="album-section" id="album-' + esc(album.id) +
+      '" data-album="' + esc(album.id) + '">',
     '  <header class="album-head">',
-    '    <img class="album-cover" src="' + esc(album.cover) + '" alt="' + esc(album.title) +
-      ' cover art" width="120" height="120" loading="lazy" decoding="async">',
+    albumCover(album),
     '    <div class="album-meta">',
     '      <h2>' + esc(album.title) + '</h2>',
     (album.year ? '      <p class="album-year">' + album.year + '</p>' : ''),
     '    </div>',
     '  </header>',
-    linkRow(albumLinks(album), 'album-links', 'Listen'),
+    linkRow(albumPills(album), 'album-links', 'Listen'),
     '  <div class="merch-grid">'
   ].filter(Boolean);
   const body = items.map(function (p) { return productCard(p, album); });
@@ -183,6 +222,8 @@ function albumSection(album, items) {
 }
 
 const sections = [];
+const shownAlbums = [];
+const shownTypes = {};
 let shownCount = 0;
 albums.forEach(function (a) {
   const items = products.filter(function (p) {
@@ -190,8 +231,41 @@ albums.forEach(function (a) {
   });
   if (!items.length) return;              // empty album sections never render
   shownCount += items.length;
+  shownAlbums.push(a);
+  items.forEach(function (p) { shownTypes[p.type] = true; });
   sections.push(albumSection(a, items));
 });
+
+// --- filter control ------------------------------------------------------
+// Every option is a real link, so a filtered view can be shared and the back
+// button works. The whole block ships with [hidden] on it and the script at
+// the foot of the page clears that: with JavaScript off there is no control
+// and the page shows every product, which is the honest fallback.
+function filterOption(key, href, label) {
+  return '    <a class="filter-opt" href="' + esc(href) + '" data-filter="' + esc(key) +
+    '" data-label="' + esc(label) + '">' + esc(label) + '</a>';
+}
+
+const filterBlock = [
+  '<div class="merch-filter" id="merch-filter" hidden>',
+  '  <button type="button" class="filter-btn" id="filter-btn"',
+  '          aria-haspopup="true" aria-expanded="false" aria-controls="filter-panel">',
+  '    <span class="filter-bars" aria-hidden="true"><span></span><span></span><span></span></span>',
+  '    <span class="filter-btn-label" id="filter-label">All SANC Merch</span>',
+  '  </button>',
+  '  <div class="filter-panel" id="filter-panel" role="group" aria-label="Filter merch" hidden>',
+  filterOption('all', '/merch/', 'All SANC Merch'),
+  '    <p class="filter-group-label">By album</p>'
+].concat(
+  shownAlbums.map(function (a) {
+    return filterOption('view:' + a.id, '/merch/?view=' + a.id, a.title);
+  }),
+  ['    <p class="filter-group-label">By type</p>'],
+  TYPES.filter(function (t) { return shownTypes[t.id]; }).map(function (t) {
+    return filterOption('type:' + t.id, '/merch/?type=' + t.id, t.label);
+  }),
+  ['  </div>', '</div>']
+).join('\n');
 
 const supportBlock = support.buttons.length ? [
   '<section class="support-block">',
@@ -262,11 +336,75 @@ const html = `<!DOCTYPE html>
   .merch-header h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(3rem, 8vw, 6rem); color: var(--gold); letter-spacing: 0.12em; line-height: 1; }
   .merch-header .sub { font-family: 'Special Elite', cursive; font-size: 0.65rem; letter-spacing: 0.3em; color: var(--muted); text-transform: uppercase; margin-top: 0.5rem; }
 
+  /* Anything the filter hides. .product-card is display:flex, which would
+     otherwise win over the browser's own [hidden] rule. */
+  [hidden] { display: none !important; }
+
+  /* Filter control. Ships hidden and is revealed by the script at the foot of
+     the page, so a no-JavaScript visitor just gets the whole catalogue. */
+  .merch-filter { position: relative; max-width: 1200px; margin: 0 auto; padding: 1.75rem 2rem 0; }
+  .filter-btn {
+    display: inline-flex; align-items: center; gap: 0.7rem;
+    min-height: 48px; padding: 0.6rem 1.15rem;
+    background: transparent; border: 1px solid var(--gold); color: var(--gold);
+    font-family: 'Bebas Neue', sans-serif; font-size: 1rem; letter-spacing: 0.16em;
+    text-transform: uppercase; cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .filter-btn:hover { background: var(--gold); color: var(--ink); }
+  .filter-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .filter-bars { display: inline-flex; flex-direction: column; gap: 3px; width: 17px; flex: none; }
+  .filter-bars span { display: block; height: 2px; background: currentColor; }
+  .filter-bars span:nth-child(2) { width: 72%; }
+  .filter-bars span:nth-child(3) { width: 45%; }
+
+  .filter-panel {
+    position: absolute; z-index: 90; top: calc(100% + 0.4rem); left: 2rem;
+    min-width: 232px; background: var(--charcoal);
+    border: 1px solid rgba(232,184,75,0.35); padding: 0.4rem 0;
+    box-shadow: 0 18px 44px rgba(0,0,0,0.6);
+  }
+  .filter-group-label {
+    font-family: 'Special Elite', cursive; font-size: 0.55rem; letter-spacing: 0.25em;
+    color: var(--muted); text-transform: uppercase; padding: 0.9rem 1.15rem 0.4rem;
+  }
+  .filter-opt {
+    display: flex; align-items: center; min-height: 44px; padding: 0.55rem 1.15rem;
+    font-family: 'Bebas Neue', sans-serif; font-size: 0.95rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--parchment); text-decoration: none;
+  }
+  .filter-opt:hover { background: rgba(232,184,75,0.12); color: var(--gold); }
+  .filter-opt[aria-current] { color: var(--gold); background: rgba(232,184,75,0.08); }
+  .filter-opt:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+
   /* One section per release. */
   .album-section { max-width: 1200px; margin: 0 auto; padding: 3rem 2rem 1rem; }
   .album-section + .album-section { border-top: 1px solid rgba(232,184,75,0.1); }
-  .album-head { display: flex; align-items: center; gap: 1.25rem; margin-bottom: 1.75rem; }
-  .album-cover { width: 120px; height: 120px; object-fit: cover; flex: none; border: 1px solid rgba(232,184,75,0.25); }
+  .album-head { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.75rem; }
+
+  /* The cover carries the Stream / Buy call to action now, so it needs room
+     for a finger: wider than the old 120px thumbnail. */
+  .album-cover {
+    position: relative; display: block; width: 200px; flex: none;
+    border: 1px solid rgba(232,184,75,0.25); overflow: hidden; text-decoration: none;
+  }
+  .album-cover:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  /* height:auto, or the img's height attribute pins the box and aspect-ratio
+     never gets a say -- the cover would render as a tall rectangle. */
+  .album-cover-img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+  .cover-cta {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 1.6rem 0.5rem 0.5rem;
+    background: linear-gradient(to top, rgba(13,13,11,0.95) 0%, rgba(13,13,11,0.72) 55%, rgba(13,13,11,0) 100%);
+  }
+  .cover-cta-btn {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 0.5rem 0.4rem;
+    background: var(--gold); border: 1px solid var(--gold); color: var(--ink);
+    font-family: 'Bebas Neue', sans-serif; font-size: 0.95rem; letter-spacing: 0.12em;
+    text-transform: uppercase; text-align: center; line-height: 1;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .album-cover:hover .cover-cta-btn { background: #f5d060; border-color: #f5d060; }
   .album-meta h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(1.8rem, 4vw, 2.6rem); color: var(--gold); letter-spacing: 0.1em; line-height: 1; font-weight: 400; }
   .album-year { font-family: 'Special Elite', cursive; font-size: 0.65rem; letter-spacing: 0.25em; color: var(--muted); margin-top: 0.5rem; }
 
@@ -340,7 +478,11 @@ const html = `<!DOCTYPE html>
     .nav-links { gap: 1rem; }
     .album-section { padding: 2rem 1rem 0.5rem; }
     .album-head { gap: 1rem; margin-bottom: 1.25rem; }
-    .album-cover { width: 84px; height: 84px; }
+    .album-cover { width: 136px; }
+    .cover-cta { padding: 1.2rem 0.35rem 0.35rem; }
+    .cover-cta-btn { font-size: 0.8rem; letter-spacing: 0.08em; padding: 0.5rem 0.2rem; }
+    .merch-filter { padding: 1.25rem 1rem 0; }
+    .filter-panel { left: 1rem; right: 1rem; min-width: 0; }
     .merch-grid { gap: 1px; }
     .album-links, .support-links { gap: 0.4rem; margin-bottom: 1.25rem; }
     .album-btn { padding: 0.4rem 0.7rem; font-size: 0.58rem; letter-spacing: 0.12em; }
@@ -368,6 +510,8 @@ const html = `<!DOCTYPE html>
   <p class="sub">Second Adam & the New Creations</p>
 </header>
 
+${filterBlock}
+
 ${sections.join('\n\n')}
 
 ${supportBlock}
@@ -376,6 +520,98 @@ ${supportBlock}
   <p>Apparel fulfilled through Printful print-on-demand.</p>
   <a href="https://etsy.com/shop/SANCMERCH" target="_blank" rel="noopener">Visit the full shop at SANCMERCH ↗</a>
 </div>
+
+<script>
+(function () {
+  var root = document.getElementById('merch-filter');
+  if (!root) return;
+  var btn = document.getElementById('filter-btn');
+  var panel = document.getElementById('filter-panel');
+  var label = document.getElementById('filter-label');
+  var opts = panel.querySelectorAll('a[data-filter]');
+  var sections = document.querySelectorAll('.album-section');
+  var i;
+
+  // Up to here the markup is the unfiltered catalogue; the control only
+  // appears once we know the filtering can actually run.
+  root.hidden = false;
+
+  function fromUrl() {
+    var q = window.location.search;
+    var m = /[?&]view=([^&#]*)/.exec(q);
+    if (m) return 'view:' + decodeURIComponent(m[1]);
+    m = /[?&]type=([^&#]*)/.exec(q);
+    if (m) return 'type:' + decodeURIComponent(m[1]);
+    return 'all';
+  }
+
+  function optionFor(key) {
+    for (var k = 0; k < opts.length; k++) {
+      if (opts[k].getAttribute('data-filter') === key) return opts[k];
+    }
+    return null;
+  }
+
+  function apply(key) {
+    var opt = optionFor(key);
+    if (!opt) opt = optionFor('all');          // unknown query -> show it all
+    var parts = opt.getAttribute('data-filter').split(':');
+    var kind = parts[0];
+    var value = parts[1] || '';
+    for (var a = 0; a < sections.length; a++) {
+      var sec = sections[a];
+      var cards = sec.querySelectorAll('.product-card');
+      var n = 0;
+      for (var b = 0; b < cards.length; b++) {
+        var ok = kind === 'all' ||
+          (kind === 'view' && sec.getAttribute('data-album') === value) ||
+          (kind === 'type' && cards[b].getAttribute('data-type') === value);
+        cards[b].hidden = !ok;
+        if (ok) n++;
+      }
+      sec.hidden = n === 0;                    // album header goes with it
+    }
+    for (var c = 0; c < opts.length; c++) {
+      if (opts[c] === opt) opts[c].setAttribute('aria-current', 'true');
+      else opts[c].removeAttribute('aria-current');
+    }
+    label.textContent = opt.getAttribute('data-label');
+  }
+
+  function setOpen(open) {
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    setOpen(panel.hidden);
+  });
+
+  for (i = 0; i < opts.length; i++) {
+    opts[i].addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // new tab
+      e.preventDefault();
+      if (window.history && window.history.pushState) {
+        window.history.pushState(null, '', this.getAttribute('href'));
+      }
+      apply(this.getAttribute('data-filter'));
+      setOpen(false);
+      btn.focus();
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    if (!panel.hidden && !root.contains(e.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); }
+  });
+  window.addEventListener('popstate', function () { apply(fromUrl()); });
+
+  apply(fromUrl());
+})();
+</script>
 
 </body>
 </html>

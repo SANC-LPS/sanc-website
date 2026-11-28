@@ -7,7 +7,9 @@
     "         | smartUrl   one link that both streams and buys (the ffm.to smart links)",
     "         | digitalUrl buy the digital album direct",
     "         | stream { spotify, apple, youtube, bandcamp, soundcloud }",
-    "product: id | album (an album id) | name | price (display string, '' = hidden)",
+    "product: id | album (an album id) | type (tees | hats | stickers | totes",
+    "         | posters | music -- drives the merch page filter)",
+    "         | name | price (display string, '' = hidden)",
     "         | description (may contain inline HTML) | images (1 = static, 2 = front/back flip)",
     "         | etsyUrl ('' = no Buy button) | status (live | coming-soon | retired) | sortOrder",
     "support: site-level block, rendered once under the last album section.",
@@ -96,6 +98,7 @@
     {
       "id": "gp-halftone-tee",
       "album": "great-peace",
+      "type": "tees",
       "name": "Halftone Tee — Front & Back",
       "price": "$28.50",
       "description": "Black tee, front and back. One gold screen, verse on the back.",
@@ -110,6 +113,7 @@
     {
       "id": "gp-front-only-tee",
       "album": "great-peace",
+      "type": "tees",
       "name": "Halftone Tee — Front Print",
       "price": "$27.00",
       "description": "Black tee, front print only, with the verse set under the art.",
@@ -123,6 +127,7 @@
     {
       "id": "gp-cream-tee",
       "album": "great-peace",
+      "type": "tees",
       "name": "White Tee",
       "price": "$29.00",
       "description": "White tee, single dark ink, front print only.",
@@ -136,6 +141,7 @@
     {
       "id": "gp-black-tote",
       "album": "great-peace",
+      "type": "totes",
       "name": "Black Tote",
       "price": "$26.00",
       "description": "Black cotton tote, 15 x 16 in, one gold screen.",
@@ -149,6 +155,7 @@
     {
       "id": "gp-sticker-sheet",
       "album": "great-peace",
+      "type": "stickers",
       "name": "Sticker Sheet",
       "price": "$8.00",
       "description": "A5 kiss-cut sheet. Three stickers: cover, logo, mark.",
@@ -162,6 +169,7 @@
     {
       "id": "gp-poster",
       "album": "great-peace",
+      "type": "posters",
       "name": "18 x 24 Poster",
       "price": "$17.50",
       "description": "Matte poster, full-colour watercolour inside a gold keyline.",
@@ -175,6 +183,7 @@
     {
       "id": "gp-tee-2025",
       "album": "great-peace",
+      "type": "tees",
       "name": "Great Peace T-Shirt",
       "price": "$41.50",
       "description": "Art by <a href=\"https://www.instagram.com/jennycsweeneyart/\" target=\"_blank\" rel=\"noopener\">Jenny C. Sweeney</a>",
@@ -189,6 +198,7 @@
     {
       "id": "pp-tee",
       "album": "pilgrims-progress",
+      "type": "tees",
       "name": "Pilgrim's Progress T-Shirt",
       "price": "$31.00",
       "description": "Art by <a href=\"https://www.instagram.com/jennycsweeneyart/\" target=\"_blank\" rel=\"noopener\">Jenny C. Sweeney</a>",
@@ -203,6 +213,7 @@
     {
       "id": "ate-charcoal-tee",
       "album": "able-to-enable",
+      "type": "tees",
       "name": "Charcoal on Paper Tee",
       "price": "$27.00",
       "description": "The original charcoal cover drawing in one dark ink on an ivory Comfort Colors heavyweight tee. Front print.",
@@ -216,6 +227,7 @@
     {
       "id": "ate-xerox-tee",
       "album": "able-to-enable",
+      "type": "tees",
       "name": "Photocopy Zine Tee — Front & Back",
       "price": "$28.50",
       "description": "The cover drawing run through a photocopier, SANC stamp over the tree, track list on the back. One dark ink on a granite Comfort Colors heavyweight tee.",
@@ -230,6 +242,7 @@
     {
       "id": "ate-cd",
       "album": "able-to-enable",
+      "type": "music",
       "name": "Able to Enable - Physical CD",
       "price": "$5.00",
       "description": "Limited stock &middot; Ships from Poughkeepsie, NY",
@@ -243,6 +256,7 @@
     {
       "id": "ate-tee",
       "album": "able-to-enable",
+      "type": "tees",
       "name": "Able to Enable T-Shirt",
       "price": "$34.50",
       "description": "Art by <a href=\"https://www.facebook.com/jennifer.giammatteo\" target=\"_blank\" rel=\"noopener\">Jennifer Giammatteo</a>",
@@ -257,6 +271,7 @@
     {
       "id": "sanc-dad-hat",
       "album": "sanc",
+      "type": "hats",
       "name": "SANC Dad Hat",
       "price": "$16.00",
       "description": "SANC logo embroidered in gold thread on a black dad hat. Adjustable strap.",
@@ -270,6 +285,7 @@
     {
       "id": "bir-bumper-sticker",
       "album": "sanc",
+      "type": "stickers",
       "name": "#biblicalindierock Bumper Sticker",
       "price": "$7.50",
       "description": "15 × 3.75 in gold-on-black vinyl bumper sticker.",
@@ -283,6 +299,7 @@
     {
       "id": "bir-badge-sticker",
       "album": "sanc",
+      "type": "stickers",
       "name": "#biblicalindierock Badge Sticker",
       "price": "$7.50",
       "description": "4 × 4 in round SANC badge sticker, gold on black vinyl.",
@@ -296,6 +313,7 @@
     {
       "id": "sanc-tee",
       "album": "sanc",
+      "type": "tees",
       "name": "SANC T-Shirt",
       "price": "$23.00",
       "description": "Official SANC logo tee",
@@ -309,6 +327,7 @@
     {
       "id": "sanc-tank",
       "album": "sanc",
+      "type": "tees",
       "name": "SANC Tank",
       "price": "$26.50",
       "description": "Official SANC logo tank",
@@ -322,6 +341,7 @@
     {
       "id": "sanc-trucker-cap",
       "album": "sanc",
+      "type": "hats",
       "name": "SANC Trucker Cap",
       "price": "$23.50",
       "description": "Embroidered SANC logo",

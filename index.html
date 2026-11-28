@@ -209,15 +209,21 @@
   .music-header { margin-bottom: 3.5rem; }
   .albums-grid {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(270px,1fr)); gap: 1.8rem;
+    /* Each card ends where its own cover ends. Stretching a card past its
+       artwork would leave a black band for the Stream / Buy button to sit on
+       instead of the art. */
+    align-items: start;
   }
   .album-card {
-    position: relative; background: var(--charcoal);
+    position: relative; display: block; background: var(--charcoal);
     border: 1px solid rgba(200,135,42,0.12); overflow: hidden;
+    text-decoration: none; color: inherit;
     transition: transform 0.4s ease, border-color 0.4s ease; cursor: pointer;
   }
+  .album-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
   .album-card:hover { transform: translateY(-7px); border-color: rgba(200,135,42,0.5); }
   .album-art {
-    width: 100%; aspect-ratio: 1; object-fit: cover; display: block;
+    width: 100%; height: auto; object-fit: cover; display: block;
     filter: saturate(0.8); transition: filter 0.4s ease;
   }
   .album-card:hover .album-art { filter: saturate(1); }
@@ -227,7 +233,13 @@
     opacity: 0.75; transition: opacity 0.4s;
   }
   .album-card:hover .album-overlay { opacity: 0.9; }
-  .album-info { position: absolute; bottom: 0; left: 0; right: 0; padding: 1.4rem; }
+  /* The scrim rides the text block, not the card: a card as short as the
+     landscape Great Peace cover would otherwise leave the meta line sitting in
+     the thin end of a full-height gradient, lost in the tulips. */
+  .album-info {
+    position: absolute; bottom: 0; left: 0; right: 0; padding: 3rem 1.4rem 1.4rem;
+    background: linear-gradient(to top, rgba(13,13,11,0.95) 0%, rgba(13,13,11,0.9) 62%, rgba(13,13,11,0) 100%);
+  }
   .album-year {
     font-family: 'Special Elite', cursive; font-size: 0.58rem;
     letter-spacing: 0.3em; color: var(--amber); text-transform: uppercase; margin-bottom: 0.35rem;
@@ -236,22 +248,24 @@
     font-family: 'Playfair Display', serif; font-size: 1.25rem;
     font-weight: 700; color: var(--parchment); line-height: 1.2; margin-bottom: 0.3rem;
   }
-  .album-desc { font-style: italic; font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
   .album-badge {
     position: absolute; top: 1rem; right: 1rem;
     background: var(--amber); color: var(--ink);
     font-family: 'Special Elite', cursive; font-size: 0.52rem;
     letter-spacing: 0.18em; text-transform: uppercase; padding: 0.3rem 0.7rem;
   }
-  .stream-links { display: flex; gap: 0.6rem; margin-top: 0.9rem; flex-wrap: wrap; }
+  /* The call to action sits on the artwork itself -- always visible, never
+     hover-only, because a phone has no hover. The card is the link, so the
+     cover and the button go to the same place. */
   .stream-btn {
-    font-family: 'Special Elite', cursive; font-size: 0.52rem;
-    letter-spacing: 0.18em; text-transform: uppercase;
-    color: var(--parchment); background: rgba(255,255,255,0.07);
-    border: 1px solid rgba(200,135,42,0.25); padding: 0.3rem 0.75rem;
-    text-decoration: none; transition: background 0.2s, border-color 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 1rem; min-height: 48px; padding: 0.7rem 1rem;
+    background: var(--gold); border: 1px solid var(--gold); color: var(--ink);
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.05rem;
+    letter-spacing: 0.2em; text-transform: uppercase; text-align: center;
+    transition: background 0.25s, border-color 0.25s;
   }
-  .stream-btn:hover { background: rgba(200,135,42,0.18); border-color: var(--amber); }
+  .album-card:hover .stream-btn { background: var(--lantern); border-color: var(--lantern); }
 
   /* COLLAB */
   .collab-section { background: var(--sepia); }
@@ -383,45 +397,40 @@
     </div>
     <div class="albums-grid">
 
-      <div class="album-card" style="grid-column: span 2; max-width: 680px; margin: 0 auto;">
+      <a class="album-card" href="https://ffm.to/great-peace" target="_blank" rel="noopener"
+         aria-label="The Great Peace &mdash; stream or buy"
+         style="grid-column: span 2; width: 100%; max-width: 680px; margin: 0 auto;">
         <img class="album-art" src="/site-img/great-peace.jpg" alt="The Great Peace" width="600" height="450">
         <div class="album-overlay"></div>
         <div class="album-badge">Latest Release</div>
         <div class="album-info">
           <div class="album-year">Dec 9, 2025 &nbsp;&bull;&nbsp; 4 Songs</div>
           <div class="album-title">The Great Peace</div>
-          <div class="album-desc">A radiant vision of peace.</div>
-          <div class="stream-links">
-            <a class="stream-btn" href="https://ffm.to/great-peace" target="_blank">Stream / Buy</a>
-          </div>
+          <span class="stream-btn">Stream / Buy</span>
         </div>
-      </div>
+      </a>
 
-      <div class="album-card">
+      <a class="album-card" href="https://ffm.to/pilgrims-progress" target="_blank" rel="noopener"
+         aria-label="Pilgrim&#39;s Progress &mdash; stream or buy">
         <img class="album-art" src="/site-img/pilgrims-progress.jpg" alt="Pilgrim's Progress" width="600" height="600" loading="lazy" decoding="async">
         <div class="album-overlay"></div>
         <div class="album-info">
           <div class="album-year">2023 &nbsp;&bull;&nbsp; 8 Songs</div>
           <div class="album-title">Pilgrim's Progress</div>
-          <div class="album-desc">A journey through darkness and light.</div>
-          <div class="stream-links">
-            <a class="stream-btn" href="https://ffm.to/pilgrims-progress" target="_blank">Stream / Buy</a>
-          </div>
+          <span class="stream-btn">Stream / Buy</span>
         </div>
-      </div>
+      </a>
 
-      <div class="album-card">
+      <a class="album-card" href="https://ffm.to/able-to-enable" target="_blank" rel="noopener"
+         aria-label="Able to Enable &mdash; stream or buy">
         <img class="album-art" src="/site-img/able-to-enable.jpg" alt="Able to Enable" width="600" height="600" loading="lazy" decoding="async">
         <div class="album-overlay"></div>
         <div class="album-info">
           <div class="album-year">2015 &nbsp;&bull;&nbsp; 4 Songs</div>
           <div class="album-title">Able to Enable</div>
-          <div class="album-desc">A call to the crowd.</div>
-          <div class="stream-links">
-            <a class="stream-btn" href="https://ffm.to/able-to-enable" target="_blank">Stream / Buy</a>
-          </div>
+          <span class="stream-btn">Stream / Buy</span>
         </div>
-      </div>
+      </a>
 
     </div>
   </div>
