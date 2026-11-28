@@ -97,6 +97,9 @@
   .album-section { max-width: 1200px; margin: 0 auto; padding: 3rem 2rem 1rem; }
   .album-section + .album-section { border-top: 1px solid rgba(232,184,75,0.1); }
   .album-head { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.75rem; }
+  /* A cover-less header has nothing setting its height, so it would read as
+     a cramped afterthought next to the 200px art rows. */
+  .album-head.bare { min-height: 88px; }
 
   /* The cover carries the Stream / Buy call to action now, so it needs room
      for a finger: wider than the old 120px thumbnail. */
@@ -252,7 +255,7 @@
     <p class="filter-group-label">By album</p>
     <a class="filter-opt" href="/merch/?view=great-peace" data-filter="view:great-peace" data-label="Great Peace">Great Peace</a>
     <a class="filter-opt" href="/merch/?view=able-to-enable" data-filter="view:able-to-enable" data-label="Able to Enable">Able to Enable</a>
-    <a class="filter-opt" href="/merch/?view=sanc" data-filter="view:sanc" data-label="SANC">SANC</a>
+    <a class="filter-opt" href="/merch/?view=sanc" data-filter="view:sanc" data-label="SANC Band Merch">SANC Band Merch</a>
     <p class="filter-group-label">By type</p>
     <a class="filter-opt" href="/merch/?type=tees" data-filter="type:tees" data-label="Tees">Tees</a>
     <a class="filter-opt" href="/merch/?type=hats" data-filter="type:hats" data-label="Hats">Hats</a>
@@ -427,12 +430,9 @@
 </section>
 
 <section class="album-section" id="album-sanc" data-album="sanc">
-  <header class="album-head">
-    <div class="album-cover">
-      <img class="album-cover-img" src="/site-img/sanc-square.webp" alt="SANC cover art" width="400" height="400" loading="lazy" decoding="async">
-    </div>
+  <header class="album-head bare">
     <div class="album-meta">
-      <h2>SANC</h2>
+      <h2>SANC Band Merch</h2>
     </div>
   </header>
   <div class="merch-grid">
@@ -443,7 +443,7 @@
       </div>
     </div>
     <div class="product-info">
-      <p class="product-category">SANC</p>
+      <p class="product-category">SANC Band Merch</p>
       <p class="product-name">SANC Dad Hat</p>
       <p class="product-credit">SANC logo embroidered in gold thread on a black dad hat. Adjustable strap.</p>
       <p class="product-price">$16.00</p>
@@ -457,7 +457,7 @@
       </div>
     </div>
     <div class="product-info">
-      <p class="product-category">SANC</p>
+      <p class="product-category">SANC Band Merch</p>
       <p class="product-name">#biblicalindierock Bumper Sticker</p>
       <p class="product-credit">15 × 3.75 in gold-on-black vinyl bumper sticker.</p>
       <p class="product-price">$7.50</p>
@@ -471,7 +471,7 @@
       </div>
     </div>
     <div class="product-info">
-      <p class="product-category">SANC</p>
+      <p class="product-category">SANC Band Merch</p>
       <p class="product-name">#biblicalindierock Badge Sticker</p>
       <p class="product-credit">4 × 4 in round SANC badge sticker, gold on black vinyl.</p>
       <p class="product-price">$7.50</p>

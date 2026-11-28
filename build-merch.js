@@ -109,6 +109,11 @@ albums.forEach(function (a) {
   if (a.cover && !fs.existsSync(path.join(ROOT, a.cover.replace(/^\//, '')))) {
     problems.push('album ' + a.id + ': missing cover ' + a.cover);
   }
+  // The Stream / Buy button rides the cover art, so dropping the cover would
+  // silently drop the button too. Say so rather than losing the link.
+  if (!a.cover && a.smartUrl) {
+    problems.push('album ' + a.id + ': smartUrl needs a cover to sit on');
+  }
   albumLinks(a).forEach(function (l) {
     if (!/^https:\/\//.test(l.url)) {
       problems.push('album ' + a.id + ': ' + l.key + ' must be an https URL');
@@ -195,6 +200,10 @@ function linkRow(links, cls, lead) {
 // with a Stream / Buy button laid over the bottom of the artwork -- always
 // visible, since a phone has no hover. No smart link, no button, no link.
 function albumCover(album) {
+  // No cover means no image, no link and no placeholder box: the header is
+  // text only and the heading sits where the other covers start, so the row
+  // stays flush left instead of leaving a hole where art used to be.
+  if (!album.cover) return '';
   const img = '<img class="album-cover-img" src="' + esc(album.cover) + '" alt="' +
     esc(album.title) + ' cover art" width="400" height="400" loading="lazy" decoding="async">';
   if (!album.smartUrl) {
@@ -213,7 +222,7 @@ function albumSection(album, items) {
   const head = [
     '<section class="album-section" id="album-' + esc(album.id) +
       '" data-album="' + esc(album.id) + '">',
-    '  <header class="album-head">',
+    '  <header class="album-head' + (album.cover ? '' : ' bare') + '">',
     albumCover(album),
     '    <div class="album-meta">',
     '      <h2>' + esc(album.title) + '</h2>',
@@ -387,6 +396,9 @@ const html = `<!DOCTYPE html>
   .album-section { max-width: 1200px; margin: 0 auto; padding: 3rem 2rem 1rem; }
   .album-section + .album-section { border-top: 1px solid rgba(232,184,75,0.1); }
   .album-head { display: flex; align-items: center; gap: 1.5rem; margin-bottom: 1.75rem; }
+  /* A cover-less header has nothing setting its height, so it would read as
+     a cramped afterthought next to the 200px art rows. */
+  .album-head.bare { min-height: 88px; }
 
   /* The cover carries the Stream / Buy call to action now, so it needs room
      for a finger: wider than the old 120px thumbnail. */
