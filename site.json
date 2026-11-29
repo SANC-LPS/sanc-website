@@ -1,0 +1,31 @@
+{
+  "_README": [
+    "Site-level data for the HOME PAGE. merch.json owns the merch page and the",
+    "home page's merch strip; this file owns the two blocks that are not merch.",
+    "",
+    "Run `npm run build:merch` (Netlify runs it) to stamp index.html.",
+    "",
+    "freeSong.url  PASTE THE BANDCAMP FREE-DOWNLOAD LINK HERE.",
+    "              While it is an empty string the whole call to action is left",
+    "              out of index.html -- no dead button ever ships. Fill it in,",
+    "              rebuild, and the block appears above Connect.",
+    "freeSong.note optional one line under the button. Empty = nothing rendered.",
+    "",
+    "video.youtubeId  the Watch section's embed, rendered through",
+    "                 youtube-nocookie.com. Taken from the channel's public RSS",
+    "                 feed (video.source) -- the build does NOT call the network,",
+    "                 so refreshing this is a deliberate edit. Empty = no Watch",
+    "                 section. Re-read the feed and paste the first <yt:videoId>."
+  ],
+  "freeSong": {
+    "url": "",
+    "note": ""
+  },
+  "video": {
+    "youtubeId": "FxOT25QKGBQ",
+    "title": "A Hope You Can Share",
+    "published": "2024-12-20",
+    "source": "https://www.youtube.com/feeds/videos.xml?channel_id=UC_6oWltF9sMHT0SeILlD8kw",
+    "fetched": "2026-11-28"
+  }
+}

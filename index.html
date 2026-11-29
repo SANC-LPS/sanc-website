@@ -96,7 +96,7 @@
     opacity: 0.6;
     margin-top: 0.25rem;
   }
-  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 2.5rem; list-style: none; justify-content: flex-end; }
   .nav-links a {
     font-family: 'Special Elite', cursive; font-size: 0.72rem;
     letter-spacing: 0.2em; text-transform: uppercase;
@@ -345,26 +345,128 @@
     letter-spacing: 0.2em; color: var(--muted); text-transform: uppercase;
   }
 
+  /* HERO CALL TO ACTION */
+  .hero-cta {
+    display: flex; flex-wrap: wrap; gap: 0.9rem; justify-content: center;
+    margin-top: 2.2rem; animation: fadeUp 1.2s 0.5s ease both;
+  }
+  .cta-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 48px; padding: 0.75rem 1.9rem;
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.05rem;
+    letter-spacing: 0.2em; text-transform: uppercase; text-decoration: none;
+    border: 1px solid var(--gold); transition: background 0.25s, color 0.25s, border-color 0.25s;
+  }
+  .cta-gold { background: var(--gold); border-color: var(--gold); color: var(--ink); }
+  .cta-gold:hover { background: var(--lantern); border-color: var(--lantern); }
+  .cta-ghost { background: transparent; color: var(--gold); }
+  .cta-ghost:hover { background: var(--gold); color: var(--ink); }
+
+  /* ABOUT */
+  #about { background: var(--charcoal); padding: 6rem 2rem; }
+  .about-inner { max-width: 760px; margin: 0 auto; }
+  .about-bio {
+    font-family: 'IM Fell English', serif; font-size: 1.02rem;
+    line-height: 1.95; color: var(--parchment); opacity: 0.88; margin-top: 1.6rem;
+  }
+  .pull-quote {
+    margin-top: 2.6rem; padding: 1.4rem 0 1.4rem 1.6rem;
+    border-left: 2px solid var(--gold);
+  }
+  .pull-quote p {
+    font-family: 'Playfair Display', serif; font-style: italic;
+    font-size: clamp(1.25rem, 2.6vw, 1.75rem); line-height: 1.4; color: var(--lantern);
+  }
+  .pull-quote cite {
+    display: block; margin-top: 0.9rem; font-style: normal;
+    font-family: 'Special Elite', cursive; font-size: 0.64rem;
+    letter-spacing: 0.26em; text-transform: uppercase; color: var(--muted);
+  }
+  .pull-quote cite a { color: var(--amber); text-decoration: none; border-bottom: 1px solid rgba(200,135,42,0.4); }
+  .pull-quote cite a:hover { color: var(--gold); border-color: var(--gold); }
+
+  /* WATCH */
+  #watch { padding: 6rem 2rem; }
+  .watch-inner { max-width: 860px; margin: 0 auto; text-align: center; }
+  .watch-frame {
+    position: relative; margin-top: 2rem; aspect-ratio: 16 / 9;
+    border: 1px solid rgba(232,184,75,0.3); background: #000;
+  }
+  .watch-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+  /* MERCH STRIP */
+  #merch-strip { background: var(--charcoal); padding: 6rem 2rem; }
+  .strip-inner { max-width: 1100px; margin: 0 auto; text-align: center; }
+  .strip-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem;
+    margin: 2.2rem 0 2.4rem;
+  }
+  .strip-card {
+    display: block; text-decoration: none; color: inherit;
+    background: var(--ink); border: 1px solid rgba(232,184,75,0.14);
+    transition: border-color 0.25s, transform 0.25s;
+  }
+  .strip-card:hover { border-color: rgba(232,184,75,0.5); transform: translateY(-3px); }
+  .strip-card img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+  .strip-name {
+    font-family: 'Playfair Display', serif; font-size: 0.95rem;
+    color: var(--parchment); padding: 0.9rem 0.8rem 0.2rem;
+  }
+  .strip-price {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.1rem;
+    letter-spacing: 0.08em; color: var(--gold); padding: 0 0.8rem 1rem;
+  }
+
+  /* FREE SONG */
+  #free-song { padding: 5rem 2rem; text-align: center; }
+  .free-song-inner { max-width: 560px; margin: 0 auto; }
+  .free-song-note {
+    font-family: 'IM Fell English', serif; font-style: italic;
+    color: var(--muted); margin: 0.8rem 0 1.6rem;
+  }
+  #free-song .cta-btn { margin-top: 1.2rem; }
+
+  /* CONTACT LINE */
+  .contact-line {
+    margin-top: 2.2rem; text-align: center;
+    font-family: 'Special Elite', cursive; font-size: 0.64rem;
+    letter-spacing: 0.22em; text-transform: uppercase; color: var(--muted);
+  }
+  .contact-line a { color: var(--gold); text-decoration: none; border-bottom: 1px solid rgba(232,184,75,0.35); }
+  .contact-line a:hover { border-color: var(--gold); }
+
   @media (max-width: 768px) {
     nav { padding: 1rem 1.5rem; }
     .nav-links { gap: 1.2rem; }
     .nav-links a { font-size: 0.62rem; }
+    /* The nav gained an About link and ran off the right edge at 375: the
+       brand's second line is the width that can go, and the remaining five
+       links wrap rather than clip. */
+    .nav-brand-full { display: none; }
+    .nav-links { gap: 0.85rem 1rem; }
+    .nav-links a { font-size: 0.58rem; letter-spacing: 0.14em; }
     .albums-grid { grid-template-columns: 1fr; }
     .album-card { grid-column: span 1 !important; max-width: 100% !important; }
     .collab-inner { grid-template-columns: 1fr; }
     footer { flex-direction: column; text-align: center; }
     .music-inner { padding: 4rem 1.5rem; }
+    .hero-cta { flex-direction: column; align-items: stretch; width: 100%; max-width: 320px; margin-left: auto; margin-right: auto; }
+    .cta-btn { min-height: 52px; width: 100%; }
+    #about, #watch, #merch-strip { padding: 4rem 1.5rem; }
+    .strip-grid { grid-template-columns: repeat(2, 1fr); gap: 0.9rem; }
+    .pull-quote { padding-left: 1.1rem; }
   }
 </style>
 </head>
 <body>
 
 <nav>
-  <a class="nav-brand" href="#">
+  <a class="nav-brand" href="/">
     <span class="nav-brand-logo">SANC</span>
     <span class="nav-brand-full">Second Adam &amp; the New Creations</span>
   </a>
   <ul class="nav-links">
+    <li><a href="#about">About</a></li>
     <li><a href="#music">Music</a></li>
     <li><a href="/blog">Blog</a></li>
     <li><a href="#connect">Connect</a></li>
@@ -380,10 +482,28 @@
     
     <h1 class="hero-title">Second Adam<br><em>&amp; the New Creations</em></h1>
     <p class="hero-tagline">Poughkeepsie, New York &nbsp;&bull;&nbsp; #biblicalindierock</p>
+    <div class="hero-cta">
+      <a class="cta-btn cta-gold" href="https://ffm.to/great-peace" target="_blank" rel="noopener">Listen to Great Peace</a>
+      <a class="cta-btn cta-ghost" href="/merch/">Shop Merch</a>
+    </div>
   </div>
   <div class="scroll-hint">
     <span>Scroll</span>
     <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-inner">
+    <span class="section-label">About</span>
+    <h2 class="section-title" style="font-size:2.2rem;">The Band</h2>
+    <div class="divider"></div>
+    <p class="about-bio">Second Adam &amp; the New Creations is the indie rock solo project of Abram Germano, from Poughkeepsie, New York, writing songs that seek to glorify the Second Adam: Christ alone, through faith alone, by grace alone. SANC began in 2014 as an offshoot of a church college-outreach ministry, released Able to Enable in 2015, and returned after a seven-year break with the debut full-length Pilgrim's Progress (2023). The Great Peace EP followed in 2025. SANC is part of the #biblicalindierock network of independent artists.</p>
+    <blockquote class="pull-quote">
+      <p>&ldquo;A great listen from front to back.&rdquo;</p>
+      <cite><a href="https://www.jesusfreakhideout.com/indiemusic/PilgrimsProgress.asp" target="_blank" rel="noopener">Jesus Freak Hideout</a>, on Pilgrim's Progress</cite>
+    </blockquote>
   </div>
 </section>
 
@@ -415,7 +535,7 @@
         <img class="album-art" src="/site-img/pilgrims-progress.jpg" alt="Pilgrim's Progress" width="600" height="600" loading="lazy" decoding="async">
         <div class="album-overlay"></div>
         <div class="album-info">
-          <div class="album-year">2023 &nbsp;&bull;&nbsp; 8 Songs</div>
+          <div class="album-year">2023 &nbsp;&bull;&nbsp; 9 Songs</div>
           <div class="album-title">Pilgrim's Progress</div>
           <span class="stream-btn">Stream / Buy</span>
         </div>
@@ -435,6 +555,58 @@
     </div>
   </div>
 </div>
+
+<!-- WATCH -->
+<section id="watch">
+  <div class="watch-inner">
+    <span class="section-label">Video</span>
+    <h2 class="section-title" style="font-size:2.2rem;">Watch</h2>
+    <div class="divider" style="margin:1.4rem auto;"></div>
+<!-- WATCH:START generated by build-merch.js, do not edit -->
+<div class="watch-frame">
+  <iframe src="https://www.youtube-nocookie.com/embed/FxOT25QKGBQ"
+    title="A Hope You Can Share"
+    loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+    allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+    allowfullscreen></iframe>
+</div>
+<!-- WATCH:END -->
+  </div>
+</section>
+
+<!-- MERCH STRIP -->
+<section id="merch-strip">
+  <div class="strip-inner">
+    <span class="section-label">Store</span>
+    <h2 class="section-title" style="font-size:2.2rem;">Merch</h2>
+    <div class="divider" style="margin:1.4rem auto;"></div>
+<!-- MERCH-STRIP:START generated by build-merch.js, do not edit -->
+<div class="strip-grid">
+  <a class="strip-card" href="https://www.etsy.com/listing/4626893305/sanc-great-peace-tee-gold-halftone-album" target="_blank" rel="noopener">
+    <img src="/site-img/merch/great-peace/halftone-tee-front-printful.webp" alt="Halftone Tee — Front &amp; Back" width="1000" height="1000" loading="lazy" decoding="async">
+    <p class="strip-name">Halftone Tee — Front &amp; Back</p>
+    <p class="strip-price">$28.50</p>
+  </a>
+  <a class="strip-card" href="https://www.etsy.com/listing/4627681803/sanc-pilgrims-progress-tee-lantern-album" target="_blank" rel="noopener">
+    <img src="/site-img/merch/pilgrims-progress/pp-lantern-tee-printful.webp" alt="Lantern Tee" width="1000" height="1000" loading="lazy" decoding="async">
+    <p class="strip-name">Lantern Tee</p>
+    <p class="strip-price">$27.00</p>
+  </a>
+  <a class="strip-card" href="https://www.etsy.com/listing/4627549021/sanc-able-to-enable-tee-photocopy-zine" target="_blank" rel="noopener">
+    <img src="/site-img/merch/able-to-enable/ate-xerox-tee-printful.webp" alt="Photocopy Zine Tee — Front &amp; Back" width="1000" height="1000" loading="lazy" decoding="async">
+    <p class="strip-name">Photocopy Zine Tee — Front &amp; Back</p>
+    <p class="strip-price">$28.50</p>
+  </a>
+  <a class="strip-card" href="https://www.etsy.com/listing/4627179656/sanc-embroidered-dad-hat-gold-logo-cap" target="_blank" rel="noopener">
+    <img src="/site-img/merch/sanc/dad-hat-printful.webp" alt="SANC Dad Hat" width="1000" height="1000" loading="lazy" decoding="async">
+    <p class="strip-name">SANC Dad Hat</p>
+    <p class="strip-price">$16.00</p>
+  </a>
+</div>
+<!-- MERCH-STRIP:END -->
+    <a class="collab-link" href="/merch/">Shop all merch &rarr;</a>
+  </div>
+</section>
 
 <!-- COLLAB -->
 <div class="collab-section">
@@ -465,6 +637,11 @@
   </div>
 </section>
 
+<!-- FREE SONG -->
+<!-- FREE-SONG:START generated by build-merch.js, do not edit -->
+<!-- freeSong.url is empty in site.json -- section omitted -->
+<!-- FREE-SONG:END -->
+
 <!-- CONNECT -->
 <div id="connect">
   <span class="section-label">Find Us</span>
@@ -480,12 +657,14 @@
     <a class="social-link" href="https://x.com/SecondAdam_NC" target="_blank">X / Twitter</a>
     <a class="social-link" href="https://secondadamnewcreations.com" target="_blank">Official Site</a>
   </div>
+  <p class="contact-line">Booking &amp; press: <a href="mailto:secondadamnewcreations@gmail.com">secondadamnewcreations@gmail.com</a></p>
 </div>
 
 <!-- FOOTER -->
 <footer>
   <p>&copy; <span class="yr">2026</span> Second Adam &amp; the New Creations &mdash; All music &amp; writings by Abram Germano</p>
   <p>Poughkeepsie, New York &nbsp;&bull;&nbsp; #biblicalindierock</p>
+  <p>Booking &amp; press: <a href="mailto:secondadamnewcreations@gmail.com" style="color:var(--gold);text-decoration:none;">secondadamnewcreations@gmail.com</a></p>
 </footer>
 
 <script>(function(){var y=new Date().getFullYear();var e=document.querySelectorAll('.yr');for(var i=0;i<e.length;i++){e[i].textContent=y;}})();</script>
