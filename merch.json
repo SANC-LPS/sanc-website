@@ -226,6 +226,34 @@
       "sortOrder": 2
     },
     {
+      "id": "pp-poster",
+      "album": "pilgrims-progress",
+      "type": "posters",
+      "name": "18 x 24 Poster",
+      "price": "$19.00",
+      "description": "The original album painting framed with the SANC logo, the album title and all nine songs. Enhanced matte paper. Album art by Jenny C. Sweeney.",
+      "images": [
+        "/site-img/merch/pilgrims-progress/pp-poster-printful.webp"
+      ],
+      "etsyUrl": "https://www.etsy.com/listing/4627973284/sanc-pilgrims-progress-poster-18x24",
+      "status": "live",
+      "sortOrder": 3
+    },
+    {
+      "id": "pp-sticker-sheet",
+      "album": "pilgrims-progress",
+      "type": "stickers",
+      "name": "Sticker Sheet",
+      "price": "$7.00",
+      "description": "Five kiss-cut stickers: the full album cover, the SANC stamp logo, and Pilgrim's Progress title stickers in three styles.",
+      "images": [
+        "/site-img/merch/pilgrims-progress/pp-sticker-sheet-printful.webp"
+      ],
+      "etsyUrl": "https://www.etsy.com/listing/4627975412/sanc-pilgrims-progress-sticker-sheet",
+      "status": "live",
+      "sortOrder": 4
+    },
+    {
       "id": "pp-tee",
       "album": "pilgrims-progress",
       "type": "tees",
@@ -270,6 +298,34 @@
       "sortOrder": 2
     },
     {
+      "id": "ate-poster",
+      "album": "able-to-enable",
+      "type": "posters",
+      "name": "18 x 24 Poster",
+      "price": "$17.50",
+      "description": "The original charcoal cover drawing framed with the SANC logo, the album title and all four songs. Enhanced matte paper. Album art by Jennifer Giammatteo.",
+      "images": [
+        "/site-img/merch/able-to-enable/ate-poster-printful.webp"
+      ],
+      "etsyUrl": "https://www.etsy.com/listing/4627958019/sanc-able-to-enable-poster-18x24",
+      "status": "live",
+      "sortOrder": 3
+    },
+    {
+      "id": "ate-sticker-sheet",
+      "album": "able-to-enable",
+      "type": "stickers",
+      "name": "Sticker Sheet",
+      "price": "$7.00",
+      "description": "Four kiss-cut stickers: the full album cover, the SANC stamp logo, and two Able to Enable title stickers.",
+      "images": [
+        "/site-img/merch/able-to-enable/ate-sticker-sheet-printful.webp"
+      ],
+      "etsyUrl": "https://www.etsy.com/listing/4627961278/sanc-able-to-enable-sticker-sheet",
+      "status": "live",
+      "sortOrder": 4
+    },
+    {
       "id": "ate-cd",
       "album": "able-to-enable",
       "type": "music",
@@ -281,7 +337,7 @@
       ],
       "etsyUrl": "https://www.etsy.com/listing/4511338015/able-to-enable-physical-cd",
       "status": "live",
-      "sortOrder": 3
+      "sortOrder": 5
     },
     {
       "id": "ate-tee",
