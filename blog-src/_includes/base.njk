@@ -12,10 +12,19 @@
     segment. Prepend it to build the real public URL. -#}
 {%- set PAGE_URL = SITE_URL + "/blog" + page.url -%}
 
-{%- set OG_TITLE = title if title else SITE_NAME -%}
+{#- The <title> tag. `seoTitle` wins when a page sets one; otherwise the page
+    title gets a brand suffix -- the short one on posts, whose own titles are
+    already long, and the full name everywhere else. -#}
+{%- set SEO_TITLE = seoTitle if seoTitle else title -%}
+{%- set SEO_SUFFIX = "" if seoTitle else ("SANC Blog" if ogType == "article" else SITE_NAME) -%}
+{%- set OG_TITLE = SEO_TITLE if SEO_TITLE else SITE_NAME -%}
+{#- The real categories, with Eleventy's own "post" collection tag dropped --
+    it is plumbing, not a keyword. -#}
+{%- set KEYWORDS = [] -%}
+{%- for tag in tags %}{% if tag != "post" %}{% set _ = KEYWORDS.push(tag) %}{% endif %}{% endfor -%}
 {#- Posts carry `excerpt` (that is the Decap field); the index and category
     pages carry `description`. Fall back through both, then to the site blurb. -#}
-{%- set OG_DESC  = description if description else (excerpt if excerpt else "New writing on theology, music, and culture from Second Adam & the New Creations.") -%}
+{%- set OG_DESC  = description if description else (excerpt if excerpt else "New writing on theology, music and culture from Abram Germano of Second Adam & the New Creations, a biblical indie rock project in Poughkeepsie, NY.") -%}
 {%- set OG_TYPE  = ogType if ogType else "website" -%}
 {#- A post's own image wins. Failing that, a YouTube video supplies a
     thumbnail. Anything still without one -- the blog index, the category
@@ -28,7 +37,7 @@
     YouTube thumbnail does not, so width/height are emitted only for it. -#}
 {%- set OG_IMAGE_IS_FALLBACK = OG_IMAGE == OG_FALLBACK -%}
 
-<title>{% if title %}{{ title }} &mdash; {{ SITE_NAME }}{% else %}{{ SITE_NAME }}{% endif %}</title>
+<title>{% if SEO_TITLE %}{{ SEO_TITLE }}{% if SEO_SUFFIX %} &mdash; {{ SEO_SUFFIX }}{% endif %}{% else %}{{ SITE_NAME }}{% endif %}</title>
 <link rel="icon" href="/site-img/favicon.ico" sizes="48x48">
 <link rel="icon" href="/site-img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="/site-img/apple-touch-icon.png">
@@ -62,7 +71,91 @@
 <meta name="twitter:image" content="{{ OG_IMAGE }}">
 {%- endif %}
 
+{%- if ogType == "article" %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "@id": {{ (PAGE_URL + "#post") | dump | safe }},
+  "headline": {{ OG_TITLE | dump | safe }},
+  "description": {{ OG_DESC | dump | safe }},
+  "url": {{ PAGE_URL | dump | safe }},
+  "image": {{ OG_IMAGE | dump | safe }},
+  "inLanguage": "en-US",
+{%- if date %}
+  "datePublished": {{ date.toISOString() | dump | safe }},
+{%- endif %}
+  "author": {
+    "@type": "Person",
+    "name": "Abram Germano"
+  },
+  "publisher": {
+    "@type": "MusicGroup",
+    "@id": "https://secondadamnewcreations.com/#artist",
+    "name": "Second Adam & the New Creations",
+    "alternateName": "SANC",
+    "url": "https://secondadamnewcreations.com/"
+  },
+  "isPartOf": {
+    "@type": "Blog",
+    "@id": "https://secondadamnewcreations.com/blog/#blog",
+    "name": "The SANC Blog",
+    "url": "https://secondadamnewcreations.com/blog/"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": {{ PAGE_URL | dump | safe }}
+  }
+{%- if KEYWORDS.length %},
+  "keywords": {{ KEYWORDS | join(", ") | dump | safe }}
+{%- endif %}
+}
+</script>
+{%- elif category %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "@id": {{ PAGE_URL | dump | safe }},
+  "name": {{ OG_TITLE | dump | safe }},
+  "description": {{ OG_DESC | dump | safe }},
+  "url": {{ PAGE_URL | dump | safe }},
+  "inLanguage": "en-US",
+  "isPartOf": {
+    "@type": "Blog",
+    "@id": "https://secondadamnewcreations.com/blog/#blog",
+    "name": "The SANC Blog",
+    "url": "https://secondadamnewcreations.com/blog/"
+  }
+}
+</script>
+{%- elif page.url == "/" %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  "@id": "https://secondadamnewcreations.com/blog/#blog",
+  "name": "The SANC Blog",
+  "description": {{ OG_DESC | dump | safe }},
+  "url": "https://secondadamnewcreations.com/blog/",
+  "inLanguage": "en-US",
+  "author": {
+    "@type": "Person",
+    "name": "Abram Germano"
+  },
+  "publisher": {
+    "@type": "MusicGroup",
+    "@id": "https://secondadamnewcreations.com/#artist",
+    "name": "Second Adam & the New Creations",
+    "alternateName": "SANC",
+    "url": "https://secondadamnewcreations.com/"
+  }
+}
+</script>
+{%- endif %}
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Special+Elite&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/blog/assets/blog.css">
 <link rel="alternate" type="application/atom+xml" title="Second Adam &amp; the New Creations Blog" href="/blog/feed.xml">

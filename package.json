@@ -7,6 +7,8 @@
   },
   "scripts": {
     "build:merch": "node build-merch.js",
-    "build": "node build-merch.js && npx @11ty/eleventy"
+    "build:music": "node build-music.js",
+    "build:sitemap": "node build-sitemap.js",
+    "build": "node build-merch.js && node build-music.js && node build-sitemap.js && npx @11ty/eleventy"
   }
 }

@@ -27,7 +27,7 @@ layout: base.njk
       <iframe src="{{ VIDEO.src }}" title="{{ title }}" loading="lazy"{% if VIDEO.provider == "youtube" %} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"{% endif %} allowfullscreen></iframe>
     </div>
     {%- elif image %}
-    <img class="post-page-cover" src="{{ image }}" alt="{{ title }}">
+    <img class="post-page-cover" src="{{ image }}" alt="{{ title }}" loading="lazy" decoding="async">
     {%- endif %}
 
     <div class="post-body">

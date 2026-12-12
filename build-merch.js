@@ -13,12 +13,21 @@
 
 const fs = require('fs');
 const path = require('path');
+const { imageSize } = require('./lib/image-size.js');
 
 const ROOT = __dirname;
 const DATA = path.join(ROOT, 'merch.json');
 const SITE = path.join(ROOT, 'site.json');
 const OUT = path.join(ROOT, 'merch', 'index.html');
 const HOME = path.join(ROOT, 'index.html');
+const MUSIC = path.join(ROOT, 'music.json');
+
+const SITE_URL = 'https://secondadamnewcreations.com';
+const BRAND = 'Second Adam & the New Creations';
+
+// The merch page's share card is a product, not the band photo: what unfurls
+// should be what the page sells. Measured, never hard-coded.
+const OG_IMAGE = '/site-img/merch/great-peace/halftone-tee-front-printful.webp';
 
 // The home page's merch strip, in order. Ids, not types: these are a chosen
 // four, not a query, and a silent substitution would be worse than a failure.
@@ -46,6 +55,13 @@ TYPES.forEach(function (t) { TYPE_BY_ID[t.id] = t; });
 
 // --- load + validate -----------------------------------------------------
 const data = JSON.parse(fs.readFileSync(DATA, 'utf8'));
+
+// Album ids that build-music.js gives a page at /music/<id>/. An album
+// without one simply gets no link: the header never points at a 404.
+const musicPages = new Set(
+  (JSON.parse(fs.readFileSync(MUSIC, 'utf8')).albums || []).map(function (a) { return a.id; })
+);
+
 const albums = (data.albums || []).slice().sort(byOrder);
 const products = (data.products || []).slice().sort(byOrder);
 const albumIds = new Set(albums.map(function (a) { return a.id; }));
@@ -152,6 +168,46 @@ function esc(s) {
     .replace(/"/g, '&quot;');
 }
 
+// Measures an image this build is about to write an <img> for, so width and
+// height describe the actual file. A file it cannot measure is a build
+// failure, not a guessed number.
+function sizeOf(src, who) {
+  try {
+    return imageSize(path.join(ROOT, String(src).replace(/^\//, '')));
+  } catch (err) {
+    console.error('[merch] cannot measure ' + src + ' (' + who + '): ' + err.message);
+    process.exit(1);
+  }
+}
+
+function dims(src, who) {
+  const s = sizeOf(src, who);
+  return ' width="' + s.width + '" height="' + s.height + '"';
+}
+
+function abs(url) {
+  return /^https?:/.test(url) ? url : SITE_URL + url;
+}
+
+// A product description is repo-owned copy that may carry inline HTML and
+// entities. Structured data needs it as plain text instead.
+const ENTITIES = {
+  '&amp;': '&', '&middot;': '\u00b7', '&mdash;': '\u2014', '&ndash;': '\u2013',
+  '&rarr;': '\u2192', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'",
+  '&nbsp;': ' '
+};
+function plain(s) {
+  return String(s || '').replace(/<[^>]*>/g, '')
+    .replace(/&[a-z#0-9]+;/gi, function (e) { return ENTITIES[e] || e; })
+    .replace(/\s+/g, ' ').trim();
+}
+
+// JSON-LD is emitted as JSON; the only escaping it needs is the one that stops
+// a "</script>" inside a string from closing the block early.
+function ld(obj) {
+  return JSON.stringify(obj, null, 2).replace(/</g, '\\u003c');
+}
+
 // --- render --------------------------------------------------------------
 function productCard(p, album) {
   const flip = p.images.length > 1;
@@ -162,9 +218,12 @@ function productCard(p, album) {
     (flip ? ' onclick="this.classList.toggle(\'showing-back\')"' : '') + '>');
   lines.push('      <div class="flip-inner">');
   p.images.slice(0, 2).forEach(function (src, i) {
+    // The alt text names the release as well as the garment: "Lantern Tee"
+    // alone does not tell a screen-reader user which album's art it carries.
     lines.push('        <img class="' + (i === 0 ? 'front' : 'back') + '" src="' + esc(src) +
-      '" alt="' + esc(p.name) + (flip ? (i === 0 ? ' front' : ' back') : '') +
-      '" width="1000" height="1000" loading="lazy" decoding="async">');
+      '" alt="' + esc(p.name) + (flip ? (i === 0 ? ', front' : ', back') : '') +
+      ' &mdash; ' + esc(album.title) + ' merch"' + dims(src, p.id) +
+      ' loading="lazy" decoding="async">');
   });
   lines.push('      </div>');
   const badge = (TYPE_BY_ID[p.type] || {}).badge;
@@ -215,7 +274,9 @@ function albumCover(album) {
   // stays flush left instead of leaving a hole where art used to be.
   if (!album.cover) return '';
   const img = '<img class="album-cover-img" src="' + esc(album.cover) + '" alt="' +
-    esc(album.title) + ' cover art" width="400" height="400" loading="lazy" decoding="async">';
+    esc(album.title) + (album.year ? ' (' + album.year + ')' : '') +
+    ' album cover art"' + dims(album.cover, 'album ' + album.id) +
+    ' loading="lazy" decoding="async">';
   if (!album.smartUrl) {
     return ['    <div class="album-cover">', '      ' + img, '    </div>'].join('\n');
   }
@@ -237,6 +298,12 @@ function albumSection(album, items) {
     '    <div class="album-meta">',
     '      <h2>' + esc(album.title) + '</h2>',
     (album.year ? '      <p class="album-year">' + album.year + '</p>' : ''),
+    // The album page is where the track list, the credits and the record
+    // itself live; the merch page only ever shows what you can buy.
+    (musicPages.has(album.id)
+      ? '      <a class="album-page-link" href="/music/' + esc(album.id) + '/">' +
+        esc(album.title) + ' &mdash; tracks &amp; credits &rarr;</a>'
+      : ''),
     '    </div>',
     '  </header>',
     linkRow(albumPills(album), 'album-links', 'Listen'),
@@ -304,15 +371,64 @@ const supportBlock = support.buttons.length ? [
 
 const liveCount = products.filter(function (p) { return p.status === 'live'; }).length;
 const soonCount = products.filter(function (p) { return p.status === 'coming-soon'; }).length;
-const DESC = 'Official Second Adam &amp; the New Creations merch, grouped by release: ' +
-  'the Great Peace line and the Able to Enable CD.';
+// Written for a person reading a search result, and true of what the page
+// actually lists today: tees, hats, posters, stickers, a tote and one CD.
+const DESC = 'Second Adam &amp; the New Creations band merch: tees, hats, posters, ' +
+  'stickers, totes and the Able to Enable CD, grouped by album. Printed to order.';
+const TITLE = 'Second Adam &amp; the New Creations Merch | Tees &amp; Posters';
+
+// --- structured data -----------------------------------------------------
+// One ItemList of the live products, each with the Offer a shopper would see
+// on Etsy. A product whose price string is not a plain dollar amount is left
+// out rather than guessed at, and so is anything not live.
+const offerProducts = products.filter(function (p) {
+  return p.status === 'live' && p.etsyUrl && /^\$\d+(\.\d{2})?$/.test(String(p.price || ''));
+});
+const albumById = {};
+albums.forEach(function (a) { albumById[a.id] = a; });
+
+const itemListLd = ld({
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  '@id': SITE_URL + '/merch/#products',
+  name: 'Second Adam & the New Creations merch',
+  url: SITE_URL + '/merch/',
+  numberOfItems: offerProducts.length,
+  itemListElement: offerProducts.map(function (p, i) {
+    const album = albumById[p.album] || {};
+    const product = {
+      '@type': 'Product',
+      name: p.name,
+      url: p.etsyUrl,
+      image: abs(p.images[0]),
+      brand: { '@type': 'Brand', name: BRAND },
+      offers: {
+        '@type': 'Offer',
+        url: p.etsyUrl,
+        price: String(p.price).replace(/^\$/, ''),
+        priceCurrency: 'USD',
+        availability: 'https://schema.org/InStock',
+        itemCondition: 'https://schema.org/NewCondition',
+        seller: { '@type': 'Organization', name: 'SANCMERCH on Etsy' }
+      }
+    };
+    if (p.description) product.description = plain(p.description);
+    // The release this piece belongs to, as plain text: schema.org's
+    // isRelatedTo only accepts another Product or a Service, so an album
+    // cannot go there without putting an invalid range in the markup.
+    if (album.title) product.category = album.title;
+    return { '@type': 'ListItem', position: i + 1, item: product };
+  })
+});
+
+const ogSize = sizeOf(OG_IMAGE, 'merch og:image');
 
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Merch — Second Adam & the New Creations</title>
+<title>${TITLE}</title>
 <link rel="icon" href="/site-img/favicon.ico" sizes="48x48">
 <link rel="icon" href="/site-img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="/site-img/apple-touch-icon.png">
@@ -321,17 +437,24 @@ const html = `<!DOCTYPE html>
 <link rel="canonical" href="https://secondadamnewcreations.com/merch/">
 <meta property="og:site_name" content="Second Adam &amp; the New Creations">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Merch &mdash; Second Adam &amp; the New Creations">
+<meta property="og:title" content="${TITLE}">
 <meta property="og:description" content="${DESC}">
 <meta property="og:url" content="https://secondadamnewcreations.com/merch/">
-<meta property="og:image" content="https://secondadamnewcreations.com/site-img/og-sanc.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Second Adam &amp; the New Creations merch">
+<meta property="og:image" content="${SITE_URL + OG_IMAGE}">
+<meta property="og:image:width" content="${ogSize.width}">
+<meta property="og:image:height" content="${ogSize.height}">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:alt" content="The Great Peace halftone tee &mdash; Second Adam &amp; the New Creations merch">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Merch &mdash; Second Adam &amp; the New Creations">
+<meta name="twitter:title" content="${TITLE}">
 <meta name="twitter:description" content="${DESC}">
-<meta name="twitter:image" content="https://secondadamnewcreations.com/site-img/og-sanc.jpg">
+<meta name="twitter:image" content="${SITE_URL + OG_IMAGE}">
+<meta name="twitter:image:alt" content="The Great Peace halftone tee &mdash; Second Adam &amp; the New Creations merch">
+<script type="application/ld+json">
+${itemListLd}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Special+Elite&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -409,6 +532,13 @@ const html = `<!DOCTYPE html>
   /* A cover-less header has nothing setting its height, so it would read as
      a cramped afterthought next to the 200px art rows. */
   .album-head.bare { min-height: 88px; }
+  .album-meta .album-page-link {
+    display: inline-block; margin-top: 0.6rem;
+    font-family: 'Special Elite', cursive; font-size: 0.6rem; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--gold); text-decoration: none;
+    border-bottom: 1px solid rgba(232,184,75,0.35); padding-bottom: 0.15rem;
+  }
+  .album-meta .album-page-link:hover { color: var(--parchment); }
 
   /* The cover carries the Stream / Buy call to action now, so it needs room
      for a finger: wider than the old 120px thumbnail. */
@@ -698,7 +828,8 @@ function merchStrip() {
     const href = live ? ' href="' + esc(p.etsyUrl) + '" target="_blank" rel="noopener"' : '';
     out.push('  <' + tag + ' class="strip-card"' + href + '>');
     out.push('    <img src="' + esc(p.images[0]) + '" alt="' + esc(p.name) +
-      '" width="1000" height="1000" loading="lazy" decoding="async">');
+      ' &mdash; ' + esc((albumById[p.album] || {}).title || BRAND) + ' merch"' +
+      dims(p.images[0], p.id) + ' loading="lazy" decoding="async">');
     out.push('    <p class="strip-name">' + esc(p.name) + '</p>');
     out.push('    <p class="strip-price">' + esc(p.price || 'Coming soon') + '</p>');
     out.push('  </' + tag + '>');

@@ -1,6 +1,9 @@
 // Build-time Node code. This never reaches the browser, so the site's
 // client-side rules (no template literals, ASCII-only) do not apply here.
+const fs = require('fs');
+const path = require('path');
 const MarkdownIt = require('markdown-it');
+const { imageSize } = require('./lib/image-size.js');
 
 const md = new MarkdownIt({ html: true, linkify: false, typographer: false });
 
@@ -75,7 +78,65 @@ function videoEmbed(value) {
   return null;
 }
 
+// --- images in rendered HTML ---------------------------------------------
+// Post bodies are Markdown, so their <img> tags are written by markdown-it
+// with nothing but src and alt. This pass measures each local file and stamps
+// the real width and height on the tag (so the browser reserves the right box
+// and the page does not shift as images arrive) plus lazy loading. A tag that
+// already carries width is left exactly as the author wrote it, and a file the
+// build cannot find or measure is left alone with a warning -- an image is
+// never dropped and a size is never guessed.
+function resolveImage(src) {
+  const rel = src.replace(/^\//, '');
+  const candidates = [path.join(__dirname, rel)];
+  // /blog/images/x.jpg is copied from blog-src/images/x.jpg, which may not
+  // exist in the output yet when this transform runs.
+  if (/^blog\//.test(rel)) candidates.push(path.join(__dirname, 'blog-src', rel.slice(5)));
+  return candidates.find(function (f) { return fs.existsSync(f); }) || null;
+}
+
+const sizeCache = new Map();
+function sizeFor(src) {
+  if (sizeCache.has(src)) return sizeCache.get(src);
+  let size = null;
+  const file = resolveImage(src);
+  if (file) {
+    try {
+      size = imageSize(file);
+    } catch (err) {
+      console.warn('[images] cannot measure ' + src + ': ' + err.message);
+    }
+  } else {
+    console.warn('[images] no local file for ' + src + ' -- left without a size');
+  }
+  sizeCache.set(src, size);
+  return size;
+}
+
+function stampImages(html) {
+  return html.replace(/<img\s[^>]*>/g, function (tag) {
+    const src = (/\ssrc="([^"]+)"/.exec(tag) || [])[1];
+    // Remote images cannot be measured at build time, and an explicit size
+    // already on the tag wins.
+    if (!src || /^https?:/.test(src) || /\swidth="/.test(tag)) return tag;
+    let out = tag;
+    const size = sizeFor(src);
+    if (size) {
+      out = out.replace(/\s*\/?>$/, ' width="' + size.width + '" height="' + size.height + '">');
+    }
+    if (!/\sloading="/.test(out)) {
+      out = out.replace(/\s*\/?>$/, ' loading="lazy" decoding="async">');
+    }
+    return out;
+  });
+}
+
 module.exports = function (eleventyConfig) {
+  eleventyConfig.addTransform('stamp-image-sizes', function (content) {
+    if (!this.page || !/\.html$/.test(this.page.outputPath || '')) return content;
+    return stampImages(content);
+  });
+
   // Targets are relative to dir.output ("blog"), so these land at
   // blog/images and blog/assets -> served as /blog/images and /blog/assets.
   eleventyConfig.addPassthroughCopy({ "blog-src/images": "images" });

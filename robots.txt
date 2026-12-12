@@ -1,7 +1,17 @@
 User-agent: *
 Allow: /
+
+# Working pages, not content: the CMS and the merch concept sheet. Both also
+# carry <meta name="robots" content="noindex">.
+Disallow: /admin/
+Disallow: /merch-concepts/
+
+# Proof images for the ticket giveaway. Linked from /signal/, but they are
+# receipts rather than anything worth returning in an image search.
 Disallow: /site-img/ticketmaster-screenshot.jpg
 Disallow: /site-img/ticket-proof.jpg
+
+# Build inputs. Netlify 404s these too (see netlify.toml).
 Disallow: /source-art/
 Disallow: /blog-src/
 

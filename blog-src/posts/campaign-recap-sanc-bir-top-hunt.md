@@ -6,7 +6,7 @@ tags:
   - theology
   - music
   - culture
-excerpt: "The complete record of the 13-week #SANCBIRTOPhunt -- every artist, every letter, and every reflection that went with them, ending in the phrase FROM HERE IN CHRIST."
+excerpt: "The complete record of the 13-week #SANCBIRTOPhunt -- every artist, every letter and every reflection, ending in the phrase FROM HERE IN CHRIST."
 ---
 
 For thirteen weeks, I showcased different members of Sower’s Biblical Indie Rock collective in a hunt that ran across Instagram. Each week a different artist took the spotlight, and hidden somewhere in that artist’s name was a letter. Collect all sixteen letters, unscramble them, and you had the phrase — and an entry for a free Twenty One Pilots floor ticket to the Ohio Stadium show on 10.17.26. Every week also carried a reflection, because the point was never really the puzzle. What follows is the whole thing in one place: every artist, every letter, and every word written along the way.

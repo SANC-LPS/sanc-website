@@ -1,5 +1,8 @@
 [build]
-  command = "node build-merch.js && npx @11ty/eleventy"
+  # build-merch.js writes the merch page and stamps the home page, build-music.js
+  # writes the /music/<album>/ pages, build-sitemap.js writes sitemap.xml from
+  # what those two produced plus blog-src, and Eleventy then builds the blog.
+  command = "node build-merch.js && node build-music.js && node build-sitemap.js && npx @11ty/eleventy"
   publish = "."
 
 # ---------------------------------------------------------------------------
@@ -22,6 +25,11 @@
   for = "/blog/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# sitemap.xml and robots.txt need no rules of their own. publish = "." serves
+# them from the repo root with the right content type for their extension, and
+# they are deliberately left on Netlify's default (max-age=0, must-revalidate)
+# so a crawler sees a new page the deploy after it ships, not a week later.
 
 # ---------------------------------------------------------------------------
 # Security headers, site-wide. No Content-Security-Policy: the pages rely on
