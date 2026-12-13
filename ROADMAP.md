@@ -91,7 +91,11 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 8. Profile consistency audit: site side
 
-- **Status:** READY
+- **Status:** DONE. Audit table is in the PR description. Fixed on the site:
+  X / Twitter added to the album-page footers, Etsy added to the blog footer,
+  `twitter.com` link on `signal/` changed to `x.com`. Left for Abe: the
+  per-service album stream links in `merch.json` and the off-site profile
+  checklist, both listed in the PR.
 - **Needs from Abe:** nothing.
 - **Agent work:** Audit the site for the band name ("Second Adam & the New
   Creations"), the `sameAs` links in the MusicGroup JSON-LD, the footer and
