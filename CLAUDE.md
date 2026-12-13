@@ -3,6 +3,9 @@
 Rules for Claude Code sessions in this repo, local and cloud alike. Read this
 before changing anything.
 
+**Work queue:** see [`ROADMAP.md`](ROADMAP.md). When Abe says "work the roadmap",
+follow the rules at the top of that file.
+
 ## What this repo is
 
 `secondadamnewcreations.com` — the static site for **Second Adam & the New
