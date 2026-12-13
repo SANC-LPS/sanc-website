@@ -29,8 +29,8 @@ Order matters. Each step depends on the one before it:
 
 | Step | Reads | Writes |
 |---|---|---|
-| `build-merch.js` | `merch.json`, `site.json`, `music.json` | `merch/index.html`, and stamps the `MERCH-STRIP`, `WATCH` and `FREE-SONG` blocks into `index.html` |
-| `build-music.js` | `music.json` + `merch.json` | `music/<album-id>/index.html`, one page per album |
+| `build-merch.js` | `merch.json`, `site.json`, `music.json` | `merch/index.html`, and stamps the `MERCH-STRIP`, `WATCH`, `FREE-SONG` and `TIP` blocks into `index.html` |
+| `build-music.js` | `music.json` + `merch.json` + `site.json` (tip link) | `music/<album-id>/index.html`, one page per album |
 | `build-sitemap.js` | `music.json`, `blog-src/posts/`, files on disk | `sitemap.xml` |
 | Eleventy | `blog-src/` | `blog/` (gitignored — it is build output) |
 
@@ -60,6 +60,8 @@ because they read the same record.
   section's `youtubeId`, `title`, `published`, `source` feed, `fetched` date)
   and `freeSong` (`url`, `note`). An empty `freeSong.url` omits the whole call
   to action rather than shipping a dead button.
+- **`lib/tip.js`** — validates `site.json` `tip` and returns the link (or null),
+  shared by `build-merch.js`, `build-music.js` and `blog-src/_data/tip.js`.
 - **`lib/stream-services.js`** — the streaming service list and its render
   order, shared by `build-merch.js` and `build-music.js` so the two pages can
   never disagree.

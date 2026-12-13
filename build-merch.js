@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const { imageSize } = require('./lib/image-size.js');
 const STREAM_SERVICES = require('./lib/stream-services.js');
+const { tipLink } = require('./lib/tip.js');
 
 const ROOT = __dirname;
 const DATA = path.join(ROOT, 'merch.json');
@@ -56,6 +57,7 @@ TYPES.forEach(function (t) { TYPE_BY_ID[t.id] = t; });
 
 // --- load + validate -----------------------------------------------------
 const data = JSON.parse(fs.readFileSync(DATA, 'utf8'));
+const site = JSON.parse(fs.readFileSync(SITE, 'utf8'));
 
 // Album ids that build-music.js gives a page at /music/<id>/. An album
 // without one simply gets no link: the header never points at a 404.
@@ -352,6 +354,11 @@ const filterBlock = [
   }),
   ['  </div>', '</div>']
 ).join('\n');
+
+const tip = tipLink(site);
+const tipMerchLink = tip
+  ? '\n  <a href="' + esc(tip.url) + '" target="_blank" rel="noopener" style="display:block;margin-top:0.8rem;">' + esc(tip.label) + '</a>'
+  : '';
 
 const supportBlock = support.buttons.length ? [
   '<section class="support-block">',
@@ -685,7 +692,7 @@ ${supportBlock}
 
 <div class="merch-footer">
   <p>Apparel fulfilled through Printful print-on-demand.</p>
-  <a href="https://etsy.com/shop/SANCMERCH" target="_blank" rel="noopener">Visit the full shop at SANCMERCH ↗</a>
+  <a href="https://etsy.com/shop/SANCMERCH" target="_blank" rel="noopener">Visit the full shop at SANCMERCH ↗</a>${tipMerchLink}
 </div>
 
 <script>
@@ -865,12 +872,18 @@ function freeSongBlock(site) {
   ].filter(Boolean).join('\n');
 }
 
-const site = JSON.parse(fs.readFileSync(SITE, 'utf8'));
+function tipBlock(site) {
+  const t = tipLink(site);
+  if (!t) return '<!-- tip.url is empty in site.json -- tip link omitted -->';
+  return '<p><a href="' + esc(t.url) + '" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:none;">' + esc(t.label) + '</a></p>';
+}
+
 let home = fs.readFileSync(HOME, 'utf8');
 const BLOCKS = {
   'MERCH-STRIP': merchStrip(),
   'WATCH': watchBlock(site),
-  'FREE-SONG': freeSongBlock(site)
+  'FREE-SONG': freeSongBlock(site),
+  'TIP': tipBlock(site)
 };
 const stamped = [];
 Object.keys(BLOCKS).forEach(function (name) {
