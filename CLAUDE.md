@@ -1,0 +1,156 @@
+# CLAUDE.md
+
+Rules for Claude Code sessions in this repo, local and cloud alike. Read this
+before changing anything.
+
+## What this repo is
+
+`secondadamnewcreations.com` — the static site for **Second Adam & the New
+Creations** (SANC), the biblical indie rock solo project of Abram Germano
+("Abe"), from Poughkeepsie, New York.
+
+Netlify builds and deploys it **on merge to `main`**. There is no staging
+environment: what lands on `main` is what the public sees.
+
+## The build
+
+`netlify.toml` sets `publish = "."` — the repo root *is* the document root, so
+every file here is public unless a redirect hides it. Its build command, which
+is also `npm run build`:
+
+```
+node build-merch.js && node build-music.js && node build-sitemap.js && npx @11ty/eleventy
+```
+
+Order matters. Each step depends on the one before it:
+
+| Step | Reads | Writes |
+|---|---|---|
+| `build-merch.js` | `merch.json`, `site.json`, `music.json` | `merch/index.html`, and stamps the `MERCH-STRIP`, `WATCH` and `FREE-SONG` blocks into `index.html` |
+| `build-music.js` | `music.json` + `merch.json` | `music/<album-id>/index.html`, one page per album |
+| `build-sitemap.js` | `music.json`, `blog-src/posts/`, files on disk | `sitemap.xml` |
+| Eleventy | `blog-src/` | `blog/` (gitignored — it is build output) |
+
+Generated regions are fenced with `<!-- NAME:START … NAME:END -->` markers.
+**Never hand-edit inside those markers** — edit the data and rebuild.
+
+`index.html` is both a source file and a build target: it is checked in and
+edited directly, but the three marked blocks inside it are stamped by
+`build-merch.js`.
+
+## Data: the sources of truth
+
+Never duplicate a fact between files. If two pages show the same thing, it is
+because they read the same record.
+
+- **`merch.json`** — products (name, **price**, description, images, **Etsy
+  URL**, status, sort order, type) and albums (title, year, cover art, the
+  `smartUrl` Stream/Buy link, and the per-service `stream` links). This owns
+  every merch fact *and* every album link, including the ones the album pages
+  show. Product `status` is `live`, `coming-soon` or `retired`; only `live` and
+  `coming-soon` render.
+- **`music.json`** — editorial copy only: track lists, blurbs, meta
+  descriptions, release dates and types, art credits, pull-quotes. It joins to
+  `merch.json` on the album `id`. Titles, years and covers are **not** repeated
+  here.
+- **`site.json`** — site settings for the home page: `video` (the Watch
+  section's `youtubeId`, `title`, `published`, `source` feed, `fetched` date)
+  and `freeSong` (`url`, `note`). An empty `freeSong.url` omits the whole call
+  to action rather than shipping a dead button.
+- **`lib/stream-services.js`** — the streaming service list and its render
+  order, shared by `build-merch.js` and `build-music.js` so the two pages can
+  never disagree.
+- **`blog-src/`** — blog post Markdown and templates. `blog/` is output.
+
+Swapping the featured video is a one-line edit to `site.json` →
+`video.youtubeId` (plus `title`/`published`) and a rebuild. No template changes.
+
+## Working rules
+
+**Never push to `main`, never merge, never deploy.** A merge to `main` is a
+production deploy, and that call is Abe's alone.
+
+- **Cloud sessions:** work on a branch and open a pull request for Abe to
+  review and merge. Never push to `main` even when asked to "commit" — commit
+  to the branch.
+- **Local sessions:** commit when asked; do not push unless Abe says to.
+- **Never invent a fact.** URLs, prices, track names, release dates, video IDs,
+  Etsy listing links — use only what is already in the repo or what Abe gives
+  you in the conversation. If you need one and do not have it, ask. A plausible
+  guess is worse than a blank, because a blank is visibly missing and a wrong
+  price is not.
+- **Prices must match the Etsy listings exactly.** `merch.json` is the only
+  place a price is written; if it disagrees with Etsy, Etsy wins and Abe
+  decides the correction.
+- **Lean testing.** While working, run only the checks that touch what you
+  changed. Run the full build plus the validators **once, at the end**.
+- Keep changes scoped to what was asked. Do not reformat, "tidy" or upgrade
+  things along the way.
+
+## Reporting
+
+Put the specifics **in the final summary**, not only in command output Abe
+would have to scroll back through. A summary should carry the actual tables,
+figures, URLs, prices, file names, validation results, and the branch/PR or
+commit hash. "Validated and all green" is not a report; the numbers are.
+
+If something was skipped, blocked or only partly done, say so plainly and say
+why. If a count or an assumption in the request turned out to be wrong, correct
+it explicitly rather than quietly working around it.
+
+## Checks to run before finishing
+
+```
+npm run build        # the full build, exactly what Netlify runs
+npm run check        # JSON-LD validator + sitemap/link 200 check
+```
+
+- `npm run check:jsonld` — every JSON-LD block parses, `@context` is
+  schema.org, every node has an `@type`, every `@id` reference resolves on its
+  page, dates are ISO 8601, and `url`/`sameAs`/`image` values are absolute
+  https.
+- `npm run check:links` — serves the repo root the way Netlify does and
+  confirms every `sitemap.xml` and `blog/sitemap.xml` URL, and every local
+  asset referenced by a built page, returns 200.
+- **Render checks** — desktop 1440 and mobile 375 — whenever a change is
+  visible. These need a Chrome/Chromium binary and are the one check that is
+  not guaranteed in a cloud session; see below.
+
+Both `check:*` scripts are dependency-free Node and need no network.
+
+## Running on a fresh machine (cloud)
+
+Verified from a clean tree with an empty environment:
+
+- **Node 18+** (Eleventy 3 requires `>=18`; developed on Node 22). npm 10.
+- `npm ci` — installs 136 packages (~25 MB) from `package-lock.json`. Only two
+  direct dev dependencies: `@11ty/eleventy` and `markdown-it`. The site itself
+  ships no JavaScript from `node_modules`.
+- **No environment variables and no secrets are required**, for the build or
+  the checks. Nothing in the build reads `process.env` or touches the network.
+- The build is deterministic: a fresh machine produces byte-identical output.
+
+What will **not** work in a bare cloud container is the **render check** —
+there is no browser installed by default, and this repo does not depend on
+Puppeteer or Playwright. Either install a Chromium and say so, or skip the
+render check and state plainly in the summary that it was skipped. Everything
+else — build, JSON-LD validator, link/sitemap check — runs with nothing but
+Node.
+
+## Notes
+
+- **Not in git:** `merch-concepts/` and the original source art in Abe's
+  Downloads folder. Merch design work happens on Abe's laptop, so a cloud
+  session cannot see or regenerate those. `source-art/` *is* in git (and is
+  404'd by `netlify.toml`), but the full-resolution originals are not.
+- **Credits:**
+  - Album art for *Great Peace* and *Pilgrim's Progress* — **Jenny C. Sweeney**
+  - Album art for *Able to Enable* — **Jennifer Giammatteo**
+  - All music and writing — **Abram Germano**
+- **No artist credit text goes on printed merch.** Credits belong on the site,
+  not on a tee, poster or sticker.
+- **Brand:** ink `#0d0d0b`, gold `#e8b84b`, cream/parchment `#e8e0cc`.
+  Display faces **Bebas Neue** and **Special Elite**; *Playfair Display* and
+  *IM Fell English* also appear in the existing pages.
+- `admin/` is Decap CMS and is deliberately *not* blocked by `netlify.toml` —
+  the browser fetches `/admin/config.yml`. It carries `noindex`.
