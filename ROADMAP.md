@@ -22,7 +22,12 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 1. Free song: site prep
 
-- **Status:** READY
+- **Status:** DONE. Audit found the empty-URL handling already in place: the
+  only free-song element is the `FREE-SONG` block in `index.html`, stamped by
+  `build-merch.js` (`freeSongBlock`), which emits only an HTML comment when
+  `freeSong.url` is empty or whitespace. No other page, nav link or CTA refers
+  to it, so no code change was needed. Verified with an empty URL, a whitespace
+  URL and a test URL (reverted).
 - **Needs from Abe:** nothing.
 - **Agent work:** Find how `site.json` `freeSong.url` is used. Make sure every
   free-song element hides cleanly when the URL is empty, so there are no dead
