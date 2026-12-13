@@ -99,7 +99,8 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 9. Lyric files
 
-- **Status:** BLOCKED
+- **Status:** DONE (PR #5). Abe pasted every lyric and checked each one in the
+  conversation; the separate HTML preview was not built.
 - **Needs from Abe:** the lyrics for each song, pasted in the conversation. Never
   take lyrics from the web or write them from memory.
 - **Agent work:** Build a downloadable HTML preview of every song's lyrics,
