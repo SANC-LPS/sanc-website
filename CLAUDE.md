@@ -155,5 +155,8 @@ Node.
 - **Brand:** ink `#0d0d0b`, gold `#e8b84b`, cream/parchment `#e8e0cc`.
   Display faces **Bebas Neue** and **Special Elite**; *Playfair Display* and
   *IM Fell English* also appear in the existing pages.
+- **Instagram content generator:** `npm run content -- list` (local tool in
+  `tools/content.js`; see `tools/content/README.md`). It only uses facts from the
+  JSON data files; lyrics must be supplied by Abe, never invented.
 - `admin/` is Decap CMS and is deliberately *not* blocked by `netlify.toml` —
   the browser fetches `/admin/config.yml`. It carries `noindex`.
