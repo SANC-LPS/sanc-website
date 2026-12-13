@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const { imageSize } = require('./lib/image-size.js');
 const STREAM_SERVICES = require('./lib/stream-services.js');
+const { tipLink } = require('./lib/tip.js');
 
 const ROOT = __dirname;
 const MUSIC = path.join(ROOT, 'music.json');
@@ -43,6 +44,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
 // --- load + validate -----------------------------------------------------
 const music = JSON.parse(fs.readFileSync(MUSIC, 'utf8'));
 const merch = JSON.parse(fs.readFileSync(MERCH, 'utf8'));
+const TIP = tipLink(JSON.parse(fs.readFileSync(path.join(__dirname, 'site.json'), 'utf8')));
 const merchAlbums = {};
 (merch.albums || []).forEach(function (a) { merchAlbums[a.id] = a; });
 const problems = [];
@@ -447,6 +449,7 @@ function page(pg) {
     '  <p>&copy; <span class="yr">2026</span> Second Adam &amp; the New Creations &mdash; All music &amp; writings by Abram Germano</p>',
     '  <p>Poughkeepsie, New York &nbsp;&bull;&nbsp; #biblicalindierock</p>',
     '  <p>Booking &amp; press: <a href="mailto:secondadamnewcreations@gmail.com">secondadamnewcreations@gmail.com</a></p>',
+    (TIP ? '  <p><a href="' + esc(TIP.url) + '" target="_blank" rel="noopener">' + esc(TIP.label) + '</a></p>' : ''),
     '</footer>',
     '',
     '<script>(function(){var y=new Date().getFullYear();var e=document.querySelectorAll(\'.yr\');for(var i=0;i<e.length;i++){e[i].textContent=y;}})();</' + 'script>',

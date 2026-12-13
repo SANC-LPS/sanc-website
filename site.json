@@ -11,6 +11,13 @@
     "              rebuild, and the block appears above Connect.",
     "freeSong.note optional one line under the button. Empty = nothing rendered.",
     "",
+    "tip.url       the support / tip link (an absolute https URL). While it is an",
+    "              empty string no tip link renders anywhere. Set it, rebuild, and",
+    "              a link appears in the footer of the home page, the album pages,",
+    "              the blog and the merch page. A value that is not https stops",
+    "              the build.",
+    "tip.label     the link text. Empty = \"Support SANC\".",
+    "",
     "video.youtubeId  the Watch section's embed, rendered through",
     "                 youtube-nocookie.com. Taken from the channel's public RSS",
     "                 feed (video.source) -- the build does NOT call the network,",
@@ -20,6 +27,10 @@
   "freeSong": {
     "url": "",
     "note": ""
+  },
+  "tip": {
+    "url": "",
+    "label": ""
   },
   "video": {
     "youtubeId": "f068VjJjNyE",

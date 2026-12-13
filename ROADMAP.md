@@ -47,7 +47,12 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 3. Tip link: site prep
 
-- **Status:** READY
+- **Status:** DONE. `site.json` has `tip: { url: "", label: "" }`. With an empty
+  URL nothing renders anywhere. With a URL set, a "Support SANC" link (or the
+  `label`) appears in the footer of the home page, the three album pages and the
+  blog, and under the shop link on the merch page. A URL that is not an absolute
+  https URL stops the build. Not covered: the `signal/` pages and `404.html`,
+  which are hand-written and have their own footers.
 - **Needs from Abe:** nothing.
 - **Agent work:** Add an empty `tip: { url: "", label: "" }` to `site.json`.
   Render a small "Support SANC" link in the footer, and on the merch page if it
