@@ -44,9 +44,17 @@
       "numTracks": 9,
       "image": "https://secondadamnewcreations.com/site-img/pilgrims-progress.jpg",
       "description": "Pilgrim's Progress, the 2023 debut album from Second Adam & the New Creations (SANC). All nine tracks, streaming links, posters and tees.",
-      "datePublished": "2023",
+      "datePublished": "2023-10-06",
       "albumReleaseType": "https://schema.org/AlbumRelease",
-      "sameAs": "https://ffm.to/pilgrims-progress",
+      "sameAs": [
+        "https://ffm.to/pilgrims-progress",
+        "https://open.spotify.com/album/5XXFxeiHW7w2iTosPEnra1",
+        "https://music.apple.com/us/album/pilgrims-progress/1710038076",
+        "https://www.deezer.com/album/495799271",
+        "https://tidal.com/album/319508903",
+        "https://music.amazon.com/albums/B0CKB9P9P5",
+        "https://music.youtube.com/playlist?list=OLAK5uy_kDxv9bViYU-l36cigSId_OzULGyP9A0dw"
+      ],
       "track": {
         "@type": "ItemList",
         "numberOfItems": 9,
@@ -305,6 +313,21 @@
   }
   .btn-stream:hover { background: var(--lantern, #f5d060); transform: translateY(-2px); }
   .btn-stream:focus-visible { outline: 2px solid var(--parchment); outline-offset: 3px; }
+  .stream-links {
+    list-style: none; display: flex; flex-wrap: wrap;
+    gap: 0.5rem; margin-top: 1.1rem;
+  }
+  .stream-links a {
+    display: block; padding: 0.4rem 0.85rem;
+    border: 1px solid rgba(232,184,75,0.35); color: var(--parchment);
+    font-family: 'Special Elite', cursive; font-size: 0.6rem;
+    letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+  .stream-links a:hover {
+    border-color: var(--gold); color: var(--gold); background: rgba(232,184,75,0.08);
+  }
+  .stream-links a:focus-visible { outline: 2px solid var(--parchment); outline-offset: 2px; }
   .stream-note, .credit {
     font-family: 'Special Elite', cursive; font-size: 0.62rem; letter-spacing: 0.14em;
     text-transform: uppercase; color: var(--muted); margin-top: 0.9rem; line-height: 1.9;
@@ -439,14 +462,21 @@
   <header class="album-header">
     <p class="eyebrow">Second Adam &amp; the New Creations</p>
     <h1>Pilgrim's Progress</h1>
-    <p class="album-line">Album &nbsp;&bull;&nbsp; 2023 &nbsp;&bull;&nbsp; 9 songs &nbsp;&bull;&nbsp; Biblical indie rock</p>
+    <p class="album-line">Album &nbsp;&bull;&nbsp; October 6, 2023 &nbsp;&bull;&nbsp; 9 songs &nbsp;&bull;&nbsp; Biblical indie rock</p>
   </header>
   <div class="album-top">
     <img class="cover" src="/site-img/pilgrims-progress.jpg" alt="Pilgrim's Progress album cover art by Jenny C. Sweeney" width="600" height="600" decoding="async">
     <div class="album-intro">
       <p class="blurb">The debut full-length from Second Adam &amp; the New Creations, released in 2023 after a seven-year break &mdash; nine songs that seek to glorify the Second Adam: Christ alone, through faith alone, by grace alone.</p>
       <a class="btn-stream" href="https://ffm.to/pilgrims-progress" target="_blank" rel="noopener">Stream or buy Pilgrim's Progress &rarr;</a>
-      <p class="stream-note">Spotify, Apple Music, Bandcamp, YouTube and more.</p>
+      <ul class="stream-links" aria-label="Listen to Pilgrim's Progress on">
+        <li><a href="https://open.spotify.com/album/5XXFxeiHW7w2iTosPEnra1" target="_blank" rel="noopener">Spotify</a></li>
+        <li><a href="https://music.apple.com/us/album/pilgrims-progress/1710038076" target="_blank" rel="noopener">Apple Music</a></li>
+        <li><a href="https://www.deezer.com/album/495799271" target="_blank" rel="noopener">Deezer</a></li>
+        <li><a href="https://tidal.com/album/319508903" target="_blank" rel="noopener">Tidal</a></li>
+        <li><a href="https://music.amazon.com/albums/B0CKB9P9P5" target="_blank" rel="noopener">Amazon Music</a></li>
+        <li><a href="https://music.youtube.com/playlist?list=OLAK5uy_kDxv9bViYU-l36cigSId_OzULGyP9A0dw" target="_blank" rel="noopener">YouTube Music</a></li>
+      </ul>
       <p class="credit">Album art by <a href="https://www.instagram.com/jennycsweeneyart/" target="_blank" rel="noopener">Jenny C. Sweeney</a>. All music and writing by Abram Germano.</p>
     </div>
   </div>

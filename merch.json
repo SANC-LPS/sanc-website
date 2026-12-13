@@ -41,6 +41,9 @@
       "stream": {
         "spotify": "",
         "apple": "",
+        "deezer": "",
+        "tidal": "",
+        "amazon": "",
         "youtube": "",
         "bandcamp": "",
         "soundcloud": ""
@@ -55,9 +58,12 @@
       "smartUrl": "https://ffm.to/pilgrims-progress",
       "digitalUrl": "",
       "stream": {
-        "spotify": "",
-        "apple": "",
-        "youtube": "",
+        "spotify": "https://open.spotify.com/album/5XXFxeiHW7w2iTosPEnra1",
+        "apple": "https://music.apple.com/us/album/pilgrims-progress/1710038076",
+        "deezer": "https://www.deezer.com/album/495799271",
+        "tidal": "https://tidal.com/album/319508903",
+        "amazon": "https://music.amazon.com/albums/B0CKB9P9P5",
+        "youtube": "https://music.youtube.com/playlist?list=OLAK5uy_kDxv9bViYU-l36cigSId_OzULGyP9A0dw",
         "bandcamp": "",
         "soundcloud": ""
       }
@@ -73,6 +79,9 @@
       "stream": {
         "spotify": "",
         "apple": "",
+        "deezer": "",
+        "tidal": "",
+        "amazon": "",
         "youtube": "",
         "bandcamp": "",
         "soundcloud": ""
@@ -89,6 +98,9 @@
       "stream": {
         "spotify": "",
         "apple": "",
+        "deezer": "",
+        "tidal": "",
+        "amazon": "",
         "youtube": "",
         "bandcamp": "",
         "soundcloud": ""

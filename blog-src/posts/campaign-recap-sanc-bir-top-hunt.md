@@ -120,7 +120,7 @@ Have you ever heard someone say they are a born again Christian and thought that
 
 “Blessed be the God and Father of our Lord Jesus Christ! According to his great mercy, he has caused us to be born again to a living hope through the resurrection of Jesus Christ from the dead, to an inheritance that is imperishable, undefiled, and unfading, kept in heaven for you, who by God’s power are being guarded through faith for a salvation ready to be revealed in the last time.” 1 Peter 1:3–5
 
-![Bandito lyrics, twenty one pilots](/signal/hunt/week8-bandito.jpg)
+![Bandito lyrics, twenty one pilots](/signal/hunt/week8-bandito.webp)
 
 I see Tyler talking honestly here. Knowing he needs help to make it to the other side. In City he is trapped and needs rescue. He only gets out by asking for help. Sahlo Folina is a prayer. Let me not destroy myself. I’ve built this world so I can have control. I wanted the apple in the garden because I didn’t trust you and wanted power I wasn’t supposed to have. I was deceived. I’m fallen. Sahlo Folina, help me. Don’t let me destroy myself before I get help. Send help quick. I need a birth from above. Save me.
 

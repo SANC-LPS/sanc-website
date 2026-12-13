@@ -178,7 +178,15 @@
   }
   .hero-bg {
     position: absolute; inset: 0;
+    /* 2400px art. The plain url() is the fallback for engines without
+       image-set(); WebP (~299KB) is served to everything that supports it. */
     background-image: url('/site-img/hero-background.jpg');
+    background-image: -webkit-image-set(
+      url('/site-img/hero-background.webp') type('image/webp'),
+      url('/site-img/hero-background.jpg') type('image/jpeg'));
+    background-image: image-set(
+      url('/site-img/hero-background.webp') type('image/webp'),
+      url('/site-img/hero-background.jpg') type('image/jpeg'));
     background-size: cover; background-position: center 30%;
     filter: brightness(0.3) saturate(0.3);
     animation: slowZoom 20s ease-in-out infinite alternate;

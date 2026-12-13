@@ -14,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const { imageSize } = require('./lib/image-size.js');
+const STREAM_SERVICES = require('./lib/stream-services.js');
 
 const ROOT = __dirname;
 const MUSIC = path.join(ROOT, 'music.json');
@@ -153,6 +154,15 @@ function albumLine(pg) {
   ].filter(Boolean).join(' &nbsp;&bull;&nbsp; ');
 }
 
+// The per-service links this album actually has, in lib/stream-services.js
+// order. Empty slots in merch.json produce nothing -- the row only ever shows
+// a service the record really links to.
+function serviceLinks(a) {
+  const stream = a.stream || {};
+  return STREAM_SERVICES.filter(function (sv) { return stream[sv.key]; })
+    .map(function (sv) { return { label: sv.label, url: stream[sv.key] }; });
+}
+
 function coverAlt(pg) {
   return pg.album.title + ' album cover art' +
     (pg.meta.artCredit ? ' by ' + pg.meta.artCredit : '');
@@ -242,7 +252,11 @@ function jsonLd(pg) {
   if (m.releaseDate) album.datePublished = m.releaseDate;
   else if (pg.album.year) album.datePublished = String(pg.album.year);
   if (m.releaseType) album.albumReleaseType = RELEASE_TYPE[m.releaseType];
-  if (pg.album.smartUrl) album.sameAs = pg.album.smartUrl;
+  // sameAs is this record everywhere else it lives: the smart link and every
+  // per-service page merch.json knows about.
+  const sameAs = (pg.album.smartUrl ? [pg.album.smartUrl] : [])
+    .concat(serviceLinks(pg.album).map(function (l) { return l.url; }));
+  if (sameAs.length) album.sameAs = sameAs;
   album.track = {
     '@type': 'ItemList',
     numberOfItems: m.tracks.length,
@@ -291,6 +305,7 @@ function jsonLd(pg) {
 function page(pg) {
   const m = pg.meta;
   const a = pg.album;
+  const svcs = serviceLinks(a);
   const url = SITE_URL + '/music/' + m.id + '/';
   const title = a.title + (a.year ? ' (' + a.year + ')' : '') + ' | ' + BRAND;
   const desc = m.metaDescription;
@@ -380,9 +395,17 @@ function page(pg) {
       ? '      <a class="btn-stream" href="' + esc(a.smartUrl) + '" target="_blank" rel="noopener">' +
         'Stream or buy ' + esc(a.title) + ' &rarr;</a>'
       : ''),
-    (a.smartUrl
-      ? '      <p class="stream-note">Spotify, Apple Music, Bandcamp, YouTube and more.</p>'
-      : ''),
+    // The explicit per-service row replaces the vague "and more" note: once
+    // the real links exist, naming them beats describing them.
+    (svcs.length
+      ? '      <ul class="stream-links" aria-label="Listen to ' + esc(a.title) + ' on">\n' +
+        svcs.map(function (l) {
+          return '        <li><a href="' + esc(l.url) + '" target="_blank" rel="noopener">' +
+            esc(l.label) + '</a></li>';
+        }).join('\n') + '\n      </ul>'
+      : (a.smartUrl
+        ? '      <p class="stream-note">Spotify, Apple Music, Bandcamp, YouTube and more.</p>'
+        : '')),
     '      <p class="credit">' + credit + '</p>',
     '    </div>',
     '  </div>',
@@ -517,6 +540,21 @@ const CSS = [
   '  }',
   '  .btn-stream:hover { background: var(--lantern, #f5d060); transform: translateY(-2px); }',
   '  .btn-stream:focus-visible { outline: 2px solid var(--parchment); outline-offset: 3px; }',
+  '  .stream-links {',
+  '    list-style: none; display: flex; flex-wrap: wrap;',
+  '    gap: 0.5rem; margin-top: 1.1rem;',
+  '  }',
+  '  .stream-links a {',
+  '    display: block; padding: 0.4rem 0.85rem;',
+  '    border: 1px solid rgba(232,184,75,0.35); color: var(--parchment);',
+  "    font-family: 'Special Elite', cursive; font-size: 0.6rem;",
+  '    letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none;',
+  '    transition: border-color 0.2s, color 0.2s, background 0.2s;',
+  '  }',
+  '  .stream-links a:hover {',
+  '    border-color: var(--gold); color: var(--gold); background: rgba(232,184,75,0.08);',
+  '  }',
+  '  .stream-links a:focus-visible { outline: 2px solid var(--parchment); outline-offset: 2px; }',
   '  .stream-note, .credit {',
   "    font-family: 'Special Elite', cursive; font-size: 0.62rem; letter-spacing: 0.14em;",
   '    text-transform: uppercase; color: var(--muted); margin-top: 0.9rem; line-height: 1.9;',

@@ -14,6 +14,7 @@
 const fs = require('fs');
 const path = require('path');
 const { imageSize } = require('./lib/image-size.js');
+const STREAM_SERVICES = require('./lib/stream-services.js');
 
 const ROOT = __dirname;
 const DATA = path.join(ROOT, 'merch.json');
@@ -68,16 +69,9 @@ const albumIds = new Set(albums.map(function (a) { return a.id; }));
 const seen = new Set();
 const problems = [];
 
-// Every link an album can carry, in render order. A slot whose URL is an empty
-// string is simply absent: no button, no placeholder. Nothing is ever defaulted
-// or guessed -- an unknown link stays empty in merch.json until someone has it.
-const STREAM_SERVICES = [
-  { key: 'spotify', label: 'Spotify' },
-  { key: 'apple', label: 'Apple Music' },
-  { key: 'youtube', label: 'YouTube' },
-  { key: 'bandcamp', label: 'Bandcamp' },
-  { key: 'soundcloud', label: 'SoundCloud' }
-];
+// Every link an album can carry, in render order. The service list is shared
+// with build-music.js (see lib/stream-services.js) so the merch page and the
+// album pages can never disagree about it.
 
 function albumLinks(a) {
   const out = [];

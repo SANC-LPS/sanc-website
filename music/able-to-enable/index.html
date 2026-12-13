@@ -45,7 +45,9 @@
       "image": "https://secondadamnewcreations.com/site-img/able-to-enable.jpg",
       "description": "Able to Enable (2015), the first release from Second Adam & the New Creations. Four tracks, streaming links, the physical CD, tees and posters.",
       "datePublished": "2015",
-      "sameAs": "https://ffm.to/able-to-enable",
+      "sameAs": [
+        "https://ffm.to/able-to-enable"
+      ],
       "track": {
         "@type": "ItemList",
         "numberOfItems": 4,
@@ -234,6 +236,21 @@
   }
   .btn-stream:hover { background: var(--lantern, #f5d060); transform: translateY(-2px); }
   .btn-stream:focus-visible { outline: 2px solid var(--parchment); outline-offset: 3px; }
+  .stream-links {
+    list-style: none; display: flex; flex-wrap: wrap;
+    gap: 0.5rem; margin-top: 1.1rem;
+  }
+  .stream-links a {
+    display: block; padding: 0.4rem 0.85rem;
+    border: 1px solid rgba(232,184,75,0.35); color: var(--parchment);
+    font-family: 'Special Elite', cursive; font-size: 0.6rem;
+    letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+  .stream-links a:hover {
+    border-color: var(--gold); color: var(--gold); background: rgba(232,184,75,0.08);
+  }
+  .stream-links a:focus-visible { outline: 2px solid var(--parchment); outline-offset: 2px; }
   .stream-note, .credit {
     font-family: 'Special Elite', cursive; font-size: 0.62rem; letter-spacing: 0.14em;
     text-transform: uppercase; color: var(--muted); margin-top: 0.9rem; line-height: 1.9;
