@@ -96,3 +96,49 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   Bandcamp tags, Search Console) belong to Abe: list them as his checklist and
   don't touch them.
 - **Done when:** the table is in the PR and the site-side fixes are committed.
+
+## 9. Lyric files
+
+- **Status:** BLOCKED
+- **Needs from Abe:** the lyrics for each song, pasted in the conversation. Never
+  take lyrics from the web or write them from memory.
+- **Agent work:** Build a downloadable HTML preview of every song's lyrics,
+  grouped by album and stanza, for Abe to confirm or correct. After he confirms,
+  save them as `tools/content/lyrics/<album-id>/<track-slug>.txt` (stanzas
+  separated by a blank line; see `tools/content/README.md`).
+- **Done when:** Abe has confirmed the preview, the files are committed, and
+  `npm run content -- list` shows them.
+
+## 10. Play songs on the site
+
+- **Status:** BLOCKED
+- **Needs from Abe:** the decision on how songs play, and what that needs: (a)
+  embed a service player (Bandcamp, Spotify or YouTube), which needs the embed
+  or track URLs, or (b) self-host audio files, which needs the audio files (or
+  agreed preview clips) and a file-size decision. Also which pages get a player
+  (album pages, home page, or both) and whether it plays full songs or previews.
+- **Agent work:** Add a player to the chosen pages so a visitor can play songs
+  without leaving the site. Store track audio or embed URLs in the data files
+  (`merch.json` owns album links; `music.json` owns track copy), not in
+  templates. Build it from those records in `build-music.js` / `build-merch.js`.
+  Match the existing styles; the player must be keyboard-accessible and render
+  nothing for a track with no source (no dead players).
+- **Done when:** a track plays in-page on desktop 1440 and mobile 375 (render
+  check), nothing renders for tracks without a source, and build, `npm run
+  check` and JSON-LD all pass. If audio is self-hosted, the PR notes its size.
+
+## 11. Promote "Biblical indie rock" and invite others to follow it
+
+- **Status:** BLOCKED
+- **Needs from Abe:** what "follow it" points to (for example the
+  #biblicalindierock network: which account, hashtag page or URL), and the
+  wording he wants. His note said "Sowers Biblical indie rock to emphasized and
+  encourage others to follow it"; "Sowers" is unclear, so confirm what was
+  meant.
+- **Agent work:** Make "Biblical indie rock" more prominent on the home page
+  and a clear call to action inviting visitors to follow it, using only the URL
+  Abe supplies. Match the existing styles. Check titles, meta descriptions and
+  JSON-LD stay consistent with item 8 when that is done.
+- **Done when:** the emphasis and the call to action show on the home page at
+  1440 and 375, the link goes where Abe said, and build and `npm run check`
+  pass.
