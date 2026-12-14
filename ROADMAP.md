@@ -177,27 +177,43 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 ## 13. Studio: login
 
 - **Status:** BLOCKED
-- **Needs from Abe:** the decision on who the login is for. The page and its
-  data files are static and public today, and a login in the page alone would
-  not hide `studio/data.json` or `lyric-video/lyrics.json`. Real protection
-  means the host checks the login before serving the files (for example
-  Netlify's site password or role-based access, which depend on the Netlify
-  plan), or a separate sign-in service. Options to choose from: (a) one shared
-  password, for Abe only; (b) named accounts, so collaborators can sign in;
-  (c) accounts for other artists. `admin/` signs in through GitHub today.
-- **Agent work:** Set up the chosen option and put `/studio/*` and
+- **Decision (Abe):** the tools stay on his site, and artists in the Biblical
+  indie rock network who want to use them sign in there. Free, not a profit
+  product; donations, if any, use the tip link (item 4). No subscriptions or
+  payments.
+- **Needs from Abe:** (1) the sign-in service to use. The site is static, so
+  sign-in needs a service the site calls, and some cost money or need an account
+  of his; Netlify's own options depend on his plan. I will list the real options
+  with what each costs and needs once he asks, and will not guess. (2) How
+  artists get in: an invite list he controls, or anyone can sign up. (3) Whether
+  `/studio/` and `/lyric-video/` and their data files (`studio/data.json`,
+  `lyric-video/lyrics.json`) go behind the login. A login drawn in the page alone
+  would not hide those files; the host or a function must check it before
+  serving them.
+- **Agent work:** Set up the chosen sign-in and put `/studio/*` and
   `/lyric-video/*` behind it. Never store a password or key in the repo.
 - **Done when:** the pages ask for a login before showing anything, a signed-out
   visit gets no studio files, and the build and `npm run check` pass.
 
-## 14. Studio: for other artists
+## 14. Studio: other artists' own music
 
-- **Status:** BLOCKED
-- **Needs from Abe:** whether other artists use this site's tools with their own
-  music, and if so how: their own copy of the site, or one hosted version with
-  separate data per artist. Depends on item 13.
-- **Agent work:** Make the data (artist name, albums, products, lyrics, brand
-  colours, fonts, hashtags) come from per-artist records instead of SANC files,
-  once the approach is chosen.
-- **Done when:** a second artist's data produces their cards and lyric videos
-  with no SANC wording, and SANC's output is unchanged.
+- **Status:** BLOCKED (depends on item 13)
+- **Proposed design (not yet approved by Abe):** the tools run in the browser, so
+  a signed-in artist enters their own albums, tracks and lyrics and the data
+  stays on their own device; nothing of theirs is stored on the SANC site. That
+  keeps other artists' unreleased lyrics off the repo and the server. The audio
+  already stays on the phone. SANC's own data is the default profile.
+- **Decision (Abe):** artists get the option. Each artist chooses to keep their
+  music and lyrics on their own device, or to store them on the site so they can
+  sign in from any device. Build device storage first (no database, nothing of
+  theirs on the server). The on-site option comes second and needs a database,
+  a privacy statement, and a way for an artist to export and delete their data.
+- **Needs from Abe:** for the on-site option, the database or storage service
+  (it may cost money or need an account of his), and what an artist can
+  customise (name, cover art, colours, hashtags).
+- **Agent work:** Make the card maker and lyric video maker read an artist
+  profile (artist name, albums, tracks, lyrics, cover images, brand colours,
+  fonts, hashtags, call to action) that the artist enters and saves in their
+  browser, instead of fixed SANC files, with SANC as the default.
+- **Done when:** a profile entered by a second artist produces their cards and
+  lyric videos with no SANC wording, and SANC's output is unchanged.
