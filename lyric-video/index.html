@@ -32,6 +32,7 @@
   .row .tx span.w { padding: 0 .12rem; }
   .row .tx span.w.set { border-bottom: 1px solid var(--gold); }
   .row .tx span.w.cur { background: var(--gold); color: var(--ink); }
+  .row .tx span.w.now { outline: 2px solid #fff; }
   .row .tm { min-width: 4.2rem; text-align: right; color: var(--gold); }
   #msg { min-height: 1.4rem; color: var(--gold); margin: .4rem 0; }
   #msg.err { color: #ff8a7a; }
@@ -54,6 +55,17 @@
 
 <section>
   <h2>2. Set the timing</h2>
+  <label for="anim">Lyric style (how each word appears)</label>
+  <select id="anim">
+    <option value="sweep">Karaoke sweep (gold fills each word)</option>
+    <option value="glow">Glow (current word brightens and grows)</option>
+    <option value="reveal">Reveal (words fade in as sung)</option>
+    <option value="slide">Slide up (words rise into place)</option>
+    <option value="pop">Pop (words bounce in)</option>
+    <option value="type">Typewriter (letters appear across the word)</option>
+    <option value="line">One line at a time (earlier lines fade back)</option>
+  </select>
+  <button class="g" id="demo" disabled>Preview this style (8 seconds)</button>
   <canvas id="cv" width="1280" height="720"></canvas>
   <audio id="au" preload="auto" playsinline></audio>
   <input id="seek" type="range" min="0" max="1000" value="0" disabled>
@@ -61,6 +73,9 @@
   <button class="g" id="play" disabled>Play</button>
   <button class="g" id="b5" disabled>Back 5s</button>
   <button class="g" id="f5" disabled>Forward 5s</button>
+  <label for="speed">Playback speed (slower is easier to check words)</label>
+  <select id="speed"><option value="1">Normal</option><option value="0.75">Slower (75%)</option><option value="0.5">Half speed (50%)</option></select>
+  <button class="g" id="loop" disabled>Loop the selected line: off</button>
   <label for="mode">How to tap</label>
   <select id="mode">
     <option value="line">Tap each LINE (words light up by themselves across the line)</option>
@@ -97,7 +112,7 @@
 (function () {
   'use strict';
   var D = null, album = null, track = null, cover = null, blurC = null;
-  var W = [], L = [], WN = 0, endT = null, sel = 0, cur = 0, mode = 'line', hist = [], recording = false, cancelled = false;
+  var anim = 'sweep', demoStart = null, loopOn = false, nowIdx = -1, W = [], L = [], WN = 0, endT = null, sel = 0, cur = 0, mode = 'line', hist = [], recording = false, cancelled = false;
   var el = function (id) { return document.getElementById(id); };
   var au = el('au'), cv = el('cv'), msgEl = el('msg');
   var audioBlobUrl = null, audioGraph = null, wakeLock = null;
@@ -206,7 +221,7 @@
       }
       html += '</div><div class="tm">' + fmt(W[ln.w0]) + '</div></div>';
     }
-    rows.innerHTML = html;
+    rows.innerHTML = html; nowIdx = -1;
     var nl = nextNullLine();
     if (mode === 'line') el('stamp').textContent = nl < 0 ? 'All lines set (switch to WORD to refine)' : 'Line ' + (nl + 1) + ' of ' + L.length + ' starts NOW';
     else el('stamp').textContent = 'Word "' + L[lineOf(cur)].words[cur - L[lineOf(cur)].w0] + '" starts NOW';
@@ -214,14 +229,14 @@
   }
   function updateButtons() {
     var has = !!au.src && dur() > 0;
-    ['play', 'b5', 'f5', 'stamp', 'undo', 'endnow', 'clear', 'm1', 'p1'].forEach(function (id) { el(id).disabled = !has; });
-    el('seek').disabled = !has;
+    ['play', 'b5', 'f5', 'stamp', 'undo', 'endnow', 'clear', 'm1', 'p1', 'loop'].forEach(function (id) { el(id).disabled = !has; });
+    el('seek').disabled = !has; el('demo').disabled = !track;
     el('make').disabled = !(has && allSet()) || recording;
     el('stamp').disabled = !has || (mode === 'line' && allSet());
   }
   function seekTo(idx) {
     var li = lineOf(idx), t = W[idx] != null ? W[idx] : W[L[li].w0];
-    if (t != null && au.src) au.currentTime = Math.max(0, t - 0.5);
+    if (t != null && au.src) au.currentTime = Math.max(0, t - 0.3);
   }
   el('rows').onclick = function (e) {
     var t = e.target, w = null, row = null;
@@ -235,6 +250,11 @@
     else { sel = L[row].w0; cur = mode === 'word' ? Math.max(0, nextNullWord(L[row].w0)) : L[row].w0; }
     seekTo(sel); paintRows();
   };
+  try { var sa = localStorage.getItem('lv:anim'); if (sa) { anim = sa; el('anim').value = sa; } } catch (e) { }
+  el('anim').onchange = function () { anim = this.value; try { localStorage.setItem('lv:anim', anim); } catch (e) { } demoStart = performance.now(); };
+  el('demo').onclick = function () { demoStart = performance.now(); };
+  el('speed').onchange = function () { au.playbackRate = parseFloat(this.value) || 1; };
+  el('loop').onclick = function () { loopOn = !loopOn; this.textContent = 'Loop the selected line: ' + (loopOn ? 'ON' : 'off'); };
   el('mode').onchange = function () {
     mode = this.value;
     cur = mode === 'word' ? Math.max(0, nextNullWord(0)) : Math.max(0, L.length ? L[Math.max(0, nextNullLine())].w0 : 0);
@@ -330,29 +350,58 @@
   }
   function spaced(c, on) { if ('letterSpacing' in c) { c.letterSpacing = on; } }
 
+  var DIM = 'rgba(232,224,204,0.45)', CREAM = '#e8e0cc', GOLD = '#e8b84b';
+  function easeOut(u) { u = Math.max(0, Math.min(1, u)); return 1 - (1 - u) * (1 - u); }
   function drawLyric(c, w, h, si, t, T) {
     drawBg(c, w, h);
-    var lines = L.filter(function (l) { return l.st === si; }), maxW = w * 0.8, areaH = h * 0.66, size = Math.round(h * 0.078), i, k, widest, ln, lw;
+    var lines = L.filter(function (l) { return l.st === si; }), maxW = w * 0.8, areaH = h * 0.66, size = Math.round(h * 0.078), i, k, widest, ln, lw, base = c.globalAlpha;
     c.textBaseline = 'middle'; c.textAlign = 'left'; spaced(c, '0px');
     for (; size > h * 0.03; size -= 2) {
       c.font = 'italic ' + size + 'px "IM Fell English", Georgia, serif';
       widest = 0; for (i = 0; i < lines.length; i++) widest = Math.max(widest, c.measureText(lines[i].words.join(' ')).width);
       if (widest <= maxW && lines.length * size * 1.3 <= areaH) break;
     }
-    var sp = c.measureText(' ').width, y0 = h * 0.07 + areaH / 2 - (lines.length - 1) * size * 1.3 / 2;
+    var sp = c.measureText(' ').width, y0 = h * 0.07 + areaH / 2 - (lines.length - 1) * size * 1.3 / 2, latest = -1;
+    for (i = 0; i < lines.length; i++) { if (T.s[lines[i].w0] != null && t >= T.s[lines[i].w0]) latest = i; }
+    function put(txt, x, y, ww, color, alpha, dy, sc, clipP) {
+      if (alpha <= 0) return;
+      c.save(); c.globalAlpha = base * alpha; c.translate(x + ww / 2, y + dy); if (sc !== 1) c.scale(sc, sc);
+      if (clipP != null) { c.beginPath(); c.rect(-ww / 2 - 2, -size, ww * clipP + 2, size * 2); c.clip(); }
+      c.fillStyle = color; c.textAlign = 'left'; c.fillText(txt, -ww / 2, 0); c.restore();
+    }
     for (i = 0; i < lines.length; i++) {
       ln = lines[i]; lw = 0;
       for (k = 0; k < ln.words.length; k++) lw += c.measureText(ln.words[k]).width + (k ? sp : 0);
       var x = w / 2 - lw / 2, y = y0 + i * size * 1.3;
+      var la = 1;
+      if (anim === 'line') {
+        var ls = T.s[ln.w0];
+        la = (ls == null || t < ls) ? 0 : (i === latest ? Math.min(1, (t - ls) / 0.25) : 0.3);
+      }
       for (k = 0; k < ln.words.length; k++) {
-        var ww = c.measureText(ln.words[k]).width, s0 = T.s[ln.w0 + k], e0 = T.e[ln.w0 + k];
-        if (s0 != null && t >= e0) { c.fillStyle = '#e8e0cc'; c.fillText(ln.words[k], x, y); }
-        else {
-          c.fillStyle = 'rgba(232,224,204,0.45)'; c.fillText(ln.words[k], x, y);
-          if (s0 != null && t > s0) {
-            var p = e0 > s0 ? (t - s0) / (e0 - s0) : 1;
-            c.save(); c.beginPath(); c.rect(x - 2, y - size, ww * p + 2, size * 2); c.clip();
-            c.fillStyle = '#e8b84b'; c.fillText(ln.words[k], x, y); c.restore();
+        var txt = ln.words[k], ww = c.measureText(txt).width, s0 = T.s[ln.w0 + k], e0 = T.e[ln.w0 + k];
+        var started = s0 != null && t >= s0, done = s0 != null && t >= e0, p = done ? 1 : (started ? (t - s0) / Math.max(0.05, e0 - s0) : 0), u, g;
+        if (anim === 'glow') {
+          if (done) put(txt, x, y, ww, CREAM, 1, 0, 1, null);
+          else if (started) put(txt, x, y, ww, GOLD, 1, 0, 1 + 0.1 * Math.sin(Math.PI * p), null);
+          else put(txt, x, y, ww, DIM, 1, 0, 1, null);
+        } else if (anim === 'reveal') {
+          if (started) put(txt, x, y, ww, done ? CREAM : GOLD, Math.min(1, (t - s0) / 0.18), 0, 1, null);
+        } else if (anim === 'slide') {
+          if (started) { u = easeOut((t - s0) / 0.25); put(txt, x, y, ww, done ? CREAM : GOLD, u, (1 - u) * size * 0.45, 1, null); }
+        } else if (anim === 'pop') {
+          if (started) {
+            u = Math.min(1, (t - s0) / 0.3); g = u < 0.6 ? 0.6 + 0.55 * (u / 0.6) : 1.15 - 0.15 * ((u - 0.6) / 0.4);
+            put(txt, x, y, ww, done ? CREAM : GOLD, Math.min(1, u * 3), 0, g, null);
+          }
+        } else if (anim === 'type') {
+          if (started) put(txt, x, y, ww, CREAM, 1, 0, 1, done ? null : p);
+        } else {
+          // 'sweep' and 'line': gold fills the word as it is sung
+          if (done) put(txt, x, y, ww, CREAM, la, 0, 1, null);
+          else {
+            put(txt, x, y, ww, DIM, la, 0, 1, null);
+            if (started) put(txt, x, y, ww, GOLD, la, 0, 1, p);
           }
         }
         x += ww + sp;
@@ -394,6 +443,7 @@
   function drawAt(c, w, h, t, total) {
     if (!track) return;
     var list = scenes(total), f = fadeLen(list), i = 0, k, T = wordTimes(total);
+    if (c === pctx) lastT = T;
     for (k = 0; k < list.length; k++) { if (list[k].at - (k > 0 ? f / 2 : 0) <= t) i = k; }
     var a = i === 0 ? 1 : Math.max(0, Math.min(1, (t - (list[i].at - f / 2)) / f));
     c.save(); c.globalAlpha = 1;
@@ -403,10 +453,43 @@
   }
 
   var pctx = cv.getContext('2d');
+  var lastT = null;
+  function demoTimes() {
+    var S = [], E = [], i, k, ln, ws, acc, a, n = 0;
+    for (i = 0; i < WN; i++) { S.push(null); E.push(null); }
+    L.forEach(function (l) { if (l.st === L[0].st) {
+      a = 0.4 + n * 1.7; n++; ws = 0; for (k = 0; k < l.words.length; k++) ws += wordWeight(l.words[k]);
+      acc = 0; for (k = 0; k < l.words.length; k++) { S[l.w0 + k] = a + 1.4 * acc / ws; acc += wordWeight(l.words[k]); E[l.w0 + k] = a + 1.4 * acc / ws; }
+    } });
+    return { s: S, e: E };
+  }
+  function markNow(t) {
+    var i, idx = -1, T = lastT;
+    if (T && !demoStart) { for (i = 0; i < WN; i++) { if (T.s[i] != null && t >= T.s[i] && t < T.e[i]) { idx = i; break; } } }
+    if (idx === nowIdx) return;
+    var o = el('rows').querySelector('.w.now'); if (o) o.className = o.className.replace(' now', '');
+    nowIdx = idx;
+    if (idx >= 0) { var n = el('rows').querySelector('[data-w="' + idx + '"]'); if (n) n.className += ' now'; }
+  }
   function frame() {
     var t = au.currentTime || 0, total = dur();
-    if (!recording) {
-      drawAt(pctx, cv.width, cv.height, t, total);
+    if (!recording && track) {
+      if (demoStart != null) {
+        var dt = (performance.now() - demoStart) / 1000;
+        if (dt > 8) { demoStart = null; } else { pctx.save(); drawLyric(pctx, cv.width, cv.height, L[0].st, dt, demoTimes()); pctx.restore(); }
+      }
+      if (demoStart == null) {
+        if (loopOn && !au.paused) {
+          var li = lineOf(sel), a0 = W[L[li].w0], b0 = null, j;
+          if (a0 != null) {
+            for (j = li + 1; j < L.length; j++) { if (W[L[j].w0] != null) { b0 = W[L[j].w0]; break; } }
+            if (b0 == null) b0 = a0 + 6;
+            if (t >= b0) au.currentTime = Math.max(0, a0 - 0.3);
+          }
+        }
+        drawAt(pctx, cv.width, cv.height, t, total);
+        markNow(t);
+      }
       el('time').textContent = fmt(t) + ' / ' + fmt(total);
       if (total) el('seek').value = Math.round(t / total * 1000);
     }
@@ -459,11 +542,11 @@
     g.ac.resume();
     g.gain.gain.value = 0;
     if (navigator.wakeLock) { navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; }, function () { }); }
-    au.pause(); au.currentTime = 0;
+    au.pause(); au.playbackRate = 1; au.currentTime = 0; demoStart = null;
     var started = false, finished = false;
 
     function done(ok, why) {
-      if (finished) return; finished = true;
+      if (finished) return; finished = true; au.playbackRate = parseFloat(el('speed').value) || 1;
       au.pause(); au.onended = null; document.removeEventListener('visibilitychange', vis);
       var after = function () {
         finishUi(); el('prog').style.width = '0';
