@@ -80,6 +80,8 @@
   <label for="speed">Playback speed (slower is easier to check words)</label>
   <select id="speed"><option value="1">Normal</option><option value="0.75">Slower (75%)</option><option value="0.5">Half speed (50%)</option></select>
   <button class="g" id="loop" disabled>Loop the selected line: off</button>
+  <label for="pre">Get-ready countdown before Play starts (time to get your finger ready)</label>
+  <select id="pre"><option value="3">3 seconds</option><option value="0">Off</option></select>
   <label for="mode">How to tap</label>
   <select id="mode">
     <option value="line">Tap each LINE (words light up by themselves across the line)</option>
@@ -354,11 +356,21 @@
     paintRows(); updateButtons();
   };
 
-  el('play').onclick = function () { if (au.paused) { audioCtxResume(); au.play(); } else { au.pause(); } };
+  var cdEnd = null, cdTimer = null;
+  function cancelCountdown() { if (cdTimer) { clearTimeout(cdTimer); cdTimer = null; } cdEnd = null; el('play').textContent = au.paused ? 'Play' : 'Pause'; }
+  el('play').onclick = function () {
+    if (cdEnd != null) { cancelCountdown(); return; }
+    if (!au.paused) { au.pause(); return; }
+    var pre = parseFloat(el('pre').value) || 0;
+    audioCtxResume();
+    if (pre <= 0) { au.play(); return; }
+    cdEnd = performance.now() + pre * 1000; el('play').textContent = 'Cancel countdown';
+    cdTimer = setTimeout(function () { cdTimer = null; cdEnd = null; au.play(); }, pre * 1000);
+  };
   el('b5').onclick = function () { au.currentTime = Math.max(0, au.currentTime - 5); };
   el('f5').onclick = function () { au.currentTime = Math.min(dur(), au.currentTime + 5); };
   el('seek').oninput = function () { au.currentTime = (this.value / 1000) * dur(); };
-  au.onplay = function () { el('play').textContent = 'Pause'; };
+  au.onplay = function () { cdEnd = null; el('play').textContent = 'Pause'; };
   au.onpause = function () { el('play').textContent = 'Play'; };
 
   function clampTime(idx, t) {
@@ -564,6 +576,41 @@
     nowIdx = idx;
     if (idx >= 0) { var n = el('rows').querySelector('[data-w="' + idx + '"]'); if (n) n.className += ' now'; }
   }
+  // Overlay on the preview only (never on the recording): which section and line
+  // you are tapping, the word to tap next, and the get-ready countdown.
+  function drawGuide(c, t) {
+    if (!L.length) return;
+    var w = cv.width, h = cv.height, idx, li, ln, nl, text1, text2, playSt = null, i, warn = false, rem;
+    if (mode === 'line') { nl = nextNullLine(); idx = nl < 0 ? null : L[nl].w0; } else idx = cur;
+    c.save();
+    c.textBaseline = 'top'; c.textAlign = 'left';
+    if (idx == null) { text1 = 'All lines are set'; text2 = 'Switch to Tap each WORD to refine'; }
+    else {
+      li = lineOf(idx); ln = L[li];
+      text1 = 'TAPPING: Section ' + (ln.st + 1) + ' of ' + order.length + ', line ' + (li + 1) + ' of ' + L.length;
+      text2 = mode === 'word' ? 'Next word: ' + ln.words[idx - ln.w0] : 'Next line: ' + ln.words.join(' ');
+      for (i = 0; i < L.length; i++) { if (W[L[i].w0] != null && W[L[i].w0] <= t) playSt = L[i].st; }
+      if (playSt != null && !au.paused && playSt !== ln.st) warn = true;
+    }
+    var bw = Math.round(w * 0.94), bh = Math.round(h * 0.34);
+    c.fillStyle = 'rgba(13,13,11,0.78)'; c.fillRect(12, 12, bw, bh);
+    c.strokeStyle = warn ? '#ff7a59' : '#e8b84b'; c.lineWidth = 3; c.strokeRect(12, 12, bw, bh);
+    c.fillStyle = '#e8b84b'; c.font = 'bold ' + Math.round(h * 0.066) + 'px "Courier New", monospace';
+    c.fillText(text1, 26, 22, bw - 28);
+    c.fillStyle = '#ffffff'; c.font = Math.round(h * 0.072) + 'px "Courier New", monospace';
+    c.fillText(text2, 26, 22 + h * 0.11, bw - 28);
+    if (warn) { c.fillStyle = '#ff7a59'; c.font = 'bold ' + Math.round(h * 0.056) + 'px "Courier New", monospace'; c.fillText('Playing section ' + (playSt + 1) + ' - tap target is section ' + (L[lineOf(idx)].st + 1), 26, 22 + h * 0.22, bw - 28); }
+    if (cdEnd != null) {
+      rem = Math.ceil((cdEnd - performance.now()) / 1000); if (rem < 1) rem = 1;
+      c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = 'rgba(13,13,11,0.55)'; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#e8b84b'; c.font = 'bold ' + Math.round(h * 0.36) + 'px "Courier New", monospace';
+      c.fillText(String(rem), w / 2, h * 0.46);
+      c.fillStyle = '#ffffff'; c.font = Math.round(h * 0.05) + 'px "Courier New", monospace';
+      c.fillText('Get ready to tap', w / 2, h * 0.72);
+    }
+    c.restore();
+  }
   var seeking = false, frameErrShown = false;
   ['pointerdown', 'touchstart', 'mousedown'].forEach(function (n) { el('seek').addEventListener(n, function () { seeking = true; }); });
   ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'mouseup', 'change'].forEach(function (n) { el('seek').addEventListener(n, function () { seeking = false; }); });
@@ -589,6 +636,7 @@
           }
           drawAt(pctx, cv.width, cv.height, t, total);
           markNow(t);
+          drawGuide(pctx, t);
         }
       }
     } catch (err) {
@@ -643,6 +691,7 @@
     g.ac.resume();
     g.gain.gain.value = 0;
     if (navigator.wakeLock) { navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; }, function () { }); }
+    cancelCountdown();
     au.pause(); au.playbackRate = 1; au.currentTime = 0; demoStart = null;
     var started = false, finished = false;
 
