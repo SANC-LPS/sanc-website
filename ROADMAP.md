@@ -203,9 +203,14 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   stays on their own device; nothing of theirs is stored on the SANC site. That
   keeps other artists' unreleased lyrics off the repo and the server. The audio
   already stays on the phone. SANC's own data is the default profile.
-- **Needs from Abe:** approval of that design (or a choice to store artists'
-  data on the server, which needs a database and a privacy decision), and what
-  an artist can customise (name, cover art, colours, hashtags).
+- **Decision (Abe):** artists get the option. Each artist chooses to keep their
+  music and lyrics on their own device, or to store them on the site so they can
+  sign in from any device. Build device storage first (no database, nothing of
+  theirs on the server). The on-site option comes second and needs a database,
+  a privacy statement, and a way for an artist to export and delete their data.
+- **Needs from Abe:** for the on-site option, the database or storage service
+  (it may cost money or need an account of his), and what an artist can
+  customise (name, cover art, colours, hashtags).
 - **Agent work:** Make the card maker and lyric video maker read an artist
   profile (artist name, albums, tracks, lyrics, cover images, brand colours,
   fonts, hashtags, call to action) that the artist enters and saves in their
