@@ -88,9 +88,12 @@ from the site and search engines are told to skip it).
 
 1. Pick the album and track, then **Song file** and choose the song from your phone,
    Google Drive or iCloud Drive. The file stays on the phone.
-2. Press **Play**. Each time a stanza starts, tap **Next stanza starts NOW**. The picture
-   above the button shows what the video will show at that moment. Tap **Lyrics end NOW**
-   where the words stop. Tap a stanza in the list to jump to it and nudge it by 0.1s.
+2. Press **Play**. Each time a line starts being sung, tap the big button (**Line N of M
+   starts NOW**). In the picture above, every word lights up (gold, then cream) as it is
+   sung; words you did not tap are spread across the line by length. Tap **Lyrics end NOW**
+   where the words stop. To fix a word that is early or late, set **How to tap** to
+   **Tap each WORD**, tap that word in the list (tapped words are underlined), seek to it,
+   and tap the big button, or nudge the selected word by 0.1s. Tap a line to jump to it.
    Your times are remembered on the phone.
 3. Tap **Make video**. The phone plays the song and records the video as it plays, so it
    takes as long as the song. Keep the page open and the screen on. Then **Save video**
