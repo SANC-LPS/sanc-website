@@ -99,6 +99,9 @@ from the site and search engines are told to skip it).
    line at a time) and tap **Preview this style** to see it on the first stanza. To check
    your timing, set **Playback speed** to half, turn on **Loop the selected line**, and
    watch the outlined word in the list follow the song.
+   If the song repeats a verse or chorus that is only written once, tap **Repeat** above
+   that section in the list (or pick any stanza under the list and add it after the
+   selected section). **Remove** deletes a section. The order is remembered per song.
 3. Tap **Make video**. The phone plays the song and records the video as it plays, so it
    takes as long as the song. Keep the page open and the screen on. Then **Save video**
    (or **Share**) and upload it from the YouTube app.
