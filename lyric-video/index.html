@@ -33,6 +33,9 @@
   .row .tx span.w.set { border-bottom: 1px solid var(--gold); }
   .row .tx span.w.cur { background: var(--gold); color: var(--ink); }
   .row .tx span.w.now { outline: 2px solid #fff; }
+  .sec { display: flex; align-items: center; gap: .4rem; margin-top: .9rem; font-size: .8rem; color: var(--gold); }
+  .sec span { flex: 1; }
+  .sec button { min-height: 40px; padding: .4rem .6rem; font-size: .8rem; margin: 0; }
   .row .tm { min-width: 4.2rem; text-align: right; color: var(--gold); }
   #msg { min-height: 1.4rem; color: var(--gold); margin: .4rem 0; }
   #msg.err { color: #ff8a7a; }
@@ -89,6 +92,9 @@
   <label for="delay">Tap delay to remove (seconds; most people tap a little late)</label>
   <input id="delay" type="number" step="0.05" min="0" max="1" value="0.2">
   <div id="rows"></div>
+  <p class="note">Does the song repeat a verse or chorus that is only written once? Use "Repeat" above a section to add another copy after it, or pick any stanza here and add it after the selected section. "Remove" deletes a section.</p>
+  <label for="addsrc">Stanza to add</label><select id="addsrc"></select>
+  <button class="g" id="addsec" disabled>Add it after the selected section</button>
   <p class="note">Underlined words have your own tap. The others are spread across the line. Tap a line or a word to jump to it, then nudge it with the buttons.</p>
   <button class="g" id="m1" disabled>Selected earlier 0.1s</button>
   <button class="g" id="p1" disabled>Selected later 0.1s</button>
@@ -112,7 +118,7 @@
 (function () {
   'use strict';
   var D = null, album = null, track = null, cover = null, blurC = null;
-  var anim = 'sweep', demoStart = null, loopOn = false, nowIdx = -1, W = [], L = [], WN = 0, endT = null, sel = 0, cur = 0, mode = 'line', hist = [], recording = false, cancelled = false;
+  var order = [], anim = 'sweep', demoStart = null, loopOn = false, nowIdx = -1, W = [], L = [], WN = 0, endT = null, sel = 0, cur = 0, mode = 'line', hist = [], recording = false, cancelled = false;
   var el = function (id) { return document.getElementById(id); };
   var au = el('au'), cv = el('cv'), msgEl = el('msg');
   var audioBlobUrl = null, audioGraph = null, wakeLock = null;
@@ -138,13 +144,47 @@
   }
 
   function key() { return 'lv:' + album.id + '/' + track.slug; }
+  function readOrder() {
+    var o = track.stanzas.map(function (x, i) { return i; });
+    try {
+      var s = JSON.parse(localStorage.getItem(key()) || 'null');
+      if (s && s.v === 3 && s.order && s.order.length && s.order.every(function (i) { return i >= 0 && i < track.stanzas.length; })) o = s.order;
+    } catch (e) { }
+    return o;
+  }
+  function fillAddSrc() {
+    var sel2 = el('addsrc'); sel2.innerHTML = '';
+    track.stanzas.forEach(function (st, i) {
+      var o = document.createElement('option'); o.value = i; o.textContent = (i + 1) + ': ' + st.split('\n')[0].slice(0, 40); sel2.appendChild(o);
+    });
+  }
+  function sectionRange(pos) {
+    var a = -1, n = 0, i;
+    for (i = 0; i < L.length; i++) { if (L[i].st === pos) { if (a < 0) a = L[i].w0; n += L[i].words.length; } }
+    return { a: a < 0 ? WN : a, n: n };
+  }
+  function addSection(pos, src) {
+    var cnt = 0, i, r = pos < order.length ? sectionRange(pos) : { a: WN, n: 0 }, nulls = [];
+    track.stanzas[src].split('\n').forEach(function (ln) { cnt += ln.split(/\s+/).filter(function (x) { return x; }).length; });
+    for (i = 0; i < cnt; i++) nulls.push(null);
+    W = W.slice(0, r.a).concat(nulls, W.slice(r.a));
+    order.splice(pos, 0, src); buildLines(); hist = []; sel = cur = Math.min(r.a, Math.max(0, WN - 1));
+    save(); paintRows(); updateButtons();
+  }
+  function removeSection(pos) {
+    if (order.length < 2) { say('A song needs at least one section.', true); return; }
+    var r = sectionRange(pos);
+    W = W.slice(0, r.a).concat(W.slice(r.a + r.n));
+    order.splice(pos, 1); buildLines(); hist = []; sel = cur = Math.min(r.a, Math.max(0, WN - 1));
+    save(); paintRows(); updateButtons();
+  }
   function buildLines() {
     var n = 0; L = [];
-    track.stanzas.forEach(function (st, si) {
-      st.split('\n').forEach(function (ln) {
+    order.forEach(function (src, si) {
+      track.stanzas[src].split('\n').forEach(function (ln) {
         var words = ln.split(/\s+/).filter(function (x) { return x; });
         if (!words.length) return;
-        L.push({ st: si, words: words, w0: n }); n += words.length;
+        L.push({ st: si, src: src, words: words, w0: n }); n += words.length;
       });
     });
     WN = n;
@@ -161,7 +201,7 @@
     var i; W = []; for (i = 0; i < WN; i++) W.push(null); endT = null; hist = [];
     try {
       var s = JSON.parse(localStorage.getItem(key()) || 'null');
-      if (s && s.v === 2 && s.w && s.w.length === WN) { W = s.w; endT = s.end == null ? null : s.end; }
+      if (s && (s.v === 2 || s.v === 3) && s.w && s.w.length === WN) { W = s.w; endT = s.end == null ? null : s.end; }
       else if (s && s.starts && s.starts.length === track.stanzas.length) {
         // older save: one time per stanza. Keep it on the stanza's first line.
         L.forEach(function (ln, li) { if (li === 0 || L[li - 1].st !== ln.st) { if (s.starts[ln.st] != null) W[ln.w0] = s.starts[ln.st]; } });
@@ -169,11 +209,11 @@
       }
     } catch (e) { }
   }
-  function save() { try { localStorage.setItem(key(), JSON.stringify({ v: 2, w: W, end: endT })); } catch (e) { } }
+  function save() { try { localStorage.setItem(key(), JSON.stringify({ v: 3, order: order, w: W, end: endT })); } catch (e) { } }
 
   function pickTrack() {
     album = D.albums[+el('album').value]; track = album.tracks[+el('track').value];
-    buildLines(); load(); sel = 0; cur = Math.max(0, nextNullWord(0)); paintRows(); loadCover(); updateButtons();
+    order = readOrder(); buildLines(); load(); fillAddSrc(); sel = 0; cur = Math.max(0, nextNullWord(0)); paintRows(); loadCover(); updateButtons();
   }
 
   function loadCover() {
@@ -214,7 +254,11 @@
     var rows = el('rows'), html = '', li, k, ln, idx, cls;
     for (li = 0; li < L.length; li++) {
       ln = L[li];
-      html += '<div class="row' + (li > 0 && L[li - 1].st !== ln.st ? ' gap' : '') + (lineOf(sel) === li ? ' sel' : '') + '" data-l="' + li + '"><div class="n">' + (li + 1) + '</div><div class="tx">';
+      if (li === 0 || L[li - 1].st !== ln.st) {
+        var seen = false, q; for (q = 0; q < ln.st; q++) { if (order[q] === ln.src) seen = true; }
+        html += '<div class="sec"><span>Section ' + (ln.st + 1) + ' of ' + order.length + ' (stanza ' + (ln.src + 1) + (seen ? ', repeat' : '') + ')</span><button class="g" data-act="dup" data-s="' + ln.st + '">Repeat</button><button class="g" data-act="del" data-s="' + ln.st + '">Remove</button></div>';
+      }
+      html += '<div class="row' + (false ? ' gap' : '') + (lineOf(sel) === li ? ' sel' : '') + '" data-l="' + li + '"><div class="n">' + (li + 1) + '</div><div class="tx">';
       for (k = 0; k < ln.words.length; k++) {
         idx = ln.w0 + k; cls = 'w' + (W[idx] != null ? ' set' : '') + (mode === 'word' && idx === cur ? ' cur' : '');
         html += '<span class="' + cls + '" data-w="' + idx + '">' + esc(ln.words[k]) + '</span> ';
@@ -229,7 +273,7 @@
   }
   function updateButtons() {
     var has = !!au.src && dur() > 0;
-    ['play', 'b5', 'f5', 'stamp', 'undo', 'endnow', 'clear', 'm1', 'p1', 'loop'].forEach(function (id) { el(id).disabled = !has; });
+    ['play', 'b5', 'f5', 'stamp', 'undo', 'endnow', 'clear', 'm1', 'p1', 'loop', 'addsec'].forEach(function (id) { el(id).disabled = !has; });
     el('seek').disabled = !has; el('demo').disabled = !track;
     el('make').disabled = !(has && allSet()) || recording;
     el('stamp').disabled = !has || (mode === 'line' && allSet());
@@ -239,7 +283,13 @@
     if (t != null && au.src) au.currentTime = Math.max(0, t - 0.3);
   }
   el('rows').onclick = function (e) {
-    var t = e.target, w = null, row = null;
+    var t = e.target, w = null, row = null, act = e.target.getAttribute && e.target.getAttribute('data-act');
+    if (act) {
+      var sp = +e.target.getAttribute('data-s');
+      if (act === 'dup') addSection(sp + 1, order[sp]);
+      else if (confirm('Remove this section and its times?')) removeSection(sp);
+      return;
+    }
     while (t && t !== el('rows')) {
       if (t.getAttribute && t.getAttribute('data-w') != null && w == null) w = +t.getAttribute('data-w');
       if (t.getAttribute && t.getAttribute('data-l') != null) { row = +t.getAttribute('data-l'); break; }
@@ -255,6 +305,10 @@
   el('demo').onclick = function () { demoStart = performance.now(); };
   el('speed').onchange = function () { au.playbackRate = parseFloat(this.value) || 1; };
   el('loop').onclick = function () { loopOn = !loopOn; this.textContent = 'Loop the selected line: ' + (loopOn ? 'ON' : 'off'); };
+  el('addsec').onclick = function () {
+    if (!L.length) return;
+    addSection(L[lineOf(sel)].st + 1, +el('addsrc').value);
+  };
   el('mode').onchange = function () {
     mode = this.value;
     cur = mode === 'word' ? Math.max(0, nextNullWord(0)) : Math.max(0, L.length ? L[Math.max(0, nextNullLine())].w0 : 0);
@@ -328,7 +382,7 @@
   }
   function scenes(total) {
     var list = [], set = [], si, li;
-    for (si = 0; si < track.stanzas.length; si++) {
+    for (si = 0; si < order.length; si++) {
       for (li = 0; li < L.length; li++) { if (L[li].st === si) { if (W[L[li].w0] != null) set.push({ at: W[L[li].w0], kind: 'lyric', st: si }); break; } }
     }
     set.sort(function (a, b) { return a.at - b.at; });
