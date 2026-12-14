@@ -167,7 +167,7 @@ Node.
   which lives only on Abe's laptop under `tools/lyric-video/work/` (gitignored).
 - **Phone lyric video page:** `/lyric-video/` (`lyric-video/index.html`). Unlisted: `noindex`,
   `X-Robots-Tag`, not in the sitemap, linked from nowhere. Abe picks a song file on his
-  phone, taps each stanza start, and the page records an MP4 in the browser; audio never
+  phone, taps each line start (words light up across the line; single words can be retimed), and the page records an MP4 in the browser; audio never
   leaves the phone. It publishes the lyrics (`lyric-video/lyrics.json`, generated).
 - **Studio page:** `/studio/` (`studio/index.html`). Unlisted like the lyric video page. A hub
   linking to the lyric video maker, plus a browser card maker (same cards and captions as

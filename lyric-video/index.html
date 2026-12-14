@@ -28,6 +28,10 @@
   .row.sel { border-color: var(--gold); background: #1d1d14; }
   .row .n { width: 1.6rem; color: var(--gold); }
   .row .tx { flex: 1; white-space: pre-line; font: italic 1rem Georgia, serif; }
+  .row.gap { margin-top: .9rem; }
+  .row .tx span.w { padding: 0 .12rem; }
+  .row .tx span.w.set { border-bottom: 1px solid var(--gold); }
+  .row .tx span.w.cur { background: var(--gold); color: var(--ink); }
   .row .tm { min-width: 4.2rem; text-align: right; color: var(--gold); }
   #msg { min-height: 1.4rem; color: var(--gold); margin: .4rem 0; }
   #msg.err { color: #ff8a7a; }
@@ -57,17 +61,22 @@
   <button class="g" id="play" disabled>Play</button>
   <button class="g" id="b5" disabled>Back 5s</button>
   <button class="g" id="f5" disabled>Forward 5s</button>
-  <button class="big" id="stamp" disabled>Next stanza starts NOW</button>
-  <p class="note">Play the song and tap the big button at the moment each stanza starts. The picture above shows what the video will show at that moment.</p>
+  <label for="mode">How to tap</label>
+  <select id="mode">
+    <option value="line">Tap each LINE (words light up by themselves across the line)</option>
+    <option value="word">Tap each WORD (exact control; words already tapped are kept)</option>
+  </select>
+  <button class="big" id="stamp" disabled>Next line starts NOW</button>
+  <p class="note">Play the song and tap the big button at the moment each line starts singing. In the picture above, each word lights up as it is sung. After one pass, play it back. If a word is early or late, switch to "Tap each WORD", tap that word in the list below, and retime it.</p>
   <button class="g" id="undo" disabled>Undo last</button>
   <button class="g" id="endnow" disabled>Lyrics end NOW</button>
   <button class="g" id="clear" disabled>Clear all</button>
   <label for="delay">Tap delay to remove (seconds; most people tap a little late)</label>
   <input id="delay" type="number" step="0.05" min="0" max="1" value="0.2">
   <div id="rows"></div>
-  <p class="note">Tap a stanza to select it and jump to it. Then nudge it with the buttons.</p>
-  <button class="g" id="m1" disabled>Selected -0.1s</button>
-  <button class="g" id="p1" disabled>Selected +0.1s</button>
+  <p class="note">Underlined words have your own tap. The others are spread across the line. Tap a line or a word to jump to it, then nudge it with the buttons.</p>
+  <button class="g" id="m1" disabled>Selected earlier 0.1s</button>
+  <button class="g" id="p1" disabled>Selected later 0.1s</button>
   <p class="note" id="endnote"></p>
 </section>
 
@@ -88,7 +97,7 @@
 (function () {
   'use strict';
   var D = null, album = null, track = null, cover = null, blurC = null;
-  var starts = [], endT = null, sel = 0, recording = false, cancelled = false;
+  var W = [], L = [], WN = 0, endT = null, sel = 0, cur = 0, mode = 'line', hist = [], recording = false, cancelled = false;
   var el = function (id) { return document.getElementById(id); };
   var au = el('au'), cv = el('cv'), msgEl = el('msg');
   var audioBlobUrl = null, audioGraph = null, wakeLock = null;
@@ -114,18 +123,42 @@
   }
 
   function key() { return 'lv:' + album.id + '/' + track.slug; }
+  function buildLines() {
+    var n = 0; L = [];
+    track.stanzas.forEach(function (st, si) {
+      st.split('\n').forEach(function (ln) {
+        var words = ln.split(/\s+/).filter(function (x) { return x; });
+        if (!words.length) return;
+        L.push({ st: si, words: words, w0: n }); n += words.length;
+      });
+    });
+    WN = n;
+  }
+  function lineOf(wi) { for (var i = L.length - 1; i >= 0; i--) { if (wi >= L[i].w0) return i; } return 0; }
+  function nextNullWord(from) {
+    var i; for (i = from; i < WN; i++) { if (W[i] == null) return i; }
+    for (i = 0; i < from && i < WN; i++) { if (W[i] == null) return i; }
+    return -1;
+  }
+  function nextNullLine() { for (var i = 0; i < L.length; i++) { if (W[L[i].w0] == null) return i; } return -1; }
+  function allSet() { return nextNullLine() < 0; }
   function load() {
-    starts = track.stanzas.map(function () { return null; }); endT = null;
+    var i; W = []; for (i = 0; i < WN; i++) W.push(null); endT = null; hist = [];
     try {
       var s = JSON.parse(localStorage.getItem(key()) || 'null');
-      if (s && s.starts && s.starts.length === track.stanzas.length) { starts = s.starts; endT = s.end == null ? null : s.end; }
+      if (s && s.v === 2 && s.w && s.w.length === WN) { W = s.w; endT = s.end == null ? null : s.end; }
+      else if (s && s.starts && s.starts.length === track.stanzas.length) {
+        // older save: one time per stanza. Keep it on the stanza's first line.
+        L.forEach(function (ln, li) { if (li === 0 || L[li - 1].st !== ln.st) { if (s.starts[ln.st] != null) W[ln.w0] = s.starts[ln.st]; } });
+        endT = s.end == null ? null : s.end;
+      }
     } catch (e) { }
   }
-  function save() { try { localStorage.setItem(key(), JSON.stringify({ starts: starts, end: endT })); } catch (e) { } }
+  function save() { try { localStorage.setItem(key(), JSON.stringify({ v: 2, w: W, end: endT })); } catch (e) { } }
 
   function pickTrack() {
     album = D.albums[+el('album').value]; track = album.tracks[+el('track').value];
-    load(); sel = nextIndex(); buildRows(); paintRows(); loadCover(); updateButtons();
+    buildLines(); load(); sel = 0; cur = Math.max(0, nextNullWord(0)); paintRows(); loadCover(); updateButtons();
   }
 
   function loadCover() {
@@ -159,34 +192,54 @@
   };
 
   // ---------------------------------------------------------------- timing
-  function nextIndex() { for (var i = 0; i < starts.length; i++) { if (starts[i] == null) return i; } return starts.length - 1; }
-  function allSet() { return starts.every(function (s) { return s != null; }); }
-
-  function buildRows() {
-    var rows = el('rows'); rows.innerHTML = '';
-    track.stanzas.forEach(function (s, i) {
-      var r = document.createElement('div'); r.className = 'row'; r.id = 'r' + i;
-      r.innerHTML = '<div class="n">' + (i + 1) + '</div><div class="tx"></div><div class="tm" id="tm' + i + '"></div>';
-      r.childNodes[1].textContent = s;
-      r.onclick = function () { sel = i; if (starts[i] != null && au.src) au.currentTime = Math.max(0, starts[i] - 0.5); paintRows(); };
-      rows.appendChild(r);
-    });
-  }
+  // W[i] is the time you tapped for word i (null = not tapped). Line mode only
+  // taps the first word of each line; the other words are spread across the line.
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function paintRows() {
-    starts.forEach(function (s, i) {
-      el('tm' + i).textContent = fmt(s);
-      el('r' + i).className = 'row' + (i === sel ? ' sel' : '');
-    });
-    el('stamp').textContent = allSet() ? 'All stanzas set' : 'Stanza ' + (nextIndex() + 1) + ' of ' + starts.length + ' starts NOW';
-    el('endnote').textContent = 'Lyrics end: ' + (endT == null ? 'not set (the last stanza stays to the end of the song)' : fmt(endT));
+    var rows = el('rows'), html = '', li, k, ln, idx, cls;
+    for (li = 0; li < L.length; li++) {
+      ln = L[li];
+      html += '<div class="row' + (li > 0 && L[li - 1].st !== ln.st ? ' gap' : '') + (lineOf(sel) === li ? ' sel' : '') + '" data-l="' + li + '"><div class="n">' + (li + 1) + '</div><div class="tx">';
+      for (k = 0; k < ln.words.length; k++) {
+        idx = ln.w0 + k; cls = 'w' + (W[idx] != null ? ' set' : '') + (mode === 'word' && idx === cur ? ' cur' : '');
+        html += '<span class="' + cls + '" data-w="' + idx + '">' + esc(ln.words[k]) + '</span> ';
+      }
+      html += '</div><div class="tm">' + fmt(W[ln.w0]) + '</div></div>';
+    }
+    rows.innerHTML = html;
+    var nl = nextNullLine();
+    if (mode === 'line') el('stamp').textContent = nl < 0 ? 'All lines set (switch to WORD to refine)' : 'Line ' + (nl + 1) + ' of ' + L.length + ' starts NOW';
+    else el('stamp').textContent = 'Word "' + L[lineOf(cur)].words[cur - L[lineOf(cur)].w0] + '" starts NOW';
+    el('endnote').textContent = 'Lyrics end: ' + (endT == null ? 'not set (the last line stays to the end of the song)' : fmt(endT));
   }
   function updateButtons() {
     var has = !!au.src && dur() > 0;
     ['play', 'b5', 'f5', 'stamp', 'undo', 'endnow', 'clear', 'm1', 'p1'].forEach(function (id) { el(id).disabled = !has; });
     el('seek').disabled = !has;
     el('make').disabled = !(has && allSet()) || recording;
-    el('stamp').disabled = !has || allSet();
+    el('stamp').disabled = !has || (mode === 'line' && allSet());
   }
+  function seekTo(idx) {
+    var li = lineOf(idx), t = W[idx] != null ? W[idx] : W[L[li].w0];
+    if (t != null && au.src) au.currentTime = Math.max(0, t - 0.5);
+  }
+  el('rows').onclick = function (e) {
+    var t = e.target, w = null, row = null;
+    while (t && t !== el('rows')) {
+      if (t.getAttribute && t.getAttribute('data-w') != null && w == null) w = +t.getAttribute('data-w');
+      if (t.getAttribute && t.getAttribute('data-l') != null) { row = +t.getAttribute('data-l'); break; }
+      t = t.parentNode;
+    }
+    if (row == null) return;
+    if (mode === 'word' && w != null) { sel = cur = w; }
+    else { sel = L[row].w0; cur = mode === 'word' ? Math.max(0, nextNullWord(L[row].w0)) : L[row].w0; }
+    seekTo(sel); paintRows();
+  };
+  el('mode').onchange = function () {
+    mode = this.value;
+    cur = mode === 'word' ? Math.max(0, nextNullWord(0)) : Math.max(0, L.length ? L[Math.max(0, nextNullLine())].w0 : 0);
+    paintRows(); updateButtons();
+  };
 
   el('play').onclick = function () { if (au.paused) { audioCtxResume(); au.play(); } else { au.pause(); } };
   el('b5').onclick = function () { au.currentTime = Math.max(0, au.currentTime - 5); };
@@ -195,27 +248,69 @@
   au.onplay = function () { el('play').textContent = 'Pause'; };
   au.onpause = function () { el('play').textContent = 'Play'; };
 
+  function clampTime(idx, t) {
+    var lo = null, hi = null, i;
+    for (i = idx - 1; i >= 0; i--) { if (W[i] != null) { lo = W[i]; break; } }
+    for (i = idx + 1; i < WN; i++) { if (W[i] != null) { hi = W[i]; break; } }
+    if (lo != null && t < lo) t = lo;
+    if (hi != null && t > hi) t = hi;
+    return t;
+  }
   el('stamp').onclick = function () {
-    if (allSet()) return;
-    var i = nextIndex(), d = parseFloat(el('delay').value) || 0;
-    var t = r1(Math.max(0, au.currentTime - d));
-    if (i > 0 && starts[i - 1] != null && t < starts[i - 1]) t = starts[i - 1];
-    starts[i] = t; sel = Math.min(i + 1, starts.length - 1); save(); paintRows(); updateButtons();
-  };
-  el('undo').onclick = function () {
-    for (var i = starts.length - 1; i >= 0; i--) { if (starts[i] != null) { starts[i] = null; sel = i; break; } }
+    var idx, d = parseFloat(el('delay').value) || 0, t;
+    if (mode === 'line') { var nl = nextNullLine(); if (nl < 0) return; idx = L[nl].w0; }
+    else idx = cur;
+    t = clampTime(idx, r1(Math.max(0, au.currentTime - d)));
+    W[idx] = t; hist.push(idx); sel = idx;
+    if (mode === 'line') { var n2 = nextNullLine(); cur = n2 < 0 ? idx : L[n2].w0; }
+    else { var nw = nextNullWord(idx + 1); cur = nw < 0 ? idx : nw; }
     save(); paintRows(); updateButtons();
   };
+  el('undo').onclick = function () {
+    var idx = hist.pop(), i;
+    if (idx == null) { for (i = WN - 1; i >= 0; i--) { if (W[i] != null) { idx = i; break; } } }
+    if (idx == null) return;
+    W[idx] = null; sel = cur = idx; save(); paintRows(); updateButtons();
+  };
   el('endnow').onclick = function () { endT = r1(au.currentTime); save(); paintRows(); };
-  el('clear').onclick = function () { if (confirm('Clear all times for this song?')) { starts = starts.map(function () { return null; }); endT = null; sel = 0; save(); paintRows(); updateButtons(); } };
-  function nudge(d) { if (starts[sel] == null) return; starts[sel] = Math.max(0, r1(starts[sel] + d)); save(); paintRows(); }
+  el('clear').onclick = function () { if (confirm('Clear all times for this song?')) { W = W.map(function () { return null; }); endT = null; hist = []; sel = cur = 0; save(); paintRows(); updateButtons(); } };
+  function nudge(d) { if (W[sel] == null) return; W[sel] = Math.max(0, r1(W[sel] + d)); save(); paintRows(); }
   el('m1').onclick = function () { nudge(-0.1); };
   el('p1').onclick = function () { nudge(0.1); };
 
   // ---------------------------------------------------------------- drawing
+  // Start and end time of every word. Tapped words keep their time; the words
+  // between two taps are spread by length. The last tap in a line runs to the next
+  // line (at most ~0.075s per letter), so a long pause does not stretch the words.
+  function wordWeight(w) { return w.replace(/[^A-Za-z0-9]/g, '').length + 2; }
+  function wordTimes(total) {
+    var S = [], E = [], i, li, ln, j, k, a;
+    for (i = 0; i < WN; i++) { S.push(null); E.push(null); }
+    for (li = 0; li < L.length; li++) {
+      ln = L[li]; if (W[ln.w0] == null) continue;
+      var nxt = null;
+      for (j = li + 1; j < L.length; j++) { if (W[L[j].w0] != null) { nxt = W[L[j].w0]; break; } }
+      var limit = nxt != null ? nxt : (endT != null ? endT : total);
+      var anc = [];
+      for (k = 0; k < ln.words.length; k++) { if (W[ln.w0 + k] != null) anc.push(k); }
+      for (a = 0; a < anc.length; a++) {
+        var ka = anc[a], kb = a + 1 < anc.length ? anc[a + 1] : ln.words.length, ta = W[ln.w0 + ka], tb, wsum = 0, acc = 0;
+        for (k = ka; k < kb; k++) wsum += wordWeight(ln.words[k]);
+        tb = a + 1 < anc.length ? W[ln.w0 + kb] : Math.min(limit, ta + wsum * 0.075);
+        if (tb < ta) tb = ta;
+        for (k = ka; k < kb; k++) {
+          S[ln.w0 + k] = ta + (tb - ta) * acc / wsum; acc += wordWeight(ln.words[k]);
+          E[ln.w0 + k] = ta + (tb - ta) * acc / wsum;
+        }
+      }
+    }
+    return { s: S, e: E };
+  }
   function scenes(total) {
-    var list = [], set = [];
-    starts.forEach(function (s, i) { if (s != null) set.push({ at: s, kind: 'lyric', text: track.stanzas[i] }); });
+    var list = [], set = [], si, li;
+    for (si = 0; si < track.stanzas.length; si++) {
+      for (li = 0; li < L.length; li++) { if (L[li].st === si) { if (W[L[li].w0] != null) set.push({ at: W[L[li].w0], kind: 'lyric', st: si }); break; } }
+    }
     set.sort(function (a, b) { return a.at - b.at; });
     if (!set.length || set[0].at > 0.5) list.push({ at: 0, kind: 'title' });
     else set[0].at = 0;
@@ -235,18 +330,35 @@
   }
   function spaced(c, on) { if ('letterSpacing' in c) { c.letterSpacing = on; } }
 
-  function drawLyric(c, w, h, text) {
+  function drawLyric(c, w, h, si, t, T) {
     drawBg(c, w, h);
-    var lines = text.split('\n'), maxW = w * 0.8, areaH = h * 0.66, size = Math.round(h * 0.078), i, widest;
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#e8e0cc'; spaced(c, '0px');
+    var lines = L.filter(function (l) { return l.st === si; }), maxW = w * 0.8, areaH = h * 0.66, size = Math.round(h * 0.078), i, k, widest, ln, lw;
+    c.textBaseline = 'middle'; c.textAlign = 'left'; spaced(c, '0px');
     for (; size > h * 0.03; size -= 2) {
       c.font = 'italic ' + size + 'px "IM Fell English", Georgia, serif';
-      widest = 0; for (i = 0; i < lines.length; i++) widest = Math.max(widest, c.measureText(lines[i]).width);
+      widest = 0; for (i = 0; i < lines.length; i++) widest = Math.max(widest, c.measureText(lines[i].words.join(' ')).width);
       if (widest <= maxW && lines.length * size * 1.3 <= areaH) break;
     }
-    var y0 = h * 0.07 + areaH / 2 - (lines.length - 1) * size * 1.3 / 2;
-    for (i = 0; i < lines.length; i++) c.fillText(lines[i], w / 2, y0 + i * size * 1.3);
-    c.fillStyle = '#e8b84b'; c.font = Math.round(h * 0.037) + 'px "Bebas Neue", Impact, sans-serif'; spaced(c, Math.round(h * 0.006) + 'px');
+    var sp = c.measureText(' ').width, y0 = h * 0.07 + areaH / 2 - (lines.length - 1) * size * 1.3 / 2;
+    for (i = 0; i < lines.length; i++) {
+      ln = lines[i]; lw = 0;
+      for (k = 0; k < ln.words.length; k++) lw += c.measureText(ln.words[k]).width + (k ? sp : 0);
+      var x = w / 2 - lw / 2, y = y0 + i * size * 1.3;
+      for (k = 0; k < ln.words.length; k++) {
+        var ww = c.measureText(ln.words[k]).width, s0 = T.s[ln.w0 + k], e0 = T.e[ln.w0 + k];
+        if (s0 != null && t >= e0) { c.fillStyle = '#e8e0cc'; c.fillText(ln.words[k], x, y); }
+        else {
+          c.fillStyle = 'rgba(232,224,204,0.45)'; c.fillText(ln.words[k], x, y);
+          if (s0 != null && t > s0) {
+            var p = e0 > s0 ? (t - s0) / (e0 - s0) : 1;
+            c.save(); c.beginPath(); c.rect(x - 2, y - size, ww * p + 2, size * 2); c.clip();
+            c.fillStyle = '#e8b84b'; c.fillText(ln.words[k], x, y); c.restore();
+          }
+        }
+        x += ww + sp;
+      }
+    }
+    c.textAlign = 'center'; c.fillStyle = '#e8b84b'; c.font = Math.round(h * 0.037) + 'px "Bebas Neue", Impact, sans-serif'; spaced(c, Math.round(h * 0.006) + 'px');
     c.fillText((track.name + ' \u2014 ' + album.title).toUpperCase(), w / 2, h * 0.9);
     c.fillStyle = 'rgba(232,224,204,0.85)'; c.font = Math.round(h * 0.024) + 'px "Special Elite", "Courier New", monospace'; spaced(c, '0px');
     c.fillText(D.band, w / 2, h * 0.95);
@@ -277,16 +389,16 @@
     c.fillText(D.band, tx, by + h * 0.075);
   }
 
-  function drawScene(c, w, h, sc) { if (sc.kind === 'title') drawTitle(c, w, h); else drawLyric(c, w, h, sc.text); }
+  function drawScene(c, w, h, sc, t, T) { if (sc.kind === 'title') drawTitle(c, w, h); else drawLyric(c, w, h, sc.st, t, T); }
 
   function drawAt(c, w, h, t, total) {
     if (!track) return;
-    var list = scenes(total), f = fadeLen(list), i = 0, k;
+    var list = scenes(total), f = fadeLen(list), i = 0, k, T = wordTimes(total);
     for (k = 0; k < list.length; k++) { if (list[k].at - (k > 0 ? f / 2 : 0) <= t) i = k; }
     var a = i === 0 ? 1 : Math.max(0, Math.min(1, (t - (list[i].at - f / 2)) / f));
     c.save(); c.globalAlpha = 1;
-    if (i > 0 && a < 1) { drawScene(c, w, h, list[i - 1]); c.globalAlpha = a; }
-    drawScene(c, w, h, list[i]);
+    if (i > 0 && a < 1) { drawScene(c, w, h, list[i - 1], t, T); c.globalAlpha = a; }
+    drawScene(c, w, h, list[i], t, T);
     c.restore();
   }
 
