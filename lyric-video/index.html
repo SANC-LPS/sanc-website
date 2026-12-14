@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lyric video maker</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Special+Elite&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0d0d0b; --gold:#e8b84b; --cream:#e8e0cc; --card:#16160f; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--ink); color: var(--cream); font: 16px/1.45 "Special Elite", "Courier New", monospace; padding: 1rem; max-width: 760px; margin: 0 auto; }
+  h1 { font: 2.2rem "Bebas Neue", Impact, sans-serif; letter-spacing: .06em; color: var(--gold); font-weight: 400; }
+  h2 { font: 1.3rem "Bebas Neue", Impact, sans-serif; letter-spacing: .08em; color: var(--gold); font-weight: 400; margin-bottom: .5rem; }
+  .note { opacity: .75; font-size: .85rem; margin: .3rem 0 1rem; }
+  section { background: var(--card); border: 1px solid rgba(232,184,75,.25); padding: .9rem; margin-bottom: 1rem; }
+  label { display: block; margin: .5rem 0 .2rem; font-size: .85rem; opacity: .85; }
+  select, input[type=file], input[type=number] { width: 100%; background: var(--ink); color: var(--cream); border: 1px solid rgba(232,184,75,.5); padding: .7rem; font: inherit; min-height: 48px; }
+  button { background: var(--gold); color: var(--ink); border: 0; font: inherit; font-weight: 700; padding: .8rem 1rem; min-height: 48px; cursor: pointer; margin: .25rem .25rem .25rem 0; }
+  button.g { background: #2a2a20; color: var(--cream); border: 1px solid rgba(232,184,75,.4); }
+  button.big { width: 100%; font-size: 1.15rem; min-height: 64px; }
+  button:disabled { opacity: .4; }
+  canvas { width: 100%; height: auto; display: block; background: #000; border: 1px solid rgba(232,184,75,.35); }
+  input[type=range] { width: 100%; height: 40px; accent-color: #e8b84b; }
+  .row { display: flex; align-items: flex-start; gap: .5rem; padding: .55rem; border: 1px solid rgba(232,224,204,.15); margin-top: .35rem; cursor: pointer; }
+  .row.sel { border-color: var(--gold); background: #1d1d14; }
+  .row .n { width: 1.6rem; color: var(--gold); }
+  .row .tx { flex: 1; white-space: pre-line; font: italic 1rem Georgia, serif; }
+  .row .tm { min-width: 4.2rem; text-align: right; color: var(--gold); }
+  #msg { min-height: 1.4rem; color: var(--gold); margin: .4rem 0; }
+  #msg.err { color: #ff8a7a; }
+  video { width: 100%; background: #000; margin-top: .5rem; }
+  .bar { height: 10px; background: #2a2a20; margin: .5rem 0; } .bar i { display: block; height: 100%; width: 0; background: var(--gold); }
+  .t { text-align: center; font-size: .9rem; opacity: .85; }
+</style>
+</head>
+<body>
+<h1>Lyric video maker</h1>
+<p class="note">Private tool, not linked from the site. Your song file stays on this phone: it is never uploaded.</p>
+
+<section>
+  <h2>1. Song</h2>
+  <label for="album">Album</label><select id="album"></select>
+  <label for="track">Track</label><select id="track"></select>
+  <label for="file">Song file (from your phone, Google Drive or iCloud Drive)</label>
+  <input id="file" type="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.flac,.ogg">
+</section>
+
+<section>
+  <h2>2. Set the timing</h2>
+  <canvas id="cv" width="1280" height="720"></canvas>
+  <audio id="au" preload="auto" playsinline></audio>
+  <input id="seek" type="range" min="0" max="1000" value="0" disabled>
+  <p class="t" id="time">0:00.0 / 0:00.0</p>
+  <button class="g" id="play" disabled>Play</button>
+  <button class="g" id="b5" disabled>Back 5s</button>
+  <button class="g" id="f5" disabled>Forward 5s</button>
+  <button class="big" id="stamp" disabled>Next stanza starts NOW</button>
+  <p class="note">Play the song and tap the big button at the moment each stanza starts. The picture above shows what the video will show at that moment.</p>
+  <button class="g" id="undo" disabled>Undo last</button>
+  <button class="g" id="endnow" disabled>Lyrics end NOW</button>
+  <button class="g" id="clear" disabled>Clear all</button>
+  <label for="delay">Tap delay to remove (seconds; most people tap a little late)</label>
+  <input id="delay" type="number" step="0.05" min="0" max="1" value="0.2">
+  <div id="rows"></div>
+  <p class="note">Tap a stanza to select it and jump to it. Then nudge it with the buttons.</p>
+  <button class="g" id="m1" disabled>Selected -0.1s</button>
+  <button class="g" id="p1" disabled>Selected +0.1s</button>
+  <p class="note" id="endnote"></p>
+</section>
+
+<section>
+  <h2>3. Make the video</h2>
+  <label for="res">Size</label>
+  <select id="res"><option value="720">720p (recommended on a phone)</option><option value="1080">1080p (bigger, slower)</option></select>
+  <button class="big" id="make" disabled>Make video</button>
+  <button class="g" id="cancel" style="display:none">Cancel</button>
+  <div class="bar"><i id="prog"></i></div>
+  <p class="note">The video is recorded while the song plays, so it takes as long as the song. Keep this page open and the screen on until it finishes. Do not switch apps.</p>
+  <div id="out"></div>
+</section>
+
+<div id="msg"></div>
+
+<script>
+(function () {
+  'use strict';
+  var D = null, album = null, track = null, cover = null, blurC = null;
+  var starts = [], endT = null, sel = 0, recording = false, cancelled = false;
+  var el = function (id) { return document.getElementById(id); };
+  var au = el('au'), cv = el('cv'), msgEl = el('msg');
+  var audioBlobUrl = null, audioGraph = null, wakeLock = null;
+
+  function say(t, err) { msgEl.textContent = t || ''; msgEl.className = err ? 'err' : ''; }
+  function fmt(s) { if (s == null) return '--'; var m = Math.floor(s / 60); var r = (s - m * 60).toFixed(1); if (r.length < 4) r = '0' + r; return m + ':' + r; }
+  function r1(x) { return Math.round(x * 10) / 10; }
+  function dur() { return isFinite(au.duration) ? au.duration : 0; }
+
+  // ---------------------------------------------------------------- data
+  fetch('lyrics.json').then(function (r) { return r.json(); }).then(function (j) {
+    D = j;
+    var a = el('album');
+    j.albums.forEach(function (al, i) { var o = document.createElement('option'); o.value = i; o.textContent = al.title; a.appendChild(o); });
+    a.onchange = fillTracks; fillTracks();
+  }).catch(function () { say('Could not load the lyrics. Reload the page.', true); });
+
+  function fillTracks() {
+    var al = D.albums[+el('album').value], t = el('track');
+    t.innerHTML = '';
+    al.tracks.forEach(function (tr, i) { var o = document.createElement('option'); o.value = i; o.textContent = tr.name; t.appendChild(o); });
+    t.onchange = pickTrack; pickTrack();
+  }
+
+  function key() { return 'lv:' + album.id + '/' + track.slug; }
+  function load() {
+    starts = track.stanzas.map(function () { return null; }); endT = null;
+    try {
+      var s = JSON.parse(localStorage.getItem(key()) || 'null');
+      if (s && s.starts && s.starts.length === track.stanzas.length) { starts = s.starts; endT = s.end == null ? null : s.end; }
+    } catch (e) { }
+  }
+  function save() { try { localStorage.setItem(key(), JSON.stringify({ starts: starts, end: endT })); } catch (e) { } }
+
+  function pickTrack() {
+    album = D.albums[+el('album').value]; track = album.tracks[+el('track').value];
+    load(); sel = nextIndex(); buildRows(); paintRows(); loadCover(); updateButtons();
+  }
+
+  function loadCover() {
+    cover = null; blurC = null;
+    var im = new Image();
+    im.onload = function () {
+      cover = im;
+      // Safari's canvas has no blur filter, so blur by shrinking the cover to a
+      // tiny picture and scaling it back up with smoothing.
+      var tiny = document.createElement('canvas'); tiny.width = 24; tiny.height = 14;
+      var tc = tiny.getContext('2d'), k = Math.max(24 / im.width, 14 / im.height);
+      tc.imageSmoothingQuality = 'high';
+      tc.drawImage(im, (24 - im.width * k) / 2, (14 - im.height * k) / 2, im.width * k, im.height * k);
+      blurC = document.createElement('canvas'); blurC.width = 192; blurC.height = 108;
+      var b = blurC.getContext('2d'); b.imageSmoothingEnabled = true; b.imageSmoothingQuality = 'high';
+      b.drawImage(tiny, 0, 0, 192, 108);
+    };
+    im.src = '/' + album.cover.replace(/^\//, '');
+  }
+
+  // ---------------------------------------------------------------- file
+  el('file').onchange = function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    if (audioBlobUrl) URL.revokeObjectURL(audioBlobUrl);
+    audioBlobUrl = URL.createObjectURL(f);
+    au.src = audioBlobUrl;
+    say('Loading the song...');
+    au.onloadedmetadata = function () { say('Song loaded: ' + fmt(dur()) + ' long.'); updateButtons(); };
+    au.onerror = function () { say('This phone could not read that file. Try an MP3 or M4A.', true); };
+  };
+
+  // ---------------------------------------------------------------- timing
+  function nextIndex() { for (var i = 0; i < starts.length; i++) { if (starts[i] == null) return i; } return starts.length - 1; }
+  function allSet() { return starts.every(function (s) { return s != null; }); }
+
+  function buildRows() {
+    var rows = el('rows'); rows.innerHTML = '';
+    track.stanzas.forEach(function (s, i) {
+      var r = document.createElement('div'); r.className = 'row'; r.id = 'r' + i;
+      r.innerHTML = '<div class="n">' + (i + 1) + '</div><div class="tx"></div><div class="tm" id="tm' + i + '"></div>';
+      r.childNodes[1].textContent = s;
+      r.onclick = function () { sel = i; if (starts[i] != null && au.src) au.currentTime = Math.max(0, starts[i] - 0.5); paintRows(); };
+      rows.appendChild(r);
+    });
+  }
+  function paintRows() {
+    starts.forEach(function (s, i) {
+      el('tm' + i).textContent = fmt(s);
+      el('r' + i).className = 'row' + (i === sel ? ' sel' : '');
+    });
+    el('stamp').textContent = allSet() ? 'All stanzas set' : 'Stanza ' + (nextIndex() + 1) + ' of ' + starts.length + ' starts NOW';
+    el('endnote').textContent = 'Lyrics end: ' + (endT == null ? 'not set (the last stanza stays to the end of the song)' : fmt(endT));
+  }
+  function updateButtons() {
+    var has = !!au.src && dur() > 0;
+    ['play', 'b5', 'f5', 'stamp', 'undo', 'endnow', 'clear', 'm1', 'p1'].forEach(function (id) { el(id).disabled = !has; });
+    el('seek').disabled = !has;
+    el('make').disabled = !(has && allSet()) || recording;
+    el('stamp').disabled = !has || allSet();
+  }
+
+  el('play').onclick = function () { if (au.paused) { audioCtxResume(); au.play(); } else { au.pause(); } };
+  el('b5').onclick = function () { au.currentTime = Math.max(0, au.currentTime - 5); };
+  el('f5').onclick = function () { au.currentTime = Math.min(dur(), au.currentTime + 5); };
+  el('seek').oninput = function () { au.currentTime = (this.value / 1000) * dur(); };
+  au.onplay = function () { el('play').textContent = 'Pause'; };
+  au.onpause = function () { el('play').textContent = 'Play'; };
+
+  el('stamp').onclick = function () {
+    if (allSet()) return;
+    var i = nextIndex(), d = parseFloat(el('delay').value) || 0;
+    var t = r1(Math.max(0, au.currentTime - d));
+    if (i > 0 && starts[i - 1] != null && t < starts[i - 1]) t = starts[i - 1];
+    starts[i] = t; sel = Math.min(i + 1, starts.length - 1); save(); paintRows(); updateButtons();
+  };
+  el('undo').onclick = function () {
+    for (var i = starts.length - 1; i >= 0; i--) { if (starts[i] != null) { starts[i] = null; sel = i; break; } }
+    save(); paintRows(); updateButtons();
+  };
+  el('endnow').onclick = function () { endT = r1(au.currentTime); save(); paintRows(); };
+  el('clear').onclick = function () { if (confirm('Clear all times for this song?')) { starts = starts.map(function () { return null; }); endT = null; sel = 0; save(); paintRows(); updateButtons(); } };
+  function nudge(d) { if (starts[sel] == null) return; starts[sel] = Math.max(0, r1(starts[sel] + d)); save(); paintRows(); }
+  el('m1').onclick = function () { nudge(-0.1); };
+  el('p1').onclick = function () { nudge(0.1); };
+
+  // ---------------------------------------------------------------- drawing
+  function scenes(total) {
+    var list = [], set = [];
+    starts.forEach(function (s, i) { if (s != null) set.push({ at: s, kind: 'lyric', text: track.stanzas[i] }); });
+    set.sort(function (a, b) { return a.at - b.at; });
+    if (!set.length || set[0].at > 0.5) list.push({ at: 0, kind: 'title' });
+    else set[0].at = 0;
+    list = list.concat(set);
+    if (endT != null && total - endT > 1 && set.length) list.push({ at: endT, kind: 'title' });
+    return list;
+  }
+  function fadeLen(list) {
+    var m = 99; for (var i = 1; i < list.length; i++) m = Math.min(m, list[i].at - list[i - 1].at);
+    return Math.max(0.05, Math.min(0.6, m * 0.4));
+  }
+
+  function drawBg(c, w, h) {
+    c.fillStyle = '#0d0d0b'; c.fillRect(0, 0, w, h);
+    if (blurC) { c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(blurC, 0, 0, w, h); }
+    c.fillStyle = 'rgba(13,13,11,0.68)'; c.fillRect(0, 0, w, h);
+  }
+  function spaced(c, on) { if ('letterSpacing' in c) { c.letterSpacing = on; } }
+
+  function drawLyric(c, w, h, text) {
+    drawBg(c, w, h);
+    var lines = text.split('\n'), maxW = w * 0.8, areaH = h * 0.66, size = Math.round(h * 0.078), i, widest;
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#e8e0cc'; spaced(c, '0px');
+    for (; size > h * 0.03; size -= 2) {
+      c.font = 'italic ' + size + 'px "IM Fell English", Georgia, serif';
+      widest = 0; for (i = 0; i < lines.length; i++) widest = Math.max(widest, c.measureText(lines[i]).width);
+      if (widest <= maxW && lines.length * size * 1.3 <= areaH) break;
+    }
+    var y0 = h * 0.07 + areaH / 2 - (lines.length - 1) * size * 1.3 / 2;
+    for (i = 0; i < lines.length; i++) c.fillText(lines[i], w / 2, y0 + i * size * 1.3);
+    c.fillStyle = '#e8b84b'; c.font = Math.round(h * 0.037) + 'px "Bebas Neue", Impact, sans-serif'; spaced(c, Math.round(h * 0.006) + 'px');
+    c.fillText((track.name + ' \u2014 ' + album.title).toUpperCase(), w / 2, h * 0.9);
+    c.fillStyle = 'rgba(232,224,204,0.85)'; c.font = Math.round(h * 0.024) + 'px "Special Elite", "Courier New", monospace'; spaced(c, '0px');
+    c.fillText(D.band, w / 2, h * 0.95);
+  }
+
+  function drawTitle(c, w, h) {
+    drawBg(c, w, h);
+    var s = h * 0.72, x = w * 0.083, y = h * 0.14;
+    if (cover) {
+      c.save(); c.shadowColor = 'rgba(0,0,0,0.7)'; c.shadowBlur = h * 0.04; c.drawImage(cover, x, y, s, s); c.restore();
+      c.strokeStyle = 'rgba(232,184,75,0.35)'; c.lineWidth = 2; c.strokeRect(x, y, s, s);
+    }
+    var tx = w * 0.52, tw = w * 0.44, size = Math.round(h * 0.16), t = track.name.toUpperCase(), words = t.split(' '), lines, k;
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = '#e8b84b'; spaced(c, Math.round(h * 0.006) + 'px');
+    for (; size > h * 0.05; size -= 4) {
+      c.font = size + 'px "Bebas Neue", Impact, sans-serif'; lines = []; var cur = '';
+      for (k = 0; k < words.length; k++) { var tryl = cur ? cur + ' ' + words[k] : words[k]; if (c.measureText(tryl).width > tw && cur) { lines.push(cur); cur = words[k]; } else cur = tryl; }
+      lines.push(cur);
+      var ok = lines.every(function (l) { return c.measureText(l).width <= tw; });
+      if (ok && lines.length * size * 0.98 <= h * 0.42) break;
+    }
+    var top = h * 0.5 - lines.length * size * 0.98 / 2 - h * 0.05;
+    for (k = 0; k < lines.length; k++) c.fillText(lines[k], tx, top + (k + 1) * size * 0.98);
+    var by = top + lines.length * size * 0.98 + h * 0.07;
+    c.fillStyle = '#e8e0cc'; c.font = Math.round(h * 0.048) + 'px "Bebas Neue", Impact, sans-serif'; spaced(c, Math.round(h * 0.009) + 'px');
+    c.fillText(('FROM ' + album.title).toUpperCase(), tx, by);
+    c.font = Math.round(h * 0.034) + 'px "Special Elite", "Courier New", monospace'; spaced(c, '0px'); c.globalAlpha *= 0.9;
+    c.fillText(D.band, tx, by + h * 0.075);
+  }
+
+  function drawScene(c, w, h, sc) { if (sc.kind === 'title') drawTitle(c, w, h); else drawLyric(c, w, h, sc.text); }
+
+  function drawAt(c, w, h, t, total) {
+    if (!track) return;
+    var list = scenes(total), f = fadeLen(list), i = 0, k;
+    for (k = 0; k < list.length; k++) { if (list[k].at - (k > 0 ? f / 2 : 0) <= t) i = k; }
+    var a = i === 0 ? 1 : Math.max(0, Math.min(1, (t - (list[i].at - f / 2)) / f));
+    c.save(); c.globalAlpha = 1;
+    if (i > 0 && a < 1) { drawScene(c, w, h, list[i - 1]); c.globalAlpha = a; }
+    drawScene(c, w, h, list[i]);
+    c.restore();
+  }
+
+  var pctx = cv.getContext('2d');
+  function frame() {
+    var t = au.currentTime || 0, total = dur();
+    if (!recording) {
+      drawAt(pctx, cv.width, cv.height, t, total);
+      el('time').textContent = fmt(t) + ' / ' + fmt(total);
+      if (total) el('seek').value = Math.round(t / total * 1000);
+    }
+    requestAnimationFrame(frame);
+  }
+  if (document.fonts && document.fonts.load) {
+    Promise.all(['italic 40px "IM Fell English"', '40px "Bebas Neue"', '40px "Special Elite"'].map(function (f) { return document.fonts.load(f); })).then(function () { }, function () { });
+  }
+  requestAnimationFrame(frame);
+
+  // ---------------------------------------------------------------- recording
+  function audioCtxResume() { if (audioGraph && audioGraph.ac.state === 'suspended') audioGraph.ac.resume(); }
+  function graph() {
+    if (audioGraph) return audioGraph;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) throw new Error('This browser cannot capture audio.');
+    var ac = new AC(), src = ac.createMediaElementSource(au), dest = ac.createMediaStreamDestination(), gain = ac.createGain();
+    src.connect(dest); src.connect(gain); gain.connect(ac.destination);
+    audioGraph = { ac: ac, dest: dest, gain: gain };
+    return audioGraph;
+  }
+  function pickMime() {
+    var c = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+    for (var i = 0; i < c.length; i++) { if (window.MediaRecorder && MediaRecorder.isTypeSupported(c[i])) return c[i]; }
+    return null;
+  }
+  function finishUi() {
+    recording = false; el('cancel').style.display = 'none'; el('make').style.display = '';
+    if (audioGraph) audioGraph.gain.gain.value = 1;
+    if (wakeLock) { try { wakeLock.release(); } catch (e) { } wakeLock = null; }
+    updateButtons();
+  }
+
+  el('make').onclick = function () {
+    if (!allSet() || recording) return;
+    var mime = pickMime();
+    if (!mime) { say('This browser cannot record video. Try Chrome on Android or Safari on iPhone (iOS 14.5 or newer).', true); return; }
+    var h = +el('res').value, w = h === 1080 ? 1920 : 1280, g;
+    try { g = graph(); } catch (e) { say(e.message, true); return; }
+    var rc = document.createElement('canvas'); rc.width = w; rc.height = h;
+    var c = rc.getContext('2d'), total = dur();
+    var vs = rc.captureStream(30), ats = g.dest.stream.getAudioTracks();
+    if (ats.length) vs.addTrack(ats[0]);
+    var rec, chunks = [];
+    try { rec = new MediaRecorder(vs, { mimeType: mime, videoBitsPerSecond: h === 1080 ? 8000000 : 5000000, audioBitsPerSecond: 192000 }); }
+    catch (e2) { say('Could not start recording: ' + e2.message, true); return; }
+    rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    recording = true; cancelled = false; el('out').innerHTML = ''; say('Recording. Keep this page open and the screen on.');
+    el('cancel').style.display = ''; el('make').style.display = 'none'; updateButtons();
+    g.ac.resume();
+    g.gain.gain.value = 0;
+    if (navigator.wakeLock) { navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; }, function () { }); }
+    au.pause(); au.currentTime = 0;
+    var started = false, finished = false;
+
+    function done(ok, why) {
+      if (finished) return; finished = true;
+      au.pause(); au.onended = null; document.removeEventListener('visibilitychange', vis);
+      var after = function () {
+        finishUi(); el('prog').style.width = '0';
+        if (!ok) { say(why, true); return; }
+        var type = mime.split(';')[0], blob = new Blob(chunks, { type: type });
+        if (!blob.size) { say('The recording was empty. Try again.', true); return; }
+        var ext = type === 'video/mp4' ? 'mp4' : 'webm', name = track.slug + '.' + ext, url = URL.createObjectURL(blob);
+        el('out').innerHTML = '<p class="note">Done: ' + name + ' (' + (blob.size / 1048576).toFixed(1) + ' MB). Play it to check, then save it and upload it to YouTube.</p><video controls playsinline></video><p><a id="dl" download="' + name + '"><button type="button">Save video</button></a><button type="button" class="g" id="share" style="display:none">Share / send to YouTube</button></p>';
+        el('out').querySelector('video').src = url; el('dl').href = url;
+        try {
+          var file = new File([blob], name, { type: type });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            var sb = el('share'); sb.style.display = '';
+            sb.onclick = function () { navigator.share({ files: [file], title: track.name }).catch(function () { }); };
+          }
+        } catch (e3) { }
+        say('Finished.');
+      };
+      if (rec.state !== 'inactive') { rec.onstop = after; rec.stop(); } else { after(); }
+    }
+    function vis() { if (document.hidden) done(false, 'Recording stopped because the page went to the background. Keep this page open with the screen on, then try again.'); }
+    document.addEventListener('visibilitychange', vis);
+    el('cancel').onclick = function () { cancelled = true; done(false, 'Cancelled.'); };
+
+    function tick() {
+      if (finished) return;
+      var t = au.currentTime;
+      drawAt(c, w, h, t, total);
+      el('prog').style.width = Math.min(100, t / total * 100) + '%';
+      el('time').textContent = fmt(t) + ' / ' + fmt(total);
+      if (started && (au.ended || t >= total - 0.05)) { setTimeout(function () { done(true); }, 300); return; }
+      requestAnimationFrame(tick);
+    }
+    drawAt(c, w, h, 0, total);
+    rec.start(1000);
+    var go = function () {
+      au.onended = function () { setTimeout(function () { done(true); }, 300); };
+      au.play().then(function () { started = true; requestAnimationFrame(tick); }, function (e4) { done(false, 'Could not play the song: ' + e4.message); });
+    };
+    setTimeout(go, 400);
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,8 @@
 # Lyric video maker
 
+> **On your phone?** Use the page at `/lyric-video/` on the site instead of this tool
+> (see the end of this file). This README is for the laptop version.
+
 Makes a YouTube-ready MP4 (1920x1080) for each song: the album art blurred behind
 the lyrics, one stanza at a time, crossfading as the song moves on, with the song's
 audio. The look matches the Instagram lyric cards (`tools/content.js`).
@@ -77,3 +80,22 @@ Upload it to YouTube. Roughly a minute per song to encode on a laptop.
 - The title card shows before the first stanza and again after the end time.
 - Options: `--port N` (edit, if 8787 is busy), `--model NAME` (align, a Whisper
   model size such as `small` for better accuracy), `--out DIR` (render).
+
+## Phone version (no laptop)
+
+Open `https://secondadamnewcreations.com/lyric-video/` on your phone (it is not linked
+from the site and search engines are told to skip it).
+
+1. Pick the album and track, then **Song file** and choose the song from your phone,
+   Google Drive or iCloud Drive. The file stays on the phone.
+2. Press **Play**. Each time a stanza starts, tap **Next stanza starts NOW**. The picture
+   above the button shows what the video will show at that moment. Tap **Lyrics end NOW**
+   where the words stop. Tap a stanza in the list to jump to it and nudge it by 0.1s.
+   Your times are remembered on the phone.
+3. Tap **Make video**. The phone plays the song and records the video as it plays, so it
+   takes as long as the song. Keep the page open and the screen on. Then **Save video**
+   (or **Share**) and upload it from the YouTube app.
+
+The page needs the lyrics, so `lyric-video/lyrics.json` (generated from
+`tools/content/lyrics/` by `build-lyricvideo.js`) is public. Recording quality depends on
+the phone's browser: iPhone Safari saves MP4, Android Chrome saves MP4 or WebM.
