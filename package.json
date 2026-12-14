@@ -13,6 +13,7 @@
     "check:jsonld": "node tools/check-jsonld.js",
     "check:links": "node tools/check-links.js",
     "check": "node tools/check-jsonld.js && node tools/check-links.js",
-    "content": "node tools/content.js"
+    "content": "node tools/content.js",
+    "lyricvideo": "node tools/lyric-video.js"
   }
 }

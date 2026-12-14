@@ -160,5 +160,8 @@ Node.
 - **Instagram content generator:** `npm run content -- list` (local tool in
   `tools/content.js`; see `tools/content/README.md`). It only uses facts from the
   JSON data files; lyrics must be supplied by Abe, never invented.
+- **Lyric videos:** `node tools/lyric-video.js list` (local tool in
+  `tools/lyric-video.js`; see `tools/lyric-video/README.md`). Needs the song audio,
+  which lives only on Abe's laptop under `tools/lyric-video/work/` (gitignored).
 - `admin/` is Decap CMS and is deliberately *not* blocked by `netlify.toml` —
   the browser fetches `/admin/config.yml`. It carries `noindex`.

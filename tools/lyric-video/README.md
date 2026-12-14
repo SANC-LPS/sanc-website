@@ -1,0 +1,79 @@
+# Lyric video maker
+
+Makes a YouTube-ready MP4 (1920x1080) for each song: the album art blurred behind
+the lyrics, one stanza at a time, crossfading as the song moves on, with the song's
+audio. The look matches the Instagram lyric cards (`tools/content.js`).
+
+It is a **local tool**: run it on a computer that has your song files. Nothing is
+uploaded and no audio is downloaded from anywhere. Words come only from
+`tools/content/lyrics/`; audio comes only from files you put in the `work/` folder.
+`tools/lyric-video/work/` is gitignored, so audio and videos never enter the repo.
+
+## One-time setup (on your laptop)
+
+1. **Node.js 18 or newer** (nodejs.org). In Terminal (Mac) or PowerShell (Windows)
+   check with `node --version`.
+2. **ffmpeg**. Mac: `brew install ffmpeg`. Windows: `winget install ffmpeg`.
+   Check with `ffmpeg -version`.
+3. **Google Chrome** (the tool uses it to draw the frames). If it can't find
+   Chrome, set `CHROME_PATH` to the Chrome program.
+4. This repo on your laptop, up to date (`git pull` on `main`).
+5. Optional, only for auto-timing: **Python 3**, then `pip install stable-ts`.
+   This is a large download (it brings in PyTorch). Skip it if you would rather
+   set the times by hand; the editor works without it.
+
+## Per song (run these in Terminal, from the repo folder)
+
+**1. Put the audio in place.** One file per song at
+`tools/lyric-video/work/audio/<album-id>/<track-slug>.wav` (`.mp3`, `.flac`,
+`.m4a`, `.aac` or `.ogg` also work). The file name must be exactly the track
+slug. `node tools/lyric-video.js list` shows every song and what it still needs.
+
+| Album folder | Track file names (before the extension) |
+|---|---|
+| `great-peace` | `my-grace-is-sufficient`, `the-power-of-christ`, `a-hope-you-can-share`, `shout-your-amen` |
+| `able-to-enable` | `by-the-word-you-spoke`, `my-good-shepherd`, `all-my-days`, `set-apart` |
+| `pilgrims-progress` | `let-sinners-fly`, `a-sinner-s-lament`, `sovereign-grace`, `pilgrim-s-progress`, `kiss-the-son`, `a-devil-s-agent`, `deliver-me`, `cool-and-the-flame` |
+
+("A Sinner's Lament (Intro)" is instrumental and has no lyrics, so it gets no video.)
+
+**2. (Optional) Auto-time it.**
+
+```
+node tools/lyric-video.js align great-peace "Shout Your Amen"
+```
+
+This lines the lyrics up with the audio and writes a first-pass time for each
+stanza. Sung vocals over a full band are hard for speech models, so treat it as a
+starting point.
+
+**3. Check and correct the times.**
+
+```
+node tools/lyric-video.js edit great-peace "Shout Your Amen"
+```
+
+Open the address it prints (`http://localhost:8787/`) in your browser. Play the
+song. Click a stanza, then press **N** at the moment it starts (or type a time like
+`1:23.4`). The preview box shows what will be on screen at the playhead. Set the
+**end** row to where the lyrics stop (the title card comes back). Click
+**Save timings**, then press Ctrl+C in Terminal. You can come back to it any time;
+saved times reload.
+
+**4. Make the video.**
+
+```
+node tools/lyric-video.js render great-peace "Shout Your Amen"
+```
+
+The MP4 is written to `tools/lyric-video/work/out/great-peace/shout-your-amen.mp4`.
+Upload it to YouTube. Roughly a minute per song to encode on a laptop.
+
+## Notes
+
+- If you change a lyric file, the stanza count may change; run `edit` again and
+  re-save before rendering. Render stops with a clear message if the counts differ.
+- A stanza that is very long is shrunk to fit (the longest, 14 lines, was checked).
+- The title card shows before the first stanza and again after the end time.
+- Options: `--port N` (edit, if 8787 is busy), `--model NAME` (align, a Whisper
+  model size such as `small` for better accuracy), `--out DIR` (render).
