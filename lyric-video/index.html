@@ -564,27 +564,35 @@
     nowIdx = idx;
     if (idx >= 0) { var n = el('rows').querySelector('[data-w="' + idx + '"]'); if (n) n.className += ' now'; }
   }
+  var seeking = false, frameErrShown = false;
+  ['pointerdown', 'touchstart', 'mousedown'].forEach(function (n) { el('seek').addEventListener(n, function () { seeking = true; }); });
+  ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'mouseup', 'change'].forEach(function (n) { el('seek').addEventListener(n, function () { seeking = false; }); });
   function frame() {
-    var t = au.currentTime || 0, total = dur();
-    if (!recording && track) {
-      if (demoStart != null) {
-        var dt = (performance.now() - demoStart) / 1000;
-        if (dt > 8) { demoStart = null; } else { pctx.save(); drawLyric(pctx, cv.width, cv.height, L[0].st, dt, demoTimes()); pctx.restore(); }
-      }
-      if (demoStart == null) {
-        if (loopOn && !au.paused) {
-          var li = lineOf(sel), a0 = W[L[li].w0], b0 = null, j;
-          if (a0 != null) {
-            for (j = li + 1; j < L.length; j++) { if (W[L[j].w0] != null) { b0 = W[L[j].w0]; break; } }
-            if (b0 == null) b0 = a0 + 6;
-            if (t >= b0) au.currentTime = Math.max(0, a0 - 0.3);
-          }
-        }
-        drawAt(pctx, cv.width, cv.height, t, total);
-        markNow(t);
-      }
+    try {
+      var t = au.currentTime || 0, total = dur();
+      // The bar and the timer always follow the audio, even if drawing fails below.
       el('time').textContent = fmt(t) + ' / ' + fmt(total);
-      if (total) el('seek').value = Math.round(t / total * 1000);
+      if (total && !seeking) el('seek').value = Math.round(t / total * 1000);
+      if (!recording && track) {
+        if (demoStart != null) {
+          var dt = (performance.now() - demoStart) / 1000;
+          if (dt > 8) { demoStart = null; } else { pctx.save(); drawLyric(pctx, cv.width, cv.height, L[0].st, dt, demoTimes()); pctx.restore(); }
+        }
+        if (demoStart == null) {
+          if (loopOn && !au.paused) {
+            var li = lineOf(sel), a0 = W[L[li].w0], b0 = null, j;
+            if (a0 != null) {
+              for (j = li + 1; j < L.length; j++) { if (W[L[j].w0] != null) { b0 = W[L[j].w0]; break; } }
+              if (b0 == null) b0 = a0 + 6;
+              if (t >= b0) au.currentTime = Math.max(0, a0 - 0.3);
+            }
+          }
+          drawAt(pctx, cv.width, cv.height, t, total);
+          markNow(t);
+        }
+      }
+    } catch (err) {
+      if (!frameErrShown) { frameErrShown = true; say('Picture problem (the timer still works): ' + (err && err.message ? err.message : err), true); }
     }
     requestAnimationFrame(frame);
   }
@@ -658,7 +666,9 @@
         } catch (e3) { }
         say('Finished.');
       };
-      if (rec.state !== 'inactive') { rec.onstop = after; rec.stop(); } else { after(); }
+      // Some phones never send "stop" after recording; do not stay stuck in recording mode.
+      var fired = false, once = function () { if (fired) return; fired = true; after(); };
+      if (rec.state !== 'inactive') { rec.onstop = once; try { rec.stop(); } catch (e5) { once(); } setTimeout(once, 3000); } else { once(); }
     }
     function vis() { if (document.hidden) done(false, 'Recording stopped because the page went to the background. Keep this page open with the screen on, then try again.'); }
     document.addEventListener('visibilitychange', vis);
@@ -674,7 +684,7 @@
       requestAnimationFrame(tick);
     }
     drawAt(c, w, h, 0, total);
-    rec.start(1000);
+    try { rec.start(1000); } catch (e6) { done(false, 'Could not start recording: ' + e6.message); return; }
     var go = function () {
       au.onended = function () { setTimeout(function () { done(true); }, 300); };
       au.play().then(function () { started = true; requestAnimationFrame(tick); }, function (e4) { done(false, 'Could not play the song: ' + e4.message); });
