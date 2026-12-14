@@ -95,6 +95,10 @@ from the site and search engines are told to skip it).
    **Tap each WORD**, tap that word in the list (tapped words are underlined), seek to it,
    and tap the big button, or nudge the selected word by 0.1s. Tap a line to jump to it.
    Your times are remembered on the phone.
+   Pick a **Lyric style** (karaoke sweep, glow, reveal, slide up, pop, typewriter, or one
+   line at a time) and tap **Preview this style** to see it on the first stanza. To check
+   your timing, set **Playback speed** to half, turn on **Loop the selected line**, and
+   watch the outlined word in the list follow the song.
 3. Tap **Make video**. The phone plays the song and records the video as it plays, so it
    takes as long as the song. Keep the page open and the screen on. Then **Save video**
    (or **Share**) and upload it from the YouTube app.
