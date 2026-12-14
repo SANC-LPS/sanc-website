@@ -17,6 +17,7 @@
   .note { opacity: .75; font-size: .85rem; margin: .3rem 0 1rem; }
   section { background: var(--card); border: 1px solid rgba(232,184,75,.25); padding: .9rem; margin-bottom: 1rem; }
   label { display: block; margin: .5rem 0 .2rem; font-size: .85rem; opacity: .85; }
+  textarea { width: 100%; background: var(--ink); color: var(--cream); border: 1px solid rgba(232,184,75,.5); padding: .7rem; font: 1rem Georgia, serif; }
   select, input[type=file], input[type=number] { width: 100%; background: var(--ink); color: var(--cream); border: 1px solid rgba(232,184,75,.5); padding: .7rem; font: inherit; min-height: 48px; }
   button { background: var(--gold); color: var(--ink); border: 0; font: inherit; font-weight: 700; padding: .8rem 1rem; min-height: 48px; cursor: pointer; margin: .25rem .25rem .25rem 0; }
   button.g { background: #2a2a20; color: var(--cream); border: 1px solid rgba(232,184,75,.4); }
@@ -91,10 +92,15 @@
   <button class="g" id="clear" disabled>Clear all</button>
   <label for="delay">Tap delay to remove (seconds; most people tap a little late)</label>
   <input id="delay" type="number" step="0.05" min="0" max="1" value="0.2">
+  <div id="edpanel" style="display:none">
+    <label for="edtext">Edit the words of this section (one row per line). Saved on this phone only.</label>
+    <textarea id="edtext" rows="6"></textarea>
+    <button id="edsave">Save words</button><button class="g" id="edcancel">Cancel</button><button class="g" id="edreset">Back to the original words</button>
+  </div>
   <div id="rows"></div>
   <p class="note">Does the song repeat a verse or chorus that is only written once? Use "Repeat" above a section to add another copy after it, or pick any stanza here and add it after the selected section. "Remove" deletes a section.</p>
   <label for="addsrc">Stanza to add</label><select id="addsrc"></select>
-  <button class="g" id="addsec" disabled>Add it after the selected section</button>
+  <button class="g" id="addsec">Add it after the selected section</button>
   <p class="note">Underlined words have your own tap. The others are spread across the line. Tap a line or a word to jump to it, then nudge it with the buttons.</p>
   <button class="g" id="m1" disabled>Selected earlier 0.1s</button>
   <button class="g" id="p1" disabled>Selected later 0.1s</button>
@@ -118,7 +124,7 @@
 (function () {
   'use strict';
   var D = null, album = null, track = null, cover = null, blurC = null;
-  var order = [], anim = 'sweep', demoStart = null, loopOn = false, nowIdx = -1, W = [], L = [], WN = 0, endT = null, sel = 0, cur = 0, mode = 'line', hist = [], recording = false, cancelled = false;
+  var order = [], custom = [], anim = 'sweep', demoStart = null, loopOn = false, nowIdx = -1, W = [], L = [], WN = 0, endT = null, sel = 0, cur = 0, mode = 'line', hist = [], recording = false, cancelled = false;
   var el = function (id) { return document.getElementById(id); };
   var au = el('au'), cv = el('cv'), msgEl = el('msg');
   var audioBlobUrl = null, audioGraph = null, wakeLock = null;
@@ -144,11 +150,16 @@
   }
 
   function key() { return 'lv:' + album.id + '/' + track.slug; }
+  function secText(pos) { return custom[pos] != null ? custom[pos] : track.stanzas[order[pos]]; }
   function readOrder() {
     var o = track.stanzas.map(function (x, i) { return i; });
+    custom = o.map(function () { return null; });
     try {
       var s = JSON.parse(localStorage.getItem(key()) || 'null');
-      if (s && s.v === 3 && s.order && s.order.length && s.order.every(function (i) { return i >= 0 && i < track.stanzas.length; })) o = s.order;
+      if (s && s.v === 3 && s.order && s.order.length && s.order.every(function (i) { return i >= 0 && i < track.stanzas.length; })) {
+        o = s.order;
+        custom = (s.custom && s.custom.length === o.length) ? s.custom : o.map(function () { return null; });
+      }
     } catch (e) { }
     return o;
   }
@@ -157,31 +168,56 @@
     track.stanzas.forEach(function (st, i) {
       var o = document.createElement('option'); o.value = i; o.textContent = (i + 1) + ': ' + st.split('\n')[0].slice(0, 40); sel2.appendChild(o);
     });
+    var oc = document.createElement('option'); oc.value = 'blank'; oc.textContent = 'A new section I type myself'; sel2.appendChild(oc);
   }
   function sectionRange(pos) {
     var a = -1, n = 0, i;
     for (i = 0; i < L.length; i++) { if (L[i].st === pos) { if (a < 0) a = L[i].w0; n += L[i].words.length; } }
     return { a: a < 0 ? WN : a, n: n };
   }
-  function addSection(pos, src) {
+  function addSection(pos, src, text) {
     var cnt = 0, i, r = pos < order.length ? sectionRange(pos) : { a: WN, n: 0 }, nulls = [];
-    track.stanzas[src].split('\n').forEach(function (ln) { cnt += ln.split(/\s+/).filter(function (x) { return x; }).length; });
+    (text != null ? text : track.stanzas[src]).split('\n').forEach(function (ln) { cnt += ln.split(/\s+/).filter(function (x) { return x; }).length; });
     for (i = 0; i < cnt; i++) nulls.push(null);
     W = W.slice(0, r.a).concat(nulls, W.slice(r.a));
-    order.splice(pos, 0, src); buildLines(); hist = []; sel = cur = Math.min(r.a, Math.max(0, WN - 1));
+    order.splice(pos, 0, src); custom.splice(pos, 0, text != null ? text : null); buildLines(); hist = []; sel = cur = Math.min(r.a, Math.max(0, WN - 1));
     save(); paintRows(); updateButtons();
   }
+  var editPos = -1;
+  function openEditor(pos) {
+    editPos = pos; el('edtext').value = secText(pos); el('edpanel').style.display = '';
+    try { el('edpanel').scrollIntoView({ block: 'center' }); } catch (e) { }
+  }
+  function closeEditor() { editPos = -1; el('edpanel').style.display = 'none'; }
+  function setSectionText(pos, text, isOriginal) {
+    var oldLines = L.filter(function (l) { return l.st === pos; }), r = sectionRange(pos), nw = [], i, k, newLines;
+    newLines = text.split('\n').map(function (ln) { return ln.split(/\s+/).filter(function (x) { return x; }); }).filter(function (w) { return w.length; });
+    if (!newLines.length) { say('A section needs at least one word.', true); return; }
+    // keep the times of lines whose word count did not change; clear the others
+    for (i = 0; i < newLines.length; i++) {
+      var o = oldLines[i], n = newLines[i].length;
+      if (o && o.words.length === n) nw = nw.concat(W.slice(o.w0, o.w0 + n)); else for (k = 0; k < n; k++) nw.push(null);
+    }
+    W = W.slice(0, r.a).concat(nw, W.slice(r.a + r.n));
+    custom[pos] = (isOriginal || newLines.map(function (w) { return w.join(' '); }).join('\n') === track.stanzas[order[pos]].split('\n').map(function (ln) { return ln.split(/\s+/).filter(function (x) { return x; }).join(' '); }).filter(function (x) { return x; }).join('\n')) ? null : newLines.map(function (w) { return w.join(' '); }).join('\n');
+    buildLines(); hist = []; sel = cur = Math.min(r.a, Math.max(0, WN - 1));
+    save(); closeEditor(); paintRows(); updateButtons();
+    say('Words saved on this phone. Lines whose word count changed need their times set again.');
+  }
+  el('edsave').onclick = function () { if (editPos >= 0) setSectionText(editPos, el('edtext').value, false); };
+  el('edcancel').onclick = closeEditor;
+  el('edreset').onclick = function () { if (editPos >= 0) setSectionText(editPos, track.stanzas[order[editPos]], true); };
   function removeSection(pos) {
     if (order.length < 2) { say('A song needs at least one section.', true); return; }
     var r = sectionRange(pos);
     W = W.slice(0, r.a).concat(W.slice(r.a + r.n));
-    order.splice(pos, 1); buildLines(); hist = []; sel = cur = Math.min(r.a, Math.max(0, WN - 1));
+    order.splice(pos, 1); custom.splice(pos, 1); buildLines(); hist = []; sel = cur = Math.min(r.a, Math.max(0, WN - 1));
     save(); paintRows(); updateButtons();
   }
   function buildLines() {
     var n = 0; L = [];
     order.forEach(function (src, si) {
-      track.stanzas[src].split('\n').forEach(function (ln) {
+      secText(si).split('\n').forEach(function (ln) {
         var words = ln.split(/\s+/).filter(function (x) { return x; });
         if (!words.length) return;
         L.push({ st: si, src: src, words: words, w0: n }); n += words.length;
@@ -209,11 +245,11 @@
       }
     } catch (e) { }
   }
-  function save() { try { localStorage.setItem(key(), JSON.stringify({ v: 3, order: order, w: W, end: endT })); } catch (e) { } }
+  function save() { try { localStorage.setItem(key(), JSON.stringify({ v: 3, order: order, custom: custom, w: W, end: endT })); } catch (e) { } }
 
   function pickTrack() {
     album = D.albums[+el('album').value]; track = album.tracks[+el('track').value];
-    order = readOrder(); buildLines(); load(); fillAddSrc(); sel = 0; cur = Math.max(0, nextNullWord(0)); paintRows(); loadCover(); updateButtons();
+    closeEditor(); order = readOrder(); buildLines(); load(); fillAddSrc(); sel = 0; cur = Math.max(0, nextNullWord(0)); paintRows(); loadCover(); updateButtons();
   }
 
   function loadCover() {
@@ -256,7 +292,7 @@
       ln = L[li];
       if (li === 0 || L[li - 1].st !== ln.st) {
         var seen = false, q; for (q = 0; q < ln.st; q++) { if (order[q] === ln.src) seen = true; }
-        html += '<div class="sec"><span>Section ' + (ln.st + 1) + ' of ' + order.length + ' (stanza ' + (ln.src + 1) + (seen ? ', repeat' : '') + ')</span><button class="g" data-act="dup" data-s="' + ln.st + '">Repeat</button><button class="g" data-act="del" data-s="' + ln.st + '">Remove</button></div>';
+        html += '<div class="sec"><span>Section ' + (ln.st + 1) + ' of ' + order.length + ' (stanza ' + (ln.src + 1) + (seen ? ', repeat' : '') + (custom[ln.st] != null ? ', edited' : '') + ')</span><button class="g" data-act="edit" data-s="' + ln.st + '">Edit words</button><button class="g" data-act="dup" data-s="' + ln.st + '">Repeat</button><button class="g" data-act="del" data-s="' + ln.st + '">Remove</button></div>';
       }
       html += '<div class="row' + (false ? ' gap' : '') + (lineOf(sel) === li ? ' sel' : '') + '" data-l="' + li + '"><div class="n">' + (li + 1) + '</div><div class="tx">';
       for (k = 0; k < ln.words.length; k++) {
@@ -273,7 +309,7 @@
   }
   function updateButtons() {
     var has = !!au.src && dur() > 0;
-    ['play', 'b5', 'f5', 'stamp', 'undo', 'endnow', 'clear', 'm1', 'p1', 'loop', 'addsec'].forEach(function (id) { el(id).disabled = !has; });
+    ['play', 'b5', 'f5', 'stamp', 'undo', 'endnow', 'clear', 'm1', 'p1', 'loop'].forEach(function (id) { el(id).disabled = !has; });
     el('seek').disabled = !has; el('demo').disabled = !track;
     el('make').disabled = !(has && allSet()) || recording;
     el('stamp').disabled = !has || (mode === 'line' && allSet());
@@ -286,7 +322,8 @@
     var t = e.target, w = null, row = null, act = e.target.getAttribute && e.target.getAttribute('data-act');
     if (act) {
       var sp = +e.target.getAttribute('data-s');
-      if (act === 'dup') addSection(sp + 1, order[sp]);
+      if (act === 'dup') addSection(sp + 1, order[sp], custom[sp]);
+      else if (act === 'edit') openEditor(sp);
       else if (confirm('Remove this section and its times?')) removeSection(sp);
       return;
     }
@@ -307,7 +344,9 @@
   el('loop').onclick = function () { loopOn = !loopOn; this.textContent = 'Loop the selected line: ' + (loopOn ? 'ON' : 'off'); };
   el('addsec').onclick = function () {
     if (!L.length) return;
-    addSection(L[lineOf(sel)].st + 1, +el('addsrc').value);
+    var v = el('addsrc').value, p = L[lineOf(sel)].st + 1;
+    if (v === 'blank') { addSection(p, 0, 'Type the words here'); openEditor(p); }
+    else addSection(p, +v);
   };
   el('mode').onchange = function () {
     mode = this.value;
