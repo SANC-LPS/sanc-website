@@ -1,8 +1,9 @@
 [build]
   # build-merch.js writes the merch page and stamps the home page, build-music.js
-  # writes the /music/<album>/ pages, build-sitemap.js writes sitemap.xml from
+  # writes the /music/<album>/ pages, build-lyricvideo.js writes the lyrics file the
+# unlisted /lyric-video/ page reads, build-sitemap.js writes sitemap.xml from
   # what those two produced plus blog-src, and Eleventy then builds the blog.
-  command = "node build-merch.js && node build-music.js && node build-sitemap.js && npx @11ty/eleventy"
+  command = "node build-merch.js && node build-music.js && node build-lyricvideo.js && node build-sitemap.js && npx @11ty/eleventy"
   publish = "."
 
 # ---------------------------------------------------------------------------
@@ -15,6 +16,13 @@
   for = "/site-img/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# The phone lyric-video tool is unlisted: not in the sitemap, not linked from any
+# page, and told to stay out of search results (the page also carries noindex).
+[[headers]]
+  for = "/lyric-video/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
 
 [[headers]]
   for = "/blog/images/*"

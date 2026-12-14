@@ -22,7 +22,7 @@ every file here is public unless a redirect hides it. Its build command, which
 is also `npm run build`:
 
 ```
-node build-merch.js && node build-music.js && node build-sitemap.js && npx @11ty/eleventy
+node build-merch.js && node build-music.js && node build-lyricvideo.js && node build-sitemap.js && npx @11ty/eleventy
 ```
 
 Order matters. Each step depends on the one before it:
@@ -31,6 +31,7 @@ Order matters. Each step depends on the one before it:
 |---|---|---|
 | `build-merch.js` | `merch.json`, `site.json`, `music.json` | `merch/index.html`, and stamps the `MERCH-STRIP`, `WATCH`, `FREE-SONG` and `TIP` blocks into `index.html` |
 | `build-music.js` | `music.json` + `merch.json` + `site.json` (tip link) | `music/<album-id>/index.html`, one page per album |
+| `build-lyricvideo.js` | `tools/content/lyrics/`, `merch.json`, `music.json` | `lyric-video/lyrics.json` (read by the unlisted `/lyric-video/` phone page) |
 | `build-sitemap.js` | `music.json`, `blog-src/posts/`, files on disk | `sitemap.xml` |
 | Eleventy | `blog-src/` | `blog/` (gitignored — it is build output) |
 
@@ -163,5 +164,9 @@ Node.
 - **Lyric videos:** `node tools/lyric-video.js list` (local tool in
   `tools/lyric-video.js`; see `tools/lyric-video/README.md`). Needs the song audio,
   which lives only on Abe's laptop under `tools/lyric-video/work/` (gitignored).
+- **Phone lyric video page:** `/lyric-video/` (`lyric-video/index.html`). Unlisted: `noindex`,
+  `X-Robots-Tag`, not in the sitemap, linked from nowhere. Abe picks a song file on his
+  phone, taps each stanza start, and the page records an MP4 in the browser; audio never
+  leaves the phone. It publishes the lyrics (`lyric-video/lyrics.json`, generated).
 - `admin/` is Decap CMS and is deliberately *not* blocked by `netlify.toml` —
   the browser fetches `/admin/config.yml`. It carries `noindex`.
