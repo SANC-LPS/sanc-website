@@ -1,0 +1,268 @@
+{
+ "band": "Second Adam & the New Creations",
+ "handle": "@secondadam_nc",
+ "cta": "Link in bio",
+ "hashtags": [
+  "#biblicalindierock",
+  "#indierock",
+  "#christianmusic",
+  "#newmusic"
+ ],
+ "merchHashtags": [
+  "#biblicalindierock",
+  "#bandmerch",
+  "#christianmerch"
+ ],
+ "albums": [
+  {
+   "id": "great-peace",
+   "title": "Great Peace",
+   "year": 2025,
+   "cover": "/site-img/great-peace.jpg",
+   "releaseType": "EP",
+   "releaseDate": "2025-12-09",
+   "smartUrl": "https://ffm.to/great-peace",
+   "tracks": [
+    "My Grace Is Sufficient",
+    "The Power of Christ",
+    "A Hope You Can Share",
+    "Shout Your Amen"
+   ]
+  },
+  {
+   "id": "pilgrims-progress",
+   "title": "Pilgrim's Progress",
+   "year": 2023,
+   "cover": "/site-img/pilgrims-progress.jpg",
+   "releaseType": "Album",
+   "releaseDate": "2023-10-06",
+   "smartUrl": "https://ffm.to/pilgrims-progress",
+   "tracks": [
+    "Let Sinners Fly",
+    "A Sinner's Lament (Intro)",
+    "A Sinner's Lament",
+    "Sovereign Grace",
+    "Pilgrim's Progress",
+    "Kiss the Son",
+    "A Devil's Agent",
+    "Deliver Me",
+    "Cool and the Flame"
+   ]
+  },
+  {
+   "id": "able-to-enable",
+   "title": "Able to Enable",
+   "year": 2015,
+   "cover": "/site-img/able-to-enable.jpg",
+   "releaseType": "",
+   "releaseDate": "",
+   "smartUrl": "https://ffm.to/able-to-enable",
+   "tracks": [
+    "By The Word You Spoke",
+    "My Good Shepherd",
+    "All My Days",
+    "Set Apart"
+   ]
+  }
+ ],
+ "products": [
+  {
+   "id": "gp-halftone-tee",
+   "name": "Halftone Tee \u2014 Front & Back",
+   "price": "$28.50",
+   "status": "live",
+   "image": "/site-img/merch/great-peace/halftone-tee-front-printful.webp",
+   "description": "Black tee, front and back. One gold screen, verse on the back.",
+   "etsyUrl": "https://www.etsy.com/listing/4626893305/sanc-great-peace-tee-gold-halftone-album",
+   "albumId": "great-peace",
+   "albumTitle": "Great Peace"
+  },
+  {
+   "id": "gp-front-only-tee",
+   "name": "Halftone Tee \u2014 Front Print",
+   "price": "$27.00",
+   "status": "live",
+   "image": "/site-img/merch/great-peace/front-only-tee-printful.webp",
+   "description": "Black tee, front print only, with the verse set under the art.",
+   "etsyUrl": "https://www.etsy.com/listing/4626899257/sanc-great-peace-tee-gold-halftone-album",
+   "albumId": "great-peace",
+   "albumTitle": "Great Peace"
+  },
+  {
+   "id": "gp-cream-tee",
+   "name": "White Tee",
+   "price": "$29.00",
+   "status": "live",
+   "image": "/site-img/merch/great-peace/cream-tee-printful.webp",
+   "description": "White tee, single dark ink, front print only.",
+   "etsyUrl": "https://www.etsy.com/listing/4626912224/sanc-great-peace-cream-tee-halftone",
+   "albumId": "great-peace",
+   "albumTitle": "Great Peace"
+  },
+  {
+   "id": "gp-black-tote",
+   "name": "Black Tote",
+   "price": "$26.00",
+   "status": "live",
+   "image": "/site-img/merch/great-peace/black-tote-printful.webp",
+   "description": "Black cotton tote, 15 x 16 in, one gold screen.",
+   "etsyUrl": "https://www.etsy.com/listing/4626915736/sanc-great-peace-tote-bag-gold-halftone",
+   "albumId": "great-peace",
+   "albumTitle": "Great Peace"
+  },
+  {
+   "id": "gp-sticker-sheet",
+   "name": "Sticker Sheet",
+   "price": "$8.00",
+   "status": "live",
+   "image": "/site-img/merch/great-peace/sticker-sheet-printful.webp",
+   "description": "A5 kiss-cut sheet. Three stickers: cover, logo, mark.",
+   "etsyUrl": "https://www.etsy.com/listing/4626915539/sanc-great-peace-sticker-sheet-gold",
+   "albumId": "great-peace",
+   "albumTitle": "Great Peace"
+  },
+  {
+   "id": "gp-poster",
+   "name": "18 x 24 Poster",
+   "price": "$17.50",
+   "status": "live",
+   "image": "/site-img/merch/great-peace/poster-printful.webp",
+   "description": "Matte poster, full-colour watercolour inside a gold keyline.",
+   "etsyUrl": "https://www.etsy.com/listing/4626923088/sanc-great-peace-poster-18x24-watercolor",
+   "albumId": "great-peace",
+   "albumTitle": "Great Peace"
+  },
+  {
+   "id": "pp-lantern-tee",
+   "name": "Lantern Tee",
+   "price": "$27.00",
+   "status": "live",
+   "image": "/site-img/merch/pilgrims-progress/pp-lantern-tee-printful.webp",
+   "description": "The album painting in full colour on a black Comfort Colors heavyweight tee. The night dissolves into the shirt so the lantern is the only warm light. Album art by Jenny C. Sweeney.",
+   "etsyUrl": "https://www.etsy.com/listing/4627681803/sanc-pilgrims-progress-tee-lantern-album",
+   "albumId": "pilgrims-progress",
+   "albumTitle": "Pilgrim's Progress"
+  },
+  {
+   "id": "pp-lantern-light-tee",
+   "name": "Lantern Light Tee \u2014 Front & Back",
+   "price": "$28.50",
+   "status": "live",
+   "image": "/site-img/merch/pilgrims-progress/pp-lantern-light-tee-printful.webp",
+   "description": "One lamp-gold ink printed only where the lantern's light falls, with the full track list on the back. Black Comfort Colors heavyweight tee. Album art by Jenny C. Sweeney.",
+   "etsyUrl": "https://www.etsy.com/listing/4627685669/sanc-pilgrims-progress-tee-lantern-light",
+   "albumId": "pilgrims-progress",
+   "albumTitle": "Pilgrim's Progress"
+  },
+  {
+   "id": "pp-poster",
+   "name": "18 x 24 Poster",
+   "price": "$19.00",
+   "status": "live",
+   "image": "/site-img/merch/pilgrims-progress/pp-poster-printful.webp",
+   "description": "The original album painting framed with the SANC logo, the album title and all nine songs. Enhanced matte paper. Album art by Jenny C. Sweeney.",
+   "etsyUrl": "https://www.etsy.com/listing/4627973284/sanc-pilgrims-progress-poster-18x24",
+   "albumId": "pilgrims-progress",
+   "albumTitle": "Pilgrim's Progress"
+  },
+  {
+   "id": "pp-sticker-sheet",
+   "name": "Sticker Sheet",
+   "price": "$7.00",
+   "status": "live",
+   "image": "/site-img/merch/pilgrims-progress/pp-sticker-sheet-printful.webp",
+   "description": "Five kiss-cut stickers: the full album cover, the SANC stamp logo, and Pilgrim's Progress title stickers in three styles.",
+   "etsyUrl": "https://www.etsy.com/listing/4627975412/sanc-pilgrims-progress-sticker-sheet",
+   "albumId": "pilgrims-progress",
+   "albumTitle": "Pilgrim's Progress"
+  },
+  {
+   "id": "ate-charcoal-tee",
+   "name": "Charcoal on Paper Tee",
+   "price": "$27.00",
+   "status": "live",
+   "image": "/site-img/merch/able-to-enable/ate-charcoal-tee-printful.webp",
+   "description": "The original charcoal cover drawing in one dark ink on an ivory Comfort Colors heavyweight tee. Front print.",
+   "etsyUrl": "https://www.etsy.com/listing/4627545222/sanc-able-to-enable-tee-charcoal-drawing",
+   "albumId": "able-to-enable",
+   "albumTitle": "Able to Enable"
+  },
+  {
+   "id": "ate-xerox-tee",
+   "name": "Photocopy Zine Tee \u2014 Front & Back",
+   "price": "$28.50",
+   "status": "live",
+   "image": "/site-img/merch/able-to-enable/ate-xerox-tee-printful.webp",
+   "description": "The cover drawing run through a photocopier, SANC stamp over the tree, track list on the back. One dark ink on a granite Comfort Colors heavyweight tee.",
+   "etsyUrl": "https://www.etsy.com/listing/4627549021/sanc-able-to-enable-tee-photocopy-zine",
+   "albumId": "able-to-enable",
+   "albumTitle": "Able to Enable"
+  },
+  {
+   "id": "ate-poster",
+   "name": "18 x 24 Poster",
+   "price": "$17.50",
+   "status": "live",
+   "image": "/site-img/merch/able-to-enable/ate-poster-printful.webp",
+   "description": "The original charcoal cover drawing framed with the SANC logo, the album title and all four songs. Enhanced matte paper. Album art by Jennifer Giammatteo.",
+   "etsyUrl": "https://www.etsy.com/listing/4627958019/sanc-able-to-enable-poster-18x24",
+   "albumId": "able-to-enable",
+   "albumTitle": "Able to Enable"
+  },
+  {
+   "id": "ate-sticker-sheet",
+   "name": "Sticker Sheet",
+   "price": "$7.00",
+   "status": "live",
+   "image": "/site-img/merch/able-to-enable/ate-sticker-sheet-printful.webp",
+   "description": "Four kiss-cut stickers: the full album cover, the SANC stamp logo, and two Able to Enable title stickers.",
+   "etsyUrl": "https://www.etsy.com/listing/4627961278/sanc-able-to-enable-sticker-sheet",
+   "albumId": "able-to-enable",
+   "albumTitle": "Able to Enable"
+  },
+  {
+   "id": "ate-cd",
+   "name": "Able to Enable \u2014 Physical CD",
+   "price": "$5.00",
+   "status": "live",
+   "image": "/site-img/merch/able-to-enable-cd.webp",
+   "description": "A physical CD of the four-song album, shipped by the band. Limited stock &middot; Ships from Poughkeepsie, NY",
+   "etsyUrl": "https://www.etsy.com/listing/4511338015/able-to-enable-physical-cd",
+   "albumId": "able-to-enable",
+   "albumTitle": "Able to Enable"
+  },
+  {
+   "id": "sanc-dad-hat",
+   "name": "SANC Dad Hat",
+   "price": "$16.00",
+   "status": "live",
+   "image": "/site-img/merch/sanc/dad-hat-printful.webp",
+   "description": "SANC logo embroidered in gold thread on a black dad hat. Adjustable strap.",
+   "etsyUrl": "https://www.etsy.com/listing/4627179656/sanc-embroidered-dad-hat-gold-logo-cap",
+   "albumId": "sanc",
+   "albumTitle": "SANC Band Merch"
+  },
+  {
+   "id": "bir-bumper-sticker",
+   "name": "#biblicalindierock Bumper Sticker",
+   "price": "$7.50",
+   "status": "live",
+   "image": "/site-img/merch/sanc/bir-bumper-printful.webp",
+   "description": "15 \u00d7 3.75 in gold-on-black vinyl bumper sticker.",
+   "etsyUrl": "https://www.etsy.com/listing/4627238465/bumper-sticker-biblicalindierock-15-x",
+   "albumId": "sanc",
+   "albumTitle": "SANC Band Merch"
+  },
+  {
+   "id": "bir-badge-sticker",
+   "name": "#biblicalindierock Badge Sticker",
+   "price": "$7.50",
+   "status": "live",
+   "image": "/site-img/merch/sanc/bir-badge-printful.webp",
+   "description": "4 \u00d7 4 in round SANC badge sticker, gold on black vinyl.",
+   "etsyUrl": "https://www.etsy.com/listing/4627251974/badge-sticker-biblicalindierock-4-x-4",
+   "albumId": "sanc",
+   "albumTitle": "SANC Band Merch"
+  }
+ ]
+}

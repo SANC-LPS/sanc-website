@@ -22,7 +22,7 @@ every file here is public unless a redirect hides it. Its build command, which
 is also `npm run build`:
 
 ```
-node build-merch.js && node build-music.js && node build-lyricvideo.js && node build-sitemap.js && npx @11ty/eleventy
+node build-merch.js && node build-music.js && node build-lyricvideo.js && node build-studio.js && node build-sitemap.js && npx @11ty/eleventy
 ```
 
 Order matters. Each step depends on the one before it:
@@ -32,6 +32,7 @@ Order matters. Each step depends on the one before it:
 | `build-merch.js` | `merch.json`, `site.json`, `music.json` | `merch/index.html`, and stamps the `MERCH-STRIP`, `WATCH`, `FREE-SONG` and `TIP` blocks into `index.html` |
 | `build-music.js` | `music.json` + `merch.json` + `site.json` (tip link) | `music/<album-id>/index.html`, one page per album |
 | `build-lyricvideo.js` | `tools/content/lyrics/`, `merch.json`, `music.json` | `lyric-video/lyrics.json` (read by the unlisted `/lyric-video/` phone page) |
+| `build-studio.js` | `merch.json`, `music.json`, `tools/content/config.json` | `studio/data.json` (read by the unlisted `/studio/` content page) |
 | `build-sitemap.js` | `music.json`, `blog-src/posts/`, files on disk | `sitemap.xml` |
 | Eleventy | `blog-src/` | `blog/` (gitignored — it is build output) |
 
@@ -168,5 +169,9 @@ Node.
   `X-Robots-Tag`, not in the sitemap, linked from nowhere. Abe picks a song file on his
   phone, taps each stanza start, and the page records an MP4 in the browser; audio never
   leaves the phone. It publishes the lyrics (`lyric-video/lyrics.json`, generated).
+- **Studio page:** `/studio/` (`studio/index.html`). Unlisted like the lyric video page. A hub
+  linking to the lyric video maker, plus a browser card maker (same cards and captions as
+  `tools/content.js`). Reads `studio/data.json` (generated) and `lyric-video/lyrics.json`.
+  No password: the files are public. A login is ROADMAP item 13.
 - `admin/` is Decap CMS and is deliberately *not* blocked by `netlify.toml` —
   the browser fetches `/admin/config.yml`. It carries `noindex`.

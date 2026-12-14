@@ -3,7 +3,7 @@
   # writes the /music/<album>/ pages, build-lyricvideo.js writes the lyrics file the
 # unlisted /lyric-video/ page reads, build-sitemap.js writes sitemap.xml from
   # what those two produced plus blog-src, and Eleventy then builds the blog.
-  command = "node build-merch.js && node build-music.js && node build-lyricvideo.js && node build-sitemap.js && npx @11ty/eleventy"
+  command = "node build-merch.js && node build-music.js && node build-lyricvideo.js && node build-studio.js && node build-sitemap.js && npx @11ty/eleventy"
   publish = "."
 
 # ---------------------------------------------------------------------------
@@ -21,6 +21,12 @@
 # page, and told to stay out of search results (the page also carries noindex).
 [[headers]]
   for = "/lyric-video/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+# Same for the unlisted /studio/ content page.
+[[headers]]
+  for = "/studio/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
