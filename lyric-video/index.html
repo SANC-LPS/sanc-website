@@ -1044,7 +1044,7 @@
     if (D && D.site && FX.ctasite === '1') out.push(['Website', siteText('')]);
     if (D && D.site && FX.ctamerch === '1') out.push(['Merch', siteText('/merch')]);
     if (album && album.smartUrl && FX.ctastream === '1') out.push(['Stream or buy', album.smartUrl.replace(/^https?:\/\//, '')]);
-    if (D && D.handle && FX.ctahandle === '1') out.push(['Follow', D.handle]);
+    if (D && D.handle && FX.ctahandle === '1') out.push(['Follow on Instagram', D.handle]);
     return out;
   }
   function ctaOn() { return FX.cta === '1' && !!track && (ctaLines().length > 0 || !!FX.ctahead); }
