@@ -169,6 +169,12 @@ Node.
   `X-Robots-Tag`, not in the sitemap, linked from nowhere. Abe picks a song file on his
   phone, taps each line start (words light up across the line; single words can be retimed), and the page records an MP4 in the browser; audio never
   leaves the phone. It publishes the lyrics (`lyric-video/lyrics.json`, generated).
+  **Automatic timing:** `lyric-video/align.js` (our code) decodes the song, runs Whisper in the
+  browser, and matches what it heard to the known lyrics. It loads the vendored library in
+  `lyric-video/vendor/` (`transformers.min.js` and the ONNX Runtime WebAssembly files, copied
+  unmodified from npm `@huggingface/transformers` 4.3.2 and `onnxruntime-web`
+  1.31.0-dev.20260914-8d85527a0; see `lyric-video/vendor/README.md`). The speech model itself is
+  fetched from huggingface.co by the phone at run time (not stored in this repo).
 - **Studio page:** `/studio/` (`studio/index.html`). Unlisted like the lyric video page. A hub
   linking to the lyric video maker, plus a browser card maker (same cards and captions as
   `tools/content.js`). Reads `studio/data.json` (generated) and `lyric-video/lyrics.json`.
