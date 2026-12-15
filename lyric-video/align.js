@@ -194,24 +194,56 @@
   }
   // Align two word lists in order (Needleman-Wunsch). Returns, for every lyric word,
   // the index of the heard word it matches, or -1.
-  LV.align = function (lyric, heard) {
-    var n = lyric.length, m = heard.length, i, j, s, up, left, diag, GAP = -1, H = [], T = [], res = [];
+  // starts (optional): starts[i] is true when lyric word i begins a lyric line. With it the
+  // matching knows about lines, which matters when a song repeats the same line again and again
+  // (the words alone cannot tell which repeat was sung): a written line with nothing heard in
+  // it costs extra (K), skipping over a new heard phrase in the middle of a written line costs extra (Q), and a new phrase in what was heard (a pause, or a full stop) lining up
+  // with a new written line earns a small bonus. So each sung line stays with its own written
+  // line instead of everything shifting by one line.
+  LV.align = function (lyric, heard, starts) {
+    var n = lyric.length, m = heard.length, W = m + 1, i, j, f, nf, s, sc, v, k, GAP = -1, K = starts ? 2.5 : 0, Q = 1.5, ps = [], res = [];
+    for (j = 0; j < m; j++) { ps.push(j === 0 || heard[j].s - heard[j - 1].s > 1.5 || /[.!?]\s*$/.test(heard[j - 1].w)); }
     var a = lyric.map(norm), b = heard.map(function (h) { return norm(h.w); });
-    for (i = 0; i <= n; i++) { H[i] = []; T[i] = []; for (j = 0; j <= m; j++) { H[i][j] = 0; T[i][j] = 0; } }
-    for (i = 1; i <= n; i++) { H[i][0] = i * GAP; T[i][0] = 1; }
-    for (j = 1; j <= m; j++) { H[0][j] = 0; T[0][j] = 2; } // hearing extra words before the lyrics is free
+    var H = [new Float32Array((n + 1) * W), new Float32Array((n + 1) * W)], T = [new Uint8Array((n + 1) * W), new Uint8Array((n + 1) * W)];
+    // T: bits 0-1 the move (0 diagonal, 1 up, 2 left), bit 2 the flag it came from
+    for (f = 0; f < 2; f++) for (k = 0; k < H[f].length; k++) H[f][k] = -1e9;
+    for (j = 0; j <= m; j++) { H[1][j] = 0; T[1][j] = 2; } // hearing extra words before the lyrics is free
     for (i = 1; i <= n; i++) {
-      for (j = 1; j <= m; j++) {
-        s = sim(a[i - 1], b[j - 1]);
-        diag = H[i - 1][j - 1] + s; up = H[i - 1][j] + GAP; left = H[i][j - 1] + (i === n ? 0 : GAP);
-        if (diag >= up && diag >= left) { H[i][j] = diag; T[i][j] = 0; } else if (up >= left) { H[i][j] = up; T[i][j] = 1; } else { H[i][j] = left; T[i][j] = 2; }
+      var ls = starts ? !!starts[i - 1] : false;
+      for (j = 0; j <= m; j++) {
+        k = i * W + j;
+        for (f = 0; f < 2; f++) {
+          // from the row above: the flag f belongs to the line of word i-2; a new line closes it
+          var pen = (ls && i > 1 && !f) ? K : 0;
+          v = H[f][k - W];
+          if (v > -1e8) {
+            nf = ls ? 0 : f; // up: word i unmatched
+            v = v + GAP - pen;
+            if (v > H[nf][k]) { H[nf][k] = v; T[nf][k] = 1 | (f << 2); }
+            if (j > 0) {
+              s = sim(a[i - 1], b[j - 1]);
+              sc = s;
+              if (starts) { if (s > 0) sc += (ls && ps[j - 1]) ? 1 : (ls !== ps[j - 1] ? -0.5 : 0); else if (ps[j - 1] && !ls && i > 1) sc -= Q; }
+              nf = s > 0 ? 1 : (ls ? 0 : f);
+              v = H[f][k - W - 1] - pen + sc;
+              if (H[f][k - W - 1] > -1e8 && v > H[nf][k]) { H[nf][k] = v; T[nf][k] = 0 | (f << 2); }
+            }
+          }
+        }
+        if (j > 0) for (f = 0; f < 2; f++) {
+          v = H[f][k - 1];
+          if (v > -1e8) { v += (i === n ? 0 : GAP) - (starts && i > 0 && i < n && !starts[i] && ps[j - 1] ? Q : 0); if (v > H[f][k]) { H[f][k] = v; T[f][k] = 2 | (f << 2); } }
+        }
       }
     }
     for (i = 0; i < n; i++) res.push(-1);
-    i = n; j = m;
+    f = (H[1][n * W + m] >= H[0][n * W + m] - K) ? 1 : 0; i = n; j = m;
     while (i > 0 && j > 0) {
-      if (T[i][j] === 0) { if (sim(a[i - 1], b[j - 1]) > 0) res[i - 1] = j - 1; i--; j--; }
-      else if (T[i][j] === 1) i--; else j--;
+      k = i * W + j; v = T[f][k];
+      var mv = v & 3, pf = v >> 2;
+      if (mv === 0) { if (sim(a[i - 1], b[j - 1]) > 0) res[i - 1] = j - 1; i--; j--; }
+      else if (mv === 1) i--; else j--;
+      f = pf;
     }
     return res;
   };
@@ -220,8 +252,8 @@
   // lyric: array of words (in song order). heard: [{w,s,e}]. Returns
   // { t: [seconds per lyric word], hit: [true when the word was actually heard],
   //   matched: count, near: number of heard words that were close but not exact }.
-  LV.place = function (lyric, heard, duration) {
-    var map = LV.align(lyric, heard), n = lyric.length, t = [], hit = [], i, j, k, matched = 0;
+  LV.place = function (lyric, heard, duration, starts) {
+    var map = LV.align(lyric, heard, starts), n = lyric.length, t = [], hit = [], i, j, k, matched = 0;
     for (i = 0; i < n; i++) { t.push(null); hit.push(false); }
     for (i = 0; i < n; i++) { if (map[i] >= 0) { t[i] = heard[map[i]].s; hit[i] = true; matched++; } }
     if (!matched) return { t: t, hit: hit, matched: 0 };
@@ -236,7 +268,20 @@
       else if (hi == null) { a0 = lo; a1 = lo + 0.35 * (j - i); }
       else { a0 = Math.min(lo, hi); a1 = hi; }
       if (a1 < a0) a1 = a0;
-      for (k = i; k < j; k++) { t[k] = a0 + (a1 - a0) * acc / ws; acc += weight(lyric[k]); }
+      // A long silence around unheard words: the ones that finish the line just heard stay close
+      // after it and the rest sit close before the next heard word, instead of being smeared
+      // across the whole gap.
+      var cut = j, per = 0.5, lead;
+      if (starts && lo != null && hi != null && (a1 - a0) > 0.9 * (j - i)) {
+        cut = i; while (cut < j && !starts[cut]) cut++;
+        for (k = i; k < cut; k++) t[k] = a0 + per * (k - i);
+        lead = (cut > i && cut < j) ? a1 - per * (j - cut) : a1;
+        for (k = cut; k < j; k++) t[k] = Math.max(a0 + per * (cut - i), lead + per * (k - cut));
+        if (cut === j) { for (k = i; k < j; k++) t[k] = a0 + per * (k - i); }
+        else if (cut === i) { for (k = i; k < j; k++) t[k] = Math.max(a0, a1 - per * (j - k)); }
+      } else {
+        for (k = i; k < j; k++) { t[k] = a0 + (a1 - a0) * acc / ws; acc += weight(lyric[k]); }
+      }
       i = j;
     }
     // times must only go forward
