@@ -119,6 +119,13 @@ from the site and search engines are told to skip it).
    (forced alignment with a wav2vec2 model, about 95 MB the first time). It is very exact when
    the voice is clear and can drift when the music drowns the voice; low-confidence lines are
    marked **check**. Try both on a song and keep the one that lands closer.
+   To fix timing by hand, use the **timeline** under the playback controls: it shows the
+   waveform with every word at the time it is sung. **Drag a word** left or right to move it
+   (the song plays from that spot while you drag, and a word cannot pass its neighbours);
+   **drag anywhere else** to scrub through the song and listen; **Zoom in/out** changes how
+   much of the song is on screen; **Undo move** steps back. Under "When I drag a word, move"
+   choose just that word, the rest of its line, or everything after it (the quick way to fix a
+   stanza that drifted). The old tap-along tools are folded under **Tap along instead**.
    **Undo automatic timing** restores your earlier taps; **All words earlier/later 0.1s**
    moves everything at once. The song is listened to in pieces of about a minute and each piece is
    saved on the phone, so if the page reloads part way, the next run carries on from the last

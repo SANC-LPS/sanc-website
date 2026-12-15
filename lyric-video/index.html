@@ -27,6 +27,9 @@
   button.g { background: #2a2a20; color: var(--cream); border: 1px solid rgba(232,184,75,.4); }
   button.big { width: 100%; font-size: 1.15rem; min-height: 64px; }
   button:disabled { opacity: .4; }
+  #tl { height: 235px; touch-action: none; cursor: grab; }
+  .tlbar { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0; }
+  .tlbar button { margin: 0; padding: .5rem .7rem; font-size: .85rem; min-height: 44px; flex: 1 1 auto; }
   canvas { width: 100%; height: auto; display: block; background: #000; border: 1px solid rgba(232,184,75,.35); }
   input[type=range] { width: 100%; height: 40px; accent-color: #e8b84b; }
   .row { display: flex; align-items: flex-start; gap: .5rem; padding: .55rem; border: 1px solid rgba(232,224,204,.15); margin-top: .35rem; cursor: pointer; }
@@ -89,9 +92,19 @@
   <label for="speed">Playback speed (slower is easier to check words)</label>
   <select id="speed"><option value="1">Normal</option><option value="0.75">Slower (75%)</option><option value="0.5">Half speed (50%)</option></select>
   <button class="g" id="loop" disabled>Loop the selected line: off</button>
-  <p class="note">Watch the words light up. Lines marked <b class="chk">check</b> were mostly guessed, so look at those first. Tap a line or a word below to jump to it.</p>
+  <h3>Fix the timing: drag the words</h3>
+  <p class="note">Each word sits where it is sung. <b>Drag a word</b> left or right to move it (you hear the song from that spot while you drag). <b>Drag anywhere else</b> to scrub through the song and listen. A word cannot be dragged past its neighbours; to move a whole group, pick "everything after it" below. Lines marked <b class="chk">check</b> in the list were mostly guessed, so look at those first.</p>
+  <canvas id="tl"></canvas>
+  <div class="tlbar">
+    <button class="g" id="tlzo">Zoom out</button><button class="g" id="tlzi">Zoom in</button><button class="g" id="tlundo" disabled>Undo move</button>
+  </div>
+  <div class="tlbar">
+    <button class="g" id="m1" disabled>Word earlier 0.1s</button><button class="g" id="p1" disabled>Word later 0.1s</button>
+  </div>
+  <label for="tlmode">When I drag a word, move</label>
+  <select id="tlmode"><option value="word">just that word</option><option value="line">that word and the rest of its line</option><option value="after">that word and everything after it (fixes a stanza that drifted)</option></select>
   <details>
-    <summary>Fix the timing by hand</summary>
+    <summary>Tap along instead (the old way)</summary>
     <label for="mode">How to tap</label>
     <select id="mode">
       <option value="line">Tap each LINE (words light up by themselves across the line)</option>
@@ -102,8 +115,6 @@
     <button class="g" id="undo" disabled>Undo last</button>
     <button class="g" id="endnow" disabled>Lyrics end NOW</button>
     <button class="g" id="clear" disabled>Clear all</button>
-    <button class="g" id="m1" disabled>Selected earlier 0.1s</button>
-    <button class="g" id="p1" disabled>Selected later 0.1s</button>
     <button class="g" id="aam1" disabled>All words earlier 0.1s</button>
     <button class="g" id="aap1" disabled>All words later 0.1s</button>
     <button class="g" id="aaundo" disabled>Undo automatic timing</button>
@@ -311,7 +322,8 @@
   el('file').onchange = function () {
     var f = this.files && this.files[0];
     if (!f) return;
-    songFile = f;
+    songFile = f; peaks = null; songSamples = null; tlUndo = []; tlDirty = true;
+    if (window.LVAlign && window.LVAlign.decode) { window.LVAlign.decode(f).then(function (x) { if (songFile !== f) return; songSamples = x; peaks = computePeaks(x); tlDirty = true; }, function () { }); }
     if (audioBlobUrl) URL.revokeObjectURL(audioBlobUrl);
     audioBlobUrl = URL.createObjectURL(f);
     au.src = audioBlobUrl;
@@ -354,6 +366,7 @@
     el('autobtn').disabled = !has || !track || autoBusy;
     el('aaundo').disabled = !autoUndo || autoBusy;
     el('aam1').disabled = el('aap1').disabled = !has || autoBusy;
+    el('tlundo').disabled = !(tlUndo && tlUndo.length);
   }
   function seekTo(idx) {
     var li = lineOf(idx), t = W[idx] != null ? W[idx] : W[L[li].w0];
@@ -468,7 +481,7 @@
     var status = function (m) { msg = m; };
     msg = 'Reading the song...';
     var method = el('aameth').value;
-    window.LVAlign.decode(songFile).then(function (samples) {
+    (songSamples ? Promise.resolve(songSamples) : window.LVAlign.decode(songFile)).then(function (samples) {
       if (method === 'exact') {
         return window.LVAlign.alignCtc(samples, words, status, key().replace(/^lv:/, '')).then(function (r) {
           var hit = [], n = 0;
@@ -505,6 +518,128 @@
   };
   el('m1').onclick = function () { nudge(-0.1); };
   el('p1').onclick = function () { nudge(0.1); };
+
+  // ---------------------------------------------------------------- timeline editor
+  // A strip of the song: the waveform with every word at the time it is sung. Drag a word to
+  // move it (and hear the song from there); drag anywhere else to scrub and listen.
+  var tl = el('tl'), tlc = tl.getContext('2d'), tlSpan = 6, tlStart = 0, peaks = null, tlHits = [], tlDrag = null, tlUndo = [], tlDirty = true, songSamples = null;
+  function computePeaks(x) {
+    var n = Math.ceil(x.length / 320), p = new Float32Array(n), i, j, m, v, mx = 0;
+    for (i = 0; i < n; i++) { m = 0; for (j = i * 320; j < i * 320 + 320 && j < x.length; j++) { v = x[j] < 0 ? -x[j] : x[j]; if (v > m) m = v; } p[i] = m; if (m > mx) mx = m; }
+    if (mx > 0) for (i = 0; i < n; i++) p[i] = p[i] / mx;
+    return p;
+  }
+  function r2(x) { return Math.round(x * 100) / 100; }
+  function tlClampStart() { var max = Math.max(0, dur() - tlSpan); if (tlStart > max) tlStart = max; if (tlStart < 0) tlStart = 0; }
+  function drawTl() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1), cw = tl.clientWidth, ch = tl.clientHeight, c = tlc, w, h, t = au.currentTime || 0, T = lastT, i, x, k, total = dur();
+    if (!cw || !ch) return;
+    if (tl.width !== Math.round(cw * dpr) || tl.height !== Math.round(ch * dpr)) { tl.width = Math.round(cw * dpr); tl.height = Math.round(ch * dpr); }
+    w = tl.width; h = tl.height;
+    if (tlDrag && tlDrag.kind === 'scrub') {
+      // holding the finger near an edge keeps scrolling
+      if (tlDrag.fx > 0.92) tlStart += tlSpan * 0.012; else if (tlDrag.fx < 0.08) tlStart -= tlSpan * 0.012;
+      tlClampStart(); var nt = Math.max(0, Math.min(total, tlStart + tlDrag.fx * tlSpan));
+      if (Math.abs(nt - t) > 0.02) { au.currentTime = nt; t = nt; }
+    } else if (!tlDrag) {
+      if (t < tlStart + tlSpan * 0.05 || t > tlStart + tlSpan * 0.8) tlStart = t - tlSpan * 0.25;
+      tlClampStart();
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#0d0d0b'; c.fillRect(0, 0, w, h);
+    var wy0 = 104 * dpr, wy1 = h - 18 * dpr, mid = (wy0 + wy1) / 2;
+    c.fillStyle = 'rgba(232,184,75,0.10)'; c.fillRect(0, wy0, w, wy1 - wy0);
+    if (peaks) {
+      c.fillStyle = 'rgba(232,184,75,0.65)';
+      for (x = 0; x < w; x += 2) {
+        i = Math.floor((tlStart + x / w * tlSpan) * 50); var a = (i >= 0 && i < peaks.length) ? peaks[i] : 0, hh = Math.max(1, a * (wy1 - wy0) * 0.5);
+        c.fillRect(x, mid - hh, 2, hh * 2);
+      }
+    }
+    c.fillStyle = 'rgba(232,224,204,0.55)'; c.font = (10 * dpr) + 'px "Courier New", monospace'; c.textBaseline = 'bottom'; c.textAlign = 'left';
+    var step = tlSpan <= 12 ? 1 : (tlSpan <= 30 ? 5 : 10), tk;
+    for (tk = Math.ceil(tlStart / step) * step; tk < tlStart + tlSpan; tk += step) { x = (tk - tlStart) / tlSpan * w; c.fillRect(x, wy1, 1, 5 * dpr); c.fillText(fmt(tk).replace(/\.0$/, ''), x + 3, h - 1); }
+    tlHits = [];
+    var any = false, lh = 21 * dpr, gap = 3 * dpr, laneY = [4 * dpr, 4 * dpr + lh + gap, 4 * dpr + 2 * (lh + gap), 4 * dpr + 3 * (lh + gap)];
+    if (T && track) {
+      c.font = 'italic ' + (13 * dpr) + 'px Georgia, serif'; c.textBaseline = 'middle'; c.textAlign = 'left';
+      for (k = 0; k < WN; k++) {
+        if (T.s[k] == null || T.e[k] == null) continue;
+        if (T.e[k] < tlStart || T.s[k] > tlStart + tlSpan) continue;
+        any = true;
+        var x0 = (T.s[k] - tlStart) / tlSpan * w, x1 = Math.max((T.e[k] - tlStart) / tlSpan * w, x0 + 12 * dpr), ly = lineOf(k), y0 = laneY[k % 4], label = L[ly].words[k - L[ly].w0], tw = c.measureText(label).width + 10 * dpr, xe = Math.max(x1, x0 + tw);
+        var own = W[k] != null, isSel = k === sel, now = k === nowIdx;
+        c.fillStyle = isSel ? '#e8b84b' : (own ? (ly % 2 ? '#3d3520' : '#2f2b1c') : '#1e1e16');
+        c.fillRect(x0, y0, xe - x0 - 1, lh);
+        c.strokeStyle = now ? '#ffffff' : (own ? 'rgba(232,184,75,0.8)' : 'rgba(232,224,204,0.25)'); c.lineWidth = (now ? 2 : 1) * dpr; c.strokeRect(x0 + 0.5, y0 + 0.5, xe - x0 - 2, lh - 1);
+        c.fillStyle = isSel ? '#0d0d0b' : (own ? 'rgba(232,184,75,0.5)' : 'rgba(232,224,204,0.2)'); if (!isSel) c.fillRect(x0, y0 + lh - 3 * dpr, x1 - x0 - 1, 3 * dpr);
+        if (autoCheck[ly]) { c.fillStyle = '#ff7a59'; c.fillRect(x0, y0, 3 * dpr, lh); }
+        c.fillStyle = isSel ? '#0d0d0b' : '#e8e0cc'; c.fillText(label, x0 + 5 * dpr, y0 + lh / 2 - 1 * dpr);
+        tlHits.push({ i: k, x0: x0, x1: xe, y0: y0, y1: y0 + lh });
+      }
+    }
+    if (!any) { c.fillStyle = 'rgba(232,224,204,0.6)'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = (13 * dpr) + 'px "Courier New", monospace'; c.fillText(T && track ? 'No words in this part of the song' : 'Place the words first (step 2) to see them here', w / 2, 50 * dpr); }
+    x = (t - tlStart) / tlSpan * w;
+    if (x >= -2 && x <= w + 2) { c.fillStyle = '#ffffff'; c.fillRect(x - dpr, 0, 2 * dpr, h); c.beginPath(); c.moveTo(x - 6 * dpr, 0); c.lineTo(x + 6 * dpr, 0); c.lineTo(x, 8 * dpr); c.fill(); }
+    if (sel >= 0 && sel < WN && W[sel] != null && L.length) {
+      c.fillStyle = 'rgba(13,13,11,0.8)'; var lab = L[lineOf(sel)].words[sel - L[lineOf(sel)].w0] + '  ' + fmt(W[sel]); c.font = 'bold ' + (12 * dpr) + 'px "Courier New", monospace'; c.textAlign = 'left'; c.textBaseline = 'top';
+      var lw = c.measureText(lab).width + 12 * dpr; c.fillRect(4 * dpr, wy0 + 3 * dpr, lw, 20 * dpr); c.fillStyle = '#e8b84b'; c.fillText(lab, 10 * dpr, wy0 + 7 * dpr);
+    }
+  }
+  function tlFrac(e) { var r = tl.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; }
+  function tlPlay() { if (au.paused) { audioCtxResume(); var pr = au.play(); if (pr && pr.catch) pr.catch(function () { }); } }
+  function tlSnapshot() { tlUndo.push(W.slice()); if (tlUndo.length > 20) tlUndo.shift(); updateButtons(); }
+  tl.addEventListener('pointerdown', function (e) {
+    if (!track || !au.src || !dur() || tlDrag || recording) return;
+    e.preventDefault(); try { tl.setPointerCapture(e.pointerId); } catch (e1) { }
+    var p = tlFrac(e), px = p.x * tl.width, py = p.y * tl.height, k, hit = null, i, li, from, to;
+    for (k = tlHits.length - 1; k >= 0; k--) { if (px >= tlHits[k].x0 && px <= tlHits[k].x1 && py >= tlHits[k].y0 && py <= tlHits[k].y1) { hit = tlHits[k]; break; } }
+    if (!hit) { tlDrag = { kind: 'scrub', fx: p.x }; tlPlay(); return; }
+    i = hit.i; li = lineOf(i); var md = el('tlmode').value;
+    from = i; to = md === 'word' ? i : (md === 'line' ? L[li].w0 + L[li].words.length - 1 : WN - 1);
+    tlSnapshot();
+    tlDrag = { kind: 'word', i: i, x0: p.x, base: W.slice(), baseStart: lastT && lastT.s[i] != null ? lastT.s[i] : (W[i] != null ? W[i] : 0), from: from, to: to, moved: false, t0: Date.now(), lastSeek: 0 };
+    sel = i; au.currentTime = tlDrag.baseStart; tlPlay(); tlDirty = true;
+  });
+  tl.addEventListener('pointermove', function (e) {
+    if (!tlDrag) return;
+    var p = tlFrac(e), d = tlDrag;
+    if (d.kind === 'scrub') { d.fx = p.x; return; }
+    var delta = (p.x - d.x0) * tlSpan, j, v, lo = -1e9, hi = 1e9, first = null, last = null, prevT = 0, nextT = dur(), q;
+    if (Math.abs(delta) > 0.03) d.moved = true;
+    for (q = d.from - 1; q >= 0; q--) { if (d.base[q] != null) { prevT = d.base[q]; break; } }
+    if (d.to < WN - 1 && el('tlmode').value !== 'after') { for (q = d.to + 1; q < WN; q++) { if (d.base[q] != null) { nextT = d.base[q]; break; } } }
+    for (j = d.from; j <= d.to; j++) {
+      v = (j === d.i && d.base[j] == null) ? d.baseStart : d.base[j]; if (v == null) continue;
+      if (first == null) first = v; last = v;
+    }
+    if (first == null) return;
+    lo = Math.max(-first, prevT - first); hi = nextT - last; if (hi < lo) hi = lo;
+    if (delta < lo) delta = lo; if (delta > hi) delta = hi;
+    for (j = d.from; j <= d.to; j++) {
+      v = (j === d.i && d.base[j] == null) ? d.baseStart : d.base[j]; if (v == null) continue;
+      W[j] = r2(v + delta);
+    }
+    var now = Date.now(); if (now - d.lastSeek > 90 && W[d.i] != null) { au.currentTime = Math.max(0, W[d.i]); d.lastSeek = now; tlPlay(); }
+    tlDirty = true;
+  });
+  function tlEnd() {
+    if (!tlDrag) return; var d = tlDrag; tlDrag = null;
+    au.pause();
+    if (d.kind === 'word') {
+      if (!d.moved) { tlUndo.pop(); W = d.base; }
+      else { var li, j; for (j = d.from; j <= d.to; j++) { li = lineOf(j); delete autoCheck[li]; } hist = []; save(); }
+      au.currentTime = Math.max(0, (W[d.i] != null ? W[d.i] : d.baseStart) - 0.4);
+      paintRows(); updateButtons();
+    }
+    tlDirty = true;
+  }
+  tl.addEventListener('pointerup', tlEnd); tl.addEventListener('pointercancel', tlEnd);
+  el('tlzi').onclick = function () { tlSpan = Math.max(3, tlSpan / 1.6); tlDirty = true; };
+  el('tlzo').onclick = function () { tlSpan = Math.min(60, tlSpan * 1.6); tlClampStart(); tlDirty = true; };
+  el('tlundo').onclick = function () { if (!tlUndo.length) return; W = tlUndo.pop(); autoCheck = {}; hist = []; save(); paintRows(); updateButtons(); tlDirty = true; };
+  au.addEventListener('seeked', function () { tlDirty = true; });
+  window.addEventListener('resize', function () { tlDirty = true; });
+  window.__lvTl = function () { return { start: tlStart, span: tlSpan, hits: tlHits, w: tl.width, peaks: !!peaks }; };
 
   // ---------------------------------------------------------------- drawing
   // Start and end time of every word. Tapped words keep their time; the words
@@ -739,6 +874,7 @@
           }
           drawAt(pctx, cv.width, cv.height, t, total);
           markNow(t);
+          if (tlDirty || !au.paused || tlDrag) { tlDirty = false; drawTl(); }
           drawGuide(pctx, t);
         }
       }
