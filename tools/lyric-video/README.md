@@ -105,14 +105,19 @@ from the site and search engines are told to skip it).
    **Edit words** changes the words of one section (for example a repeat that only sings
    "for you."). Edited words are saved on the phone only; the lyric files in the repo are
    not changed. Lines whose word count changes need their times set again.
-   **Automatic timing (beta)** puts a time on every word for you: pick the listening model
-   (Better is more accurate, about 77 MB the first time; Fast is about 41 MB), tap **Place the
-   words automatically**, and wait (the song is listened to on the phone; nothing is uploaded).
+   The page is laid out in the order you use it: **Place the words (automatic)** first, then
+   **Play it back and check** (with **Fix the timing by hand** folded away under it), then
+   **Lyric style and effects** (folded away), then **Make the video**.
+   **Automatic timing (beta)** puts a time on every word for you: tap **Place the
+   words automatically** (under **Options** you can pick the listening model, Better about 77 MB
+   the first time or Fast about 41 MB), and wait (the song is listened to on the phone; nothing is uploaded).
    It matches what it hears to your lyrics in order, so a misheard word does not lose its
    place; words it could not hear are spread between the ones it could, and lines that were
    mostly guessed are marked **check**. Then play it back and fix only what is off.
    **Undo automatic timing** restores your earlier taps; **All words earlier/later 0.1s**
-   moves everything at once. The first run downloads the model from huggingface.co and the
+   moves everything at once. The song is listened to in pieces of about a minute and each piece is
+   saved on the phone, so if the page reloads part way, the next run carries on from the last
+   saved piece (pick the same song file again). The first run downloads the model from huggingface.co and the
    phone keeps it afterwards.
 3. Tap **Make video**. The phone plays the song and records the video as it plays, so it
    takes as long as the song. Keep the page open and the screen on. Then **Save video**

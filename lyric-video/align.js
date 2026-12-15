@@ -67,23 +67,37 @@
     return pipes[kind];
   }
   // samples: Float32Array at 16 kHz. Returns [{w, s, e}] words heard.
-  LV.transcribe = function (samples, kind, onStatus) {
+  // The song is listened to in pieces of about a minute (with a little overlap), and what
+  // was heard is saved on the phone after every piece. If the phone reloads the page part
+  // way (it can run out of memory), the next run carries on from the last saved piece. The
+  // saved result is also reused if you place the same song again.
+  var SEG = 60, OVER = 5;
+  function cacheGet(key) { try { var c = JSON.parse(localStorage.getItem(key) || 'null'); return c && c.v === 1 ? c : null; } catch (e) { return null; } }
+  function cachePut(key, c) { try { localStorage.setItem(key, JSON.stringify(c)); } catch (e) { } }
+  LV.transcribe = function (samples, kind, onStatus, cacheKey) {
+    var total = Math.max(1, Math.ceil((samples.length / 16000 - OVER) / SEG)), key = cacheKey ? 'lvh:' + cacheKey + ':' + kind + ':' + samples.length : null;
+    var c = (key && cacheGet(key)) || { v: 1, done: 0, words: [] };
+    if (c.done >= total) { if (onStatus) onStatus('Using the listening saved on this phone from earlier'); return Promise.resolve(c.words); }
     return loadPipe(kind, onStatus).then(function (asr) {
-      var chunks = 0, total = Math.max(1, Math.ceil(samples.length / 16000 / 20));
-      if (onStatus) onStatus('Listening to the song...');
-      return asr(samples, {
-        return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5,
-        chunk_callback: function () { chunks++; if (onStatus) onStatus('Listening to the song: ' + Math.min(99, Math.round(chunks / total * 100)) + '%'); }
-      });
-    }).then(function (out) {
-      var res = [], ch = (out && out.chunks) || [], i, w, ts;
-      for (i = 0; i < ch.length; i++) {
-        ts = ch[i].timestamp || [null, null]; w = String(ch[i].text || '');
-        if (ts[0] == null) continue;
-        res.push({ w: w, s: ts[0], e: ts[1] != null ? ts[1] : ts[0] + 0.3 });
+      var k = c.done;
+      function next() {
+        if (k >= total) return Promise.resolve();
+        var a = k * SEG, b = Math.min(samples.length / 16000, a + SEG + OVER);
+        if (onStatus) onStatus('Listening to the song: part ' + (k + 1) + ' of ' + total + (c.done ? ' (carrying on from a saved part)' : ''));
+        return asr(samples.subarray(Math.floor(a * 16000), Math.ceil(b * 16000)), { return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5 }).then(function (out) {
+          var ch = (out && out.chunks) || [], i, ts, lo = k === 0 ? 0 : a + OVER / 2, hi = k === total - 1 ? 1e9 : a + SEG + OVER / 2, st;
+          for (i = 0; i < ch.length; i++) {
+            ts = ch[i].timestamp || [null, null]; if (ts[0] == null) continue;
+            st = ts[0] + a;
+            if (st < lo || st >= hi) continue; // the overlap belongs to the neighbouring part
+            c.words.push({ w: String(ch[i].text || ''), s: st, e: (ts[1] != null ? ts[1] : ts[0] + 0.3) + a });
+          }
+          k++; c.done = k; if (key) cachePut(key, c);
+          return next();
+        });
       }
-      return res;
-    });
+      return next();
+    }).then(function () { return c.words; });
   };
 
   // ---------------------------------------------------------------- match
