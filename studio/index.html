@@ -52,6 +52,7 @@
     <option value="merch">Merch post</option>
     <option value="lyric">Lyric card</option>
     <option value="announce">Announcement (BIR / BIRtual)</option>
+    <option value="post">Blog post card</option>
   </select>
   <label for="p1" id="l1">Album</label>
   <select id="p1"></select>
@@ -93,6 +94,7 @@
     sel.innerHTML = '';
     items.forEach(function (it) { var o = document.createElement('option'); o.value = it.v; o.textContent = it.t; sel.appendChild(o); });
   }
+  function byPost(slug) { for (var i = 0; i < D.posts.length; i++) { if (D.posts[i].slug === slug) return D.posts[i]; } return null; }
   function byId(list, id) { for (var i = 0; i < list.length; i++) { if (list[i].id === id) return list[i]; } return null; }
 
   function getJSON(url, cb) {
@@ -235,6 +237,16 @@
       b.push(small(W, p.status === 'coming-soon' ? 'COMING SOON' : (p.price || '')));
       b.push(band(W)); if (story && p.status !== 'coming-soon') b.push(cta(W));
       stack(W, H, b, 36);
+    } else if (spec.kind === 'post') {
+      p = spec.post; drawBg(W, H, cover);
+      b.push(textBlock(W, { text: 'NEW ON THE BLOG', size: 44, family: BEB, color: '#e8e0cc', spacing: '9px' }));
+      b.push(textBlock(W, { text: p.title.toUpperCase(), size: p.title.length > 40 ? 96 : 120, family: BEB, color: '#e8b84b', lh: 0.95, spacing: '4px' }));
+      b.push(ruleBlock(W));
+      b.push(textBlock(W, { text: shortText(p.excerpt, 170), size: 48, family: FEL, italic: true, color: '#e8e0cc', lh: 1.3, maxW: 860 }));
+      b.push(textBlock(W, { text: D.cta.toUpperCase(), size: 44, family: BEB, color: '#e8b84b', spacing: '8px' }));
+      b.push(textBlock(W, { text: D.site.replace(/^https?:\/\//, ''), size: 36, family: TYP, color: '#e8e0cc', maxW: 940 }));
+      b.push(band(W));
+      stack(W, H, b, 38);
     } else if (spec.kind === 'announce') {
       drawBg(W, H, null);
       if (spec.tag) b.push(textBlock(W, { text: spec.tag.toUpperCase(), size: 44, family: BEB, color: '#e8e0cc', spacing: '9px' }));
@@ -260,6 +272,14 @@
     done();
   }
 
+  function shortText(t, n) {
+    if (t.length <= n) return t;
+    var cut = t.slice(0, n), sp = cut.lastIndexOf(' ');
+    return (sp > 40 ? cut.slice(0, sp) : cut).replace(/[ ,;:.\-]+$/, '') + '...';
+  }
+  function postLinkShort(p) { return p.url.replace(/^https?:\/\//, '').replace(/\/$/, ''); }
+  function postLinkTagged(p) { return p.url + '?utm_source=instagram&utm_medium=social&utm_campaign=blog'; }
+
   // ---- captions (same wording as tools/content.js) ----
   function tags(list) { return (list || D.hashtags).join(' '); }
   function albumCaps(a) {
@@ -281,6 +301,12 @@
       { name: 'Short caption', text: line + '\n\n' + (soon ? 'Coming soon.' : D.cta + '.') + '\n\n' + tags(D.merchHashtags) },
       { name: 'Full caption', text: line + body + '\n\n' + (soon ? 'Coming soon.' : 'Shop: ' + D.cta.toLowerCase() + (p.etsyUrl ? ' \u2014 ' + p.etsyUrl : '') + '.') + '\n\n' + tags(D.merchHashtags) }
     ];
+  }
+  function postCaps(p) {
+    var seen = {}, list = [];
+    D.hashtags.concat(p.tags.map(function (t) { return '#' + t; })).forEach(function (t) { if (!seen[t.toLowerCase()]) { seen[t.toLowerCase()] = 1; list.push(t); } });
+    var link = postLinkShort(p);
+    return [{ name: 'Caption', text: p.title + '\n\n' + p.excerpt + '\n\nRead it: ' + link + ' (link in bio)\n\n' + list.join(' ') }];
   }
   function lyricCaps(a, tr, text) {
     return [{ name: 'Caption', text: '\u201c' + text + '\u201d\n\n\u2014 ' + tr + ', from ' + a.title + ' by ' + D.band + '\n\n' + D.cta + '.\n\n' + tags() }];
@@ -329,6 +355,11 @@
     el('w2').className = (k === 'track' || k === 'lyric') ? '' : 'hide';
     el('w3').className = k === 'lyric' ? '' : 'hide';
     el('wA').className = k === 'announce' ? '' : 'hide';
+    if (k === 'post') {
+      el('l1').textContent = 'Post';
+      fillSelect(el('p1'), D.posts.map(function (p) { return { v: p.slug, t: p.title }; }));
+      setupTracks(); return;
+    }
     if (k === 'announce') {
       el('l1').textContent = 'Draft';
       fillSelect(el('p1'), AN.cards.map(function (x) { return { v: x.id, t: x.name }; }));
@@ -393,6 +424,11 @@
     var k = kind(), fmt = el('fmt').value, my = ++token, spec = { kind: k, fmt: fmt }, a, coverSrc = null, prodSrc = null, caps = [], post = null;
     say('');
     if (k === 'announce') { renderAnnounce(fmt, my); return; }
+    if (k === 'post') {
+      spec.post = byPost(el('p1').value); if (!spec.post) return;
+      coverSrc = spec.post.image || null; caps = postCaps(spec.post); lastName = 'post-' + spec.post.slug;
+      post = { title: spec.post.title, link: postLinkTagged(spec.post), alt: 'Card: new on the blog, ' + spec.post.title + '. ' + shortText(spec.post.excerpt, 170) };
+    } else
     if (k === 'merch') {
       spec.product = byId(D.products, el('p1').value); if (!spec.product) return;
       prodSrc = spec.product.image; caps = productCaps(spec.product); lastName = 'merch-' + spec.product.id;

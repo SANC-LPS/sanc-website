@@ -1,5 +1,6 @@
 {
  "band": "Second Adam & the New Creations",
+ "site": "https://secondadamnewcreations.com",
  "handle": "@secondadam_nc",
  "cta": "Link in bio",
  "hashtags": [
@@ -263,6 +264,44 @@
    "etsyUrl": "https://www.etsy.com/listing/4627251974/badge-sticker-biblicalindierock-4-x-4",
    "albumId": "sanc",
    "albumTitle": "SANC Band Merch"
+  }
+ ],
+ "posts": [
+  {
+   "slug": "birtual-experience-launch",
+   "title": "The BIRtual Experience Goes Public Today",
+   "date": "2026-12-15T14:00:00.000Z",
+   "excerpt": "The Biblical Indie Rock collective opens its 3D listening room to the public today: explore, collect tapes of BIR artists' music, and unlock the rest of the game. Second Adam & the New Creations is on the roster.",
+   "tags": [
+    "music",
+    "culture"
+   ],
+   "image": "",
+   "url": "https://secondadamnewcreations.com/blog/birtual-experience-launch/"
+  },
+  {
+   "slug": "truth-in-ones-zeros",
+   "title": "Truth in One\u2019s & Zeros",
+   "date": "2026-10-03T20:30:00.000Z",
+   "excerpt": "Some fear machines could destroy the human race within 10 years. Teaching the robots to uphold absolutes insures against that narrative.",
+   "tags": [
+    "culture"
+   ],
+   "image": "/blog/images/img_1624.jpeg",
+   "url": "https://secondadamnewcreations.com/blog/truth-in-ones-zeros/"
+  },
+  {
+   "slug": "campaign-recap-sanc-bir-top-hunt",
+   "title": "The Full Story: #SANCBIRTOPhunt",
+   "date": "2026-10-03T16:00:00.000Z",
+   "excerpt": "The complete record of the 13-week #SANCBIRTOPhunt -- every artist, every letter and every reflection, ending in the phrase FROM HERE IN CHRIST.",
+   "tags": [
+    "theology",
+    "music",
+    "culture"
+   ],
+   "image": "/signal/hunt/week13-fromhere.jpg",
+   "url": "https://secondadamnewcreations.com/blog/campaign-recap-sanc-bir-top-hunt/"
   }
  ]
 }
