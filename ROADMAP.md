@@ -259,8 +259,12 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 - **Status:** BLOCKED
 - **Needs from Abe:** which channels he wants and which accounts he owns, since
   each needs his login and some cost money or need an account of his. Options,
-  to confirm before any are set up: (a) search engines: Google Search Console
-  and Bing Webmaster Tools, submit `sitemap.xml` and `blog/sitemap.xml`;
+  to confirm before any are set up: (a) search engines: DONE by Abe on 2026-12-15. Google Search
+  Console was already set up (verification file `google75ba94551bb489a7.html`
+  in the repo) and showed `sitemap.xml` as submitted with status Success; the
+  site was then imported into Bing Webmaster Tools from Google. Not confirmed:
+  that the sitemap came across to Bing, and `blog/sitemap.xml` was not checked
+  in either;
   (b) automatic posting from the Atom feed to social accounts (Facebook page,
   X, LinkedIn, Threads, Bluesky) through a feed-to-social service; (c) Instagram
   and Facebook: a card per post from `/studio/` (a post card kind is a small
