@@ -217,3 +217,54 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   browser, instead of fixed SANC files, with SANC as the default.
 - **Done when:** a profile entered by a second artist produces their cards and
   lyric videos with no SANC wording, and SANC's output is unchanged.
+
+## 15. Blog reach: site side
+
+- **Status:** READY
+- **Goal (Abe):** maximize the blogging footprint. When a post goes live it
+  should also reach other feeds and drive traffic back to
+  secondadamnewcreations.com.
+- **Needs from Abe:** nothing.
+- **Agent work:** Audit and fix what the site itself controls, so every outside
+  channel in item 16 has something good to pick up. Known to exist already:
+  the Atom feed (`blog/feed.xml`), a canonical link and Open Graph tags on posts,
+  and blog URLs in `sitemap.xml`. Check each of these against the built output
+  and fix gaps: (1) the feed carries full post text or a good excerpt, a
+  per-post image, and absolute https links; (2) each post has a unique title,
+  meta description, Open Graph and Twitter card image at 1200x630, and valid
+  `Article` / `BlogPosting` JSON-LD with author, dates and image; (3) posts
+  without a hero image fall back to a branded default, not a blank card; (4) every
+  post ends with a call to action back to the site (music, merch, mailing or
+  follow link, using only URLs already in the repo) and related-post links;
+  (5) share links built with `utm_source` / `utm_medium` / `utm_campaign` so
+  traffic from each channel is countable (a build-time helper, no JavaScript
+  trackers); (6) `robots.txt` and sitemap allow indexing of `/blog/`.
+- **Done when:** the build and `npm run check` pass, the feed and one sample
+  post validate against the list above, and the summary reports each of the six
+  points as passed, fixed or not applicable, with the post URLs checked.
+
+## 16. Blog reach: other channels
+
+- **Status:** BLOCKED
+- **Needs from Abe:** which channels he wants and which accounts he owns, since
+  each needs his login and some cost money or need an account of his. Options,
+  to confirm before any are set up: (a) search engines: Google Search Console
+  and Bing Webmaster Tools, submit `sitemap.xml` and `blog/sitemap.xml`;
+  (b) automatic posting from the Atom feed to social accounts (Facebook page,
+  X, LinkedIn, Threads, Bluesky) through a feed-to-social service; (c) Instagram
+  and Facebook: a card per post from `/studio/` (a post card kind is a small
+  addition), posted by hand, because Instagram posting by feed needs a business
+  account and a paid tool; (d) republishing on Medium, Substack or similar with
+  the canonical link pointing back to the site, so search credit stays here;
+  (e) an email list fed from the Atom feed (needs a mailing service account);
+  (f) a YouTube pinned comment or description link per lyric video; (g) the
+  Biblical Indie Rock collective site: ask the collective to link or feature
+  each post. Never invent an account name or URL.
+- **Agent work:** For each channel Abe picks: set up what lives in this repo
+  (feed tweaks, card kind, UTM links, a "how to post" checklist in
+  `tools/content/README.md`) and give Abe click-by-click steps for the parts only
+  he can do (sign-ins, verifying the site). Do not store any password or key in
+  the repo.
+- **Done when:** a new post can be published and then appears on each chosen
+  channel with a link back to the site, with UTM tags, and Abe has confirmed it
+  once for each channel.
