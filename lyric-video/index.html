@@ -61,6 +61,7 @@
   .mrow .tm { min-width: 4.2rem; color: var(--gold); }
   .mrow .tx { flex: 1; font: italic 1rem Georgia, serif; }
   .mrow .tx.none { opacity: .6; font-style: normal; }
+  .hw { background: var(--gold); color: var(--ink); padding: 0 .25rem; font-style: normal; }
   .mrow .tx small { display: block; font: .75rem "Special Elite", monospace; color: var(--gold); opacity: .8; }
   .mctl { border: 1px solid var(--gold); border-top: 0; padding: .5rem; background: #1d1d14; }
   .t { text-align: center; font-size: .9rem; opacity: .85; }
@@ -80,11 +81,13 @@
 
 <section id="s-tap">
   <h2>2. Tap along while it plays</h2>
-  <p class="note">Play the song. Every time a new lyric line starts, tap the big button. Do not worry about which line it is: just tap at each one. You fix any mistakes in step 3.</p>
+  <p class="note">Play the song and tap the big button each time the next word (or line) starts. The box shows what comes next; the first tap is the first lyric, the next tap is the one after it, and so on. You fix any mistakes in step 3.</p>
+  <label for="tunit">Each tap marks</label>
+  <select id="tunit"><option value="word">One word (the next word, then the next)</option><option value="line">One line (the next line, then the next)</option></select>
   <button class="g" id="tplay" disabled>Play</button>
   <button class="g" id="tb5" disabled>Back 5s</button>
   <div class="tnext" id="tnext">Pick a song above to start.</div>
-  <button class="big tap" id="tap" disabled>TAP: a line starts now</button>
+  <button class="big tap" id="tap" disabled>TAP: the next word starts now</button>
   <p class="t" id="tcount">0 taps</p>
   <button class="g" id="tundo" disabled>Undo last change</button>
   <button class="g" id="tclear" disabled>Clear all taps</button>
@@ -685,8 +688,8 @@
   // time of that line (W at the line's first word); a tap with no lyric left is kept in Mx.
   // Everything here works on a sorted list of { t: seconds, li: line index or -1 }.
   function mList() {
-    var ms = [], li;
-    for (li = 0; li < L.length; li++) { if (W[L[li].w0] != null) ms.push({ t: W[L[li].w0], li: li }); }
+    var ms = [], u;
+    for (u = 0; u < uCount(); u++) { if (W[uIdx(u)] != null) ms.push({ t: W[uIdx(u)], li: u }); }
     Mx.forEach(function (t) { ms.push({ t: t, li: -1 }); });
     ms.sort(function (a, b) { return a.t - b.t; });
     return ms;
@@ -696,13 +699,18 @@
   function mFollow(ms, i0) {
     var base = -1, j;
     for (j = i0 - 1; j >= 0; j--) { if (ms[j].li >= 0) { base = ms[j].li; break; } }
-    for (j = i0; j < ms.length; j++) { base = (base + 1 < L.length) ? base + 1 : -1; ms[j].li = base; if (base < 0) { base = L.length; } }
+    for (j = i0; j < ms.length; j++) { base = (base + 1 < uCount()) ? base + 1 : -1; ms[j].li = base; if (base < 0) { base = uCount(); } }
   }
   // Put the list back into the times. nudge: a pure time change, so the words inside a line move with it.
   function mWrite(ms, nudge) {
     var old = W.slice(), keep = {}, li, k, a, w0, n;
     Mx = [];
     ms.forEach(function (m) { if (m.li >= 0) keep[m.li] = m.t; else Mx.push(r2(m.t)); });
+    if (tunit === 'word') {
+      for (li = 0; li < WN; li++) { if (keep[li] == null) { if (old[li] != null) W[li] = null; } else W[li] = keep[li]; }
+      autoCheck = {}; hist = []; save(); paintRows(); updateButtons(); tlDirty = true;
+      return;
+    }
     for (li = 0; li < L.length; li++) {
       w0 = L[li].w0; n = L[li].words.length; a = old[w0];
       if (keep[li] == null) { if (a != null) { for (k = 0; k < n; k++) W[w0 + k] = null; } continue; }
@@ -722,6 +730,21 @@
     while (i < ms.length && ms[i].t <= t) i++;
     mPush(); ms.splice(i, 0, { t: t, li: -1 }); mFollow(ms, i); mSel = i; mWrite(ms, false);
   }
+  var tunit = 'word';
+  try { var tu0 = localStorage.getItem('lv:tapunit'); if (tu0 === 'line' || tu0 === 'word') tunit = tu0; } catch (e0) { }
+  el('tunit').value = tunit;
+  el('tunit').onchange = function () { tunit = this.value; try { localStorage.setItem('lv:tapunit', tunit); } catch (e1) { } mSel = -1; paintRows(); };
+  // A "unit" is what one tap marks: a word, or the first word of a line.
+  function uCount() { return tunit === 'word' ? WN : L.length; }
+  function uIdx(u) { return tunit === 'word' ? u : L[u].w0; }
+  function uLine(u) { return tunit === 'word' ? lineOf(u) : u; }
+  function uText(u) { var ln; if (tunit === 'line') return L[u].words.join(' '); ln = L[lineOf(u)]; return ln.words[u - ln.w0]; }
+  function uCtx(u) {
+    var ln, k;
+    if (tunit === 'line') return esc(L[u].words.join(' '));
+    ln = L[lineOf(u)]; k = u - ln.w0;
+    return ln.words.map(function (w, j) { return j === k ? '<b class="hw">' + esc(w) + '</b>' : esc(w); }).join(' ');
+  }
   var tapBtn = el('tap');
   function tapDown(e) {
     if (e) e.preventDefault();
@@ -738,21 +761,24 @@
     if (!confirm('Clear all taps and times for this song?')) return;
     mPush(); W = W.map(function () { return null; }); Mx = []; endT = null; hist = []; autoCheck = {}; autoUndo = null; mSel = -1; sel = cur = 0; save(); paintRows(); updateButtons(); tlDirty = true;
   };
-  function lineText(li) { return li >= 0 && L[li] ? L[li].words.join(' ') : ''; }
   function paintMatch() {
-    var box = el('mlist'), ms, html = '', i, m, last = -1, nx;
+    var box = el('mlist'), ms, html = '', i, m, last = -1, nx, q, lab;
     if (!box || !track) return;
     ms = mList();
     if (mSel >= ms.length) mSel = ms.length - 1;
+    tapBtn.textContent = tunit === 'word' ? 'TAP: the next word starts now' : 'TAP: the next line starts now';
     for (i = 0; i < ms.length; i++) {
       m = ms[i]; if (m.li >= 0) last = m.li;
       html += '<div class="mrow' + (i === mSel ? ' sel' : '') + '" data-i="' + i + '"><div class="n">' + (i + 1) + '</div><div class="tm">' + fmt(m.t) + '</div>';
-      html += m.li >= 0 ? '<div class="tx"><small>line ' + (m.li + 1) + ' of ' + L.length + (autoCheck[m.li] ? ' - <b class="chk">check</b>' : '') + '</small>' + esc(lineText(m.li)) + '</div>' : '<div class="tx none">No lyric left for this tap</div>';
+      if (m.li >= 0) {
+        lab = tunit === 'word' ? 'word ' + (m.li + 1) + ' of ' + WN + ' (line ' + (lineOf(m.li) + 1) + ')' : 'line ' + (m.li + 1) + ' of ' + L.length;
+        html += '<div class="tx"><small>' + lab + (autoCheck[uLine(m.li)] ? ' - <b class="chk">check</b>' : '') + '</small>' + uCtx(m.li) + '</div>';
+      } else html += '<div class="tx none">No lyric left for this tap</div>';
       html += '</div>';
       if (i === mSel) {
         html += '<div class="mctl"><label>Lyric for this tap</label><select data-act="pick">';
-        for (var q = 0; q < L.length; q++) { html += '<option value="' + q + '"' + (q === m.li ? ' selected' : '') + '>' + (q + 1) + '. ' + esc(lineText(q)) + '</option>'; }
-        if (m.li < 0) html = html.replace('<select data-act="pick">', '<select data-act="pick"><option value="-1" selected>(none)</option>');
+        if (m.li < 0) html += '<option value="-1" selected>(none)</option>';
+        for (q = 0; q < uCount(); q++) { html += '<option value="' + q + '"' + (q === m.li ? ' selected' : '') + '>' + (q + 1) + '. ' + esc(uText(q)) + (tunit === 'word' ? ' (line ' + (lineOf(q) + 1) + ')' : '') + '</option>'; }
         html += '</select><div class="tlbar"><button class="g" data-act="prev">&#9664; Earlier lyric</button><button class="g" data-act="next">Later lyric &#9654;</button></div>';
         html += '<div class="tlbar"><button class="g" data-act="early">Tap 0.1s earlier</button><button class="g" data-act="late">Tap 0.1s later</button></div>';
         html += '<div class="tlbar"><button class="g" data-act="add">Add a tap at the playing spot</button><button class="g" data-act="del">Delete this tap</button></div></div>';
@@ -762,7 +788,7 @@
     el('mnote').textContent = ms.length ? ms.length + ' tap(s). ' + (ms.some(function (x) { return x.li < 0; }) ? 'Taps marked "No lyric left" are extra: delete them or change the lyric before them.' : 'Every tap has a lyric.') : 'No taps yet. Make them in step 2, or use the AI guess above.';
     el('tcount').textContent = ms.length + ' tap(s) so far';
     nx = last + 1;
-    el('tnext').innerHTML = !L.length ? 'No lyrics for this song.' : (nx < L.length ? '<small>Next line to tap (line ' + (nx + 1) + ' of ' + L.length + ')</small>' + esc(lineText(nx)) + (nx + 1 < L.length ? '<div class="after">then: ' + esc(lineText(nx + 1)) + '</div>' : '') : '<small>All ' + L.length + ' lines have a tap</small>Check them in step 3.');
+    el('tnext').innerHTML = !L.length ? 'No lyrics for this song.' : (nx < uCount() ? '<small>Next ' + (tunit === 'word' ? 'word' : 'line') + ' to tap (' + (nx + 1) + ' of ' + uCount() + ')</small>' + uCtx(nx) + (nx + 1 < uCount() && tunit === 'line' ? '<div class="after">then: ' + esc(uText(nx + 1)) + '</div>' : '') : '<small>All ' + uCount() + ' have a tap</small>Check them in step 3.');
   }
   // while the song plays, mark the tap that is playing now
   function markMatch(t) {
@@ -778,9 +804,9 @@
     if (!m) return;
     mPush();
     if (act === 'prev' || act === 'next' || act === 'pick') {
-      li = act === 'pick' ? val : (act === 'prev' ? (m.li < 0 ? L.length - 1 : m.li - 1) : (m.li < 0 ? -1 : m.li + 1));
+      li = act === 'pick' ? val : (act === 'prev' ? (m.li < 0 ? uCount() - 1 : m.li - 1) : (m.li < 0 ? -1 : m.li + 1));
       if (li < 0 && act !== 'pick') { mUndo.pop(); return; }
-      if (li >= L.length) { mUndo.pop(); return; }
+      if (li >= uCount()) { mUndo.pop(); return; }
       for (j = 0; j < ms.length; j++) { if (j !== i && li >= 0 && ms[j].li === li) ms[j].li = -1; }
       m.li = li; if (cas && li >= 0) mFollow(ms, i + 1);
       mWrite(ms, false);
@@ -801,7 +827,7 @@
     i = +b.getAttribute('data-i'); ms = mList(); if (!ms[i]) return;
     mSel = i; paintMatch();
     if (!au.src || dur() <= 0) return;
-    if (ms[i].li >= 0) { sel = L[ms[i].li].w0; }
+    if (ms[i].li >= 0) { sel = uIdx(ms[i].li); }
     au.currentTime = Math.max(0, ms[i].t - 0.5); tlPlay();
   });
   el('mlist').addEventListener('change', function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute('data-act') === 'pick') mAct('pick', parseInt(e.target.value, 10)); });
