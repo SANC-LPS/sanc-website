@@ -474,8 +474,8 @@
   el('autobtn').onclick = function () {
     if (autoBusy || !songFile || !L.length) return;
     if (!window.LVAlign || !window.LVAlign.decode) { say('The automatic timing code did not load. Reload this page and try again.', true); return; }
-    var kind = el('aaq').value, fillOnly = el('aamode').value === 'fill', t0 = Date.now(), msg = 'Starting...', tick, words = [];
-    L.forEach(function (ln) { ln.words.forEach(function (w) { words.push(w); }); });
+    var kind = el('aaq').value, fillOnly = el('aamode').value === 'fill', t0 = Date.now(), msg = 'Starting...', tick, words = [], starts = [];
+    L.forEach(function (ln) { ln.words.forEach(function (w, k) { words.push(w); starts.push(k === 0); }); });
     autoBusy = true; updateButtons(); au.pause();
     tick = setInterval(function () { el('aastat').textContent = msg + ' (' + Math.round((Date.now() - t0) / 1000) + ' s)'; }, 500);
     var status = function (m) { msg = m; };
@@ -490,7 +490,7 @@
         });
       }
       return window.LVAlign.transcribe(samples, kind, status, key().replace(/^lv:/, '')).then(function (heard) {
-        var rr = window.LVAlign.place(words, heard, dur()); rr.shift = AA_SHIFT[kind] || 0; return rr;
+        var rr = window.LVAlign.place(words, heard, dur(), starts); rr.shift = AA_SHIFT[kind] || 0; return rr;
       });
     }).then(function (res) {
       if (!res.matched) throw new Error('It could not hear any of your lyrics in this song. A clearer or vocal-only version may help.');
@@ -509,7 +509,7 @@
       }
       hist = []; sel = 0; cur = mode === 'word' ? Math.max(0, nextNullWord(0)) : Math.max(0, L.length ? L[Math.max(0, nextNullLine())].w0 : 0);
       save(); paintRows();
-      el('aastat').textContent = 'Done in ' + Math.round((Date.now() - t0) / 1000) + ' s. Placed ' + placed + ' words; it was confident about ' + res.matched + ' of the ' + words.length + ' lyric words and estimated or doubted the rest. ' + (flagged ? flagged + ' line(s) are marked check.' : 'No line is marked check.') + ' Play it back below and fix what is off.';
+      el('aastat').textContent = 'Done in ' + Math.round((Date.now() - t0) / 1000) + ' s. Placed ' + placed + ' words; it was confident about ' + res.matched + ' of the ' + words.length + ' lyric words and estimated or doubted the rest. ' + (flagged ? flagged + ' line(s) are marked check.' : 'No line is marked check.') + (res.matched * 2 < words.length ? ' Less than half of your words were heard, so much of this is a rough guess. Try the other Method, or use a version where the voice is clearer, then fix what is off by dragging words below.' : ' Play it back below and fix what is off.');
       try { el('s-check').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e9) { }
     }).catch(function (err) {
       el('aastat').textContent = '';
