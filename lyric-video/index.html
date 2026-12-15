@@ -142,6 +142,10 @@
   <div class="tlbar">
     <button class="g" id="m1" disabled>Word earlier 0.1s</button><button class="g" id="p1" disabled>Word later 0.1s</button>
   </div>
+  <div class="tlbar">
+    <button class="g" id="hl" disabled>Hold word longer 0.25s</button><button class="g" id="hs" disabled>Hold word shorter 0.25s</button>
+  </div>
+  <p class="note">Hold: how long the selected word lasts before the next one starts (shown as the width of its box). Pick a word by tapping it on the timeline. For every last word at once, use "The last word of each line lasts" in step 5.</p>
   <label for="tlmode">When I drag a word, move</label>
   <select id="tlmode"><option value="word">just that word</option><option value="line">that word and the rest of its line</option><option value="after">that word and everything after it (fixes a stanza that drifted)</option></select>
   <details id="oldtap">
@@ -201,6 +205,8 @@
   <select id="fx-font"><option value="fell">Old book (italic serif)</option><option value="bebas">Poster (tall capitals)</option><option value="elite">Typewriter</option><option value="serif">Plain bold serif</option></select>
   <label for="fx-color">Highlight colour (the word being sung)</label>
   <select id="fx-color"><option value="gold">Gold</option><option value="white">White</option><option value="coral">Coral</option></select>
+  <label for="fx-hold">The last word of each line lasts</label>
+  <select id="fx-hold"><option value="short">Short (as before)</option><option value="1">About 1 second</option><option value="2">About 2 seconds</option><option value="next">Until the next line starts (up to 5 seconds)</option></select>
   <label><input type="checkbox" id="fx-footer"> Show the song and band name at the bottom</label>
   <h3>Shaky screen (for heavier songs)</h3>
   <label for="fx-shake">Shake</label>
@@ -262,7 +268,7 @@
 <script>
 (function () {
   'use strict';
-  var Mx = [], mSel = -1, mUndo = [], mNowIdx = -2, D = null, album = null, track = null, cover = null, blurC = null;
+  var HD = {}, Mx = [], mSel = -1, mUndo = [], mNowIdx = -2, D = null, album = null, track = null, cover = null, blurC = null;
   var order = [], custom = [], anim = 'sweep', demoStart = null, loopOn = false, nowIdx = -1, W = [], L = [], WN = 0, endT = null, sel = 0, cur = 0, mode = 'line', hist = [], recording = false, cancelled = false, songFile = null, autoUndo = null, autoCheck = {}, autoBusy = false;
   var el = function (id) { return document.getElementById(id); };
   var au = el('au'), cv = el('cv'), msgEl = el('msg');
@@ -373,10 +379,10 @@
   function nextNullLine() { for (var i = 0; i < L.length; i++) { if (W[L[i].w0] == null) return i; } return -1; }
   function allSet() { return nextNullLine() < 0; }
   function load() {
-    var i; W = []; for (i = 0; i < WN; i++) W.push(null); endT = null; hist = []; Mx = []; mUndo = []; mSel = -1;
+    var i; W = []; for (i = 0; i < WN; i++) W.push(null); endT = null; hist = []; Mx = []; mUndo = []; mSel = -1; HD = {};
     try {
       var s = JSON.parse(localStorage.getItem(key()) || 'null');
-      if (s && (s.v === 2 || s.v === 3) && s.w && s.w.length === WN) { W = s.w; endT = s.end == null ? null : s.end; if (s.x && s.x.length) Mx = s.x.slice(); }
+      if (s && (s.v === 2 || s.v === 3) && s.w && s.w.length === WN) { W = s.w; endT = s.end == null ? null : s.end; if (s.x && s.x.length) Mx = s.x.slice(); if (s.h) HD = s.h; }
       else if (s && s.starts && s.starts.length === track.stanzas.length) {
         // older save: one time per stanza. Keep it on the stanza's first line.
         L.forEach(function (ln, li) { if (li === 0 || L[li - 1].st !== ln.st) { if (s.starts[ln.st] != null) W[ln.w0] = s.starts[ln.st]; } });
@@ -384,7 +390,7 @@
       }
     } catch (e) { }
   }
-  function save() { try { localStorage.setItem(key(), JSON.stringify({ v: 3, order: order, custom: custom, w: W, end: endT, x: Mx })); } catch (e) { } }
+  function save() { try { localStorage.setItem(key(), JSON.stringify({ v: 3, order: order, custom: custom, w: W, end: endT, x: Mx, h: HD })); } catch (e) { } }
 
   function pickTrack() {
     album = D.albums[+el('album').value]; track = album.tracks[+el('track').value];
@@ -451,7 +457,7 @@
   function updateButtons() {
     var has = !!au.src && dur() > 0;
     ['play', 'b5', 'f5', 'stamp', 'undo', 'endnow', 'clear', 'm1', 'p1', 'loop'].forEach(function (id) { el(id).disabled = !has; });
-    el('seek').disabled = !has; el('demo').disabled = !track; el('pvstart').disabled = el('pvend').disabled = !has;
+    el('seek').disabled = !has; el('hl').disabled = el('hs').disabled = !has; el('demo').disabled = !track; el('pvstart').disabled = el('pvend').disabled = !has;
     el('make').disabled = !(has && allSet()) || recording;
     el('stamp').disabled = !has || (mode === 'line' && allSet());
     el('autobtn').disabled = !has || !track || autoBusy;
@@ -554,7 +560,7 @@
     W[idx] = null; sel = cur = idx; save(); paintRows(); updateButtons();
   };
   el('endnow').onclick = function () { endT = r1(au.currentTime); save(); paintRows(); };
-  el('clear').onclick = function () { if (confirm('Clear all times for this song?')) { W = W.map(function () { return null; }); endT = null; hist = []; autoCheck = {}; autoUndo = null; Mx = []; mUndo = []; mSel = -1; sel = cur = 0; save(); paintRows(); updateButtons(); } };
+  el('clear').onclick = function () { if (confirm('Clear all times for this song?')) { W = W.map(function () { return null; }); endT = null; hist = []; autoCheck = {}; autoUndo = null; Mx = []; mUndo = []; HD = {}; mSel = -1; sel = cur = 0; save(); paintRows(); updateButtons(); } };
   function nudge(d) { if (W[sel] == null) return; W[sel] = Math.max(0, r1(W[sel] + d)); save(); paintRows(); }
   function shiftAll(d) { W = W.map(function (v) { return v == null ? null : Math.max(0, r1(v + d)); }); hist = []; save(); paintRows(); }
   el('aam1').onclick = function () { shiftAll(-0.1); };
@@ -608,6 +614,9 @@
       say('Automatic timing did not finish: ' + (err && err.message ? err.message : err), true);
     }).then(function () { clearInterval(tick); autoBusy = false; updateButtons(); });
   };
+  function hold(d) { if (!lastT || lastT.s[sel] == null || lastT.e[sel] == null) return; HD[sel] = Math.max(0.05, r2(lastT.e[sel] - lastT.s[sel] + d)); save(); tlDirty = true; }
+  el('hl').onclick = function () { hold(0.25); };
+  el('hs').onclick = function () { hold(-0.25); };
   el('m1').onclick = function () { nudge(-0.1); };
   el('p1').onclick = function () { nudge(0.1); };
 
@@ -674,7 +683,7 @@
     x = (t - tlStart) / tlSpan * w;
     if (x >= -2 && x <= w + 2) { c.fillStyle = '#ffffff'; c.fillRect(x - dpr, 0, 2 * dpr, h); c.beginPath(); c.moveTo(x - 6 * dpr, 0); c.lineTo(x + 6 * dpr, 0); c.lineTo(x, 8 * dpr); c.fill(); }
     if (sel >= 0 && sel < WN && W[sel] != null && L.length) {
-      c.fillStyle = 'rgba(13,13,11,0.8)'; var lab = L[lineOf(sel)].words[sel - L[lineOf(sel)].w0] + '  ' + fmt(W[sel]); c.font = 'bold ' + (12 * dpr) + 'px "Courier New", monospace'; c.textAlign = 'left'; c.textBaseline = 'top';
+      c.fillStyle = 'rgba(13,13,11,0.8)'; var lab = L[lineOf(sel)].words[sel - L[lineOf(sel)].w0] + '  ' + fmt(W[sel]) + (T && T.e[sel] != null && T.s[sel] != null ? '  lasts ' + (T.e[sel] - T.s[sel]).toFixed(2) + 's' : ''); c.font = 'bold ' + (12 * dpr) + 'px "Courier New", monospace'; c.textAlign = 'left'; c.textBaseline = 'top';
       var lw = c.measureText(lab).width + 12 * dpr; c.fillRect(4 * dpr, wy0 + 3 * dpr, lw, 20 * dpr); c.fillStyle = '#e8b84b'; c.fillText(lab, 10 * dpr, wy0 + 7 * dpr);
     }
   }
@@ -732,7 +741,7 @@
   el('tlundo').onclick = function () { if (!tlUndo.length) return; W = tlUndo.pop(); autoCheck = {}; hist = []; save(); paintRows(); updateButtons(); tlDirty = true; };
   au.addEventListener('seeked', function () { tlDirty = true; });
   window.addEventListener('resize', function () { tlDirty = true; });
-  window.__lvTl = function () { return { start: tlStart, span: tlSpan, hits: tlHits, w: tl.width, peaks: !!peaks }; };
+  window.__lvTl = function () { return { sel: sel, t: lastT, start: tlStart, span: tlSpan, hits: tlHits, w: tl.width, peaks: !!peaks }; };
 
   // ---------------------------------------------------------------- drawing
   // ---------------------------------------------------------------- post text
@@ -854,7 +863,7 @@
   el('tundo').onclick = function () { var u = mUndo.pop(); if (!u) return; W = u.w; Mx = u.x; autoCheck = {}; hist = []; save(); paintRows(); updateButtons(); tlDirty = true; };
   el('tclear').onclick = function () {
     if (!confirm('Clear all taps and times for this song?')) return;
-    mPush(); W = W.map(function () { return null; }); Mx = []; endT = null; hist = []; autoCheck = {}; autoUndo = null; mSel = -1; sel = cur = 0; save(); paintRows(); updateButtons(); tlDirty = true;
+    mPush(); W = W.map(function () { return null; }); Mx = []; HD = {}; endT = null; hist = []; autoCheck = {}; autoUndo = null; mSel = -1; sel = cur = 0; save(); paintRows(); updateButtons(); tlDirty = true;
   };
   function paintMatch() {
     var box = el('mlist'), ms, html = '', i, m, last = -1, nx, q, lab;
@@ -932,13 +941,14 @@
   // line (at most ~0.075s per letter), so a long pause does not stretch the words.
   function wordWeight(w) { return w.replace(/[^A-Za-z0-9]/g, '').length + 2; }
   function wordTimes(total) {
-    var S = [], E = [], i, li, ln, j, k, a;
+    var S = [], E = [], LIM = {}, i, li, ln, j, k, a, last, natural, holdLen, nextS;
     for (i = 0; i < WN; i++) { S.push(null); E.push(null); }
     for (li = 0; li < L.length; li++) {
       ln = L[li]; if (W[ln.w0] == null) continue;
       var nxt = null;
       for (j = li + 1; j < L.length; j++) { if (W[L[j].w0] != null) { nxt = W[L[j].w0]; break; } }
       var limit = nxt != null ? nxt : (endT != null ? endT : total);
+      LIM[li] = limit;
       var anc = [];
       for (k = 0; k < ln.words.length; k++) { if (W[ln.w0 + k] != null) anc.push(k); }
       for (a = 0; a < anc.length; a++) {
@@ -951,6 +961,22 @@
           E[ln.w0 + k] = ta + (tb - ta) * acc / wsum;
         }
       }
+    }
+    // The last word of a line is often held. It lasts longer than its spoken length
+    // according to the "last word lasts" choice, but never past the next line.
+    for (li = 0; li < L.length; li++) {
+      ln = L[li]; if (LIM[li] == null) continue;
+      last = ln.w0 + ln.words.length - 1; if (S[last] == null) continue;
+      natural = E[last] - S[last];
+      holdLen = FX.hold === 'short' ? 0 : (FX.hold === 'next' ? Math.min(5, LIM[li] - S[last] - 0.1) : (parseFloat(FX.hold) || 0));
+      E[last] = Math.max(S[last] + natural, Math.min(LIM[li], S[last] + Math.max(natural, holdLen)));
+    }
+    // a hold set on one word wins
+    for (i = 0; i < WN; i++) {
+      if (HD[i] == null || S[i] == null) continue;
+      li = lineOf(i); if (LIM[li] == null) continue;
+      nextS = (i + 1 < WN && lineOf(i + 1) === li && S[i + 1] != null) ? S[i + 1] : LIM[li];
+      E[i] = Math.max(S[i] + 0.05, Math.min(S[i] + HD[i], nextS));
     }
     return { s: S, e: E };
   }
@@ -972,7 +998,7 @@
   }
 
   // ---------------------------------------------------------------- look and effects
-  var FX = { size: '1', font: 'fell', color: 'gold', footer: '1', shake: '0', shakemode: 'music', intro: 'fade', outro: 'fade', cta: '1', ctalen: '5', ctahead: 'Thanks for watching', ctasite: '1', ctamerch: '1', ctastream: '1', ctahandle: '1' };
+  var FX = { size: '1', font: 'fell', color: 'gold', footer: '1', shake: '0', shakemode: 'music', hold: 'next', intro: 'fade', outro: 'fade', cta: '1', ctalen: '5', ctahead: 'Thanks for watching', ctasite: '1', ctamerch: '1', ctastream: '1', ctahandle: '1' };
   try { var fx0 = JSON.parse(localStorage.getItem('lv:fx') || 'null'), fk; if (fx0) { for (fk in fx0) { if (FX.hasOwnProperty(fk)) FX[fk] = fx0[fk]; } } } catch (e) { }
   function fxBind(key) {
     var c = el('fx-' + key), isBox = c.type === 'checkbox';

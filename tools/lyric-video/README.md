@@ -162,3 +162,11 @@ Every fact on the ending card and in the post text comes from the site's own dat
 (`tools/content/config.json`). A link that is not set is left out. Step 7 turns those into a
 YouTube title, description (with the lyrics, optional), tags, and a short caption, each with a
 Copy button.
+
+**Holding the last word.** A word lasts until the next word starts, except the last word of a
+line, which used to last only about 0.075 s per letter. Step 5 now has **The last word of each
+line lasts**: short (as before), about 1 s, about 2 s, or until the next line starts (up to
+5 s, and never past the next line); the default is until the next line starts. To set one word
+by hand, tap its box on the timeline in step 4 and use **Hold word longer / shorter 0.25s**
+(saved with the song's times on that phone; the box on the timeline gets wider or narrower and the
+timeline label shows how long it lasts).
