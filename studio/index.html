@@ -285,20 +285,41 @@
   function lyricCaps(a, tr, text) {
     return [{ name: 'Caption', text: '\u201c' + text + '\u201d\n\n\u2014 ' + tr + ', from ' + a.title + ' by ' + D.band + '\n\n' + D.cta + '.\n\n' + tags() }];
   }
-  function showCaps(list) {
+  // One copy box with its own Copy button.
+  function copyBox(box, name, text) {
+    var h = document.createElement('label'); h.textContent = name;
+    var ta = document.createElement('textarea'); ta.readOnly = true; ta.value = text;
+    if (text.length < 90) ta.style.minHeight = '3rem';
+    var bt = document.createElement('button'); bt.className = 'g'; bt.textContent = 'Copy';
+    bt.onclick = function () {
+      ta.select(); ta.setSelectionRange(0, 999999);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { say('Copied ' + name + '.'); }, function () { document.execCommand('copy'); say('Copied ' + name + '.'); });
+      } else { document.execCommand('copy'); say('Copied ' + name + '.'); }
+    };
+    box.appendChild(h); box.appendChild(ta); box.appendChild(bt);
+  }
+  // Splits a caption into its text and a closing line of #hashtags.
+  function splitTags(text) {
+    var paras = text.split('\n\n'), last = paras[paras.length - 1], toks = last.split(/\s+/).filter(Boolean);
+    if (paras.length > 1 && toks.length && toks.every(function (t) { return t.charAt(0) === '#'; })) {
+      return { body: paras.slice(0, -1).join('\n\n'), tags: toks.join(' ') };
+    }
+    return { body: text, tags: '' };
+  }
+  // post = { title, alt, link } for the Instagram fields; list = the full captions.
+  function showCaps(list, post) {
     var box = el('caps'); box.innerHTML = '';
+    var multi = list.length > 1;
+    if (post && post.title) copyBox(box, 'Title (headline or Reel title)', post.title);
     list.forEach(function (cp) {
-      var h = document.createElement('label'); h.textContent = cp.name;
-      var ta = document.createElement('textarea'); ta.readOnly = true; ta.value = cp.text;
-      var bt = document.createElement('button'); bt.className = 'g'; bt.textContent = 'Copy';
-      bt.onclick = function () {
-        ta.select(); ta.setSelectionRange(0, 999999);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(cp.text).then(function () { say('Copied.'); }, function () { document.execCommand('copy'); say('Copied.'); });
-        } else { document.execCommand('copy'); say('Copied.'); }
-      };
-      box.appendChild(h); box.appendChild(ta); box.appendChild(bt);
+      var sp = splitTags(cp.text), nm = multi ? cp.name + ': ' : '';
+      copyBox(box, nm + 'Description (caption text)', sp.body);
+      if (sp.tags) copyBox(box, nm + 'Hashtags', sp.tags);
     });
+    if (post && post.link) copyBox(box, 'Link for your bio', post.link);
+    if (post && post.alt) copyBox(box, 'Alt text (Instagram: Advanced settings, Write alt text)', post.alt);
+    list.forEach(function (cp) { copyBox(box, cp.name + ' (everything in one)', cp.text); });
   }
 
   // ---- controls ----
@@ -363,31 +384,33 @@
     if (!x) return;
     spec = { kind: 'announce', fmt: fmt, tag: el('a-tag').value, head: el('a-head').value, sub: el('a-sub').value, link: el('a-link').value };
     lastName = 'announce-' + x.id + '-' + fmt;
-    showCaps([{ name: 'Caption', text: x.caption.split('{link}').join(spec.link) }]);
+    showCaps([{ name: 'Caption', text: x.caption.split('{link}').join(spec.link) }], { title: spec.head, link: spec.link, alt: 'Card: ' + spec.head + '. ' + spec.sub + (spec.link ? ' ' + spec.link : '') });
     Promise.all(['italic 40px "IM Fell English"', '40px "Bebas Neue"', '40px "Special Elite"'].map(function (f) { return document.fonts.load(f); }))
       .then(function () {}, function () {}).then(function () { if (my === token) drawCard(spec, null, null, function () {}); });
   }
   var lastName = 'card';
   function render() {
-    var k = kind(), fmt = el('fmt').value, my = ++token, spec = { kind: k, fmt: fmt }, a, coverSrc = null, prodSrc = null, caps = [];
+    var k = kind(), fmt = el('fmt').value, my = ++token, spec = { kind: k, fmt: fmt }, a, coverSrc = null, prodSrc = null, caps = [], post = null;
     say('');
     if (k === 'announce') { renderAnnounce(fmt, my); return; }
     if (k === 'merch') {
       spec.product = byId(D.products, el('p1').value); if (!spec.product) return;
       prodSrc = spec.product.image; caps = productCaps(spec.product); lastName = 'merch-' + spec.product.id;
+      post = { title: spec.product.name, link: spec.product.etsyUrl || '', alt: 'Merch card: ' + spec.product.name + (spec.product.price ? ', ' + spec.product.price : '') + '.' };
     } else if (k === 'lyric') {
       var la = byId(L.albums, el('p1').value), lt = lyricTrack(), si = parseInt(el('p3').value, 10);
       if (!la || !lt || isNaN(si)) return;
       spec.album = la; spec.track = lt.name; spec.text = lt.stanzas[si]; coverSrc = la.cover;
       caps = lyricCaps(la, lt.name, lt.stanzas[si]); lastName = 'lyric-' + la.id + '-' + lt.slug + '-' + (si + 1);
+      post = { title: lt.name + ' \u2014 ' + la.title, alt: 'Lyric card from ' + lt.name + ': ' + lt.stanzas[si].replace(/\n/g, ' / ') };
     } else {
       a = byId(D.albums, el('p1').value); if (!a) return;
-      spec.album = a; coverSrc = a.cover;
-      if (k === 'track') { spec.track = el('p2').value; if (!spec.track) return; lastName = 'track-' + a.id + '-' + slug(spec.track); caps = albumCaps(a); }
+      spec.album = a; coverSrc = a.cover; post = { title: a.title, link: a.smartUrl || '', alt: 'Card for ' + a.title + ' by ' + D.band + '.' };
+      if (k === 'track') { spec.track = el('p2').value; if (!spec.track) return; post.title = spec.track; post.alt = 'Card for the song ' + spec.track + ' from ' + a.title + ' by ' + D.band + '.'; lastName = 'track-' + a.id + '-' + slug(spec.track); caps = albumCaps(a); }
       else { caps = albumCaps(a); lastName = k + '-' + a.id; }
     }
     lastName += '-' + fmt;
-    showCaps(caps);
+    showCaps(caps, post);
     loadImg(coverSrc || prodSrc || '/site-img/great-peace.jpg', function (im) {
       if (my !== token) return;
       if (!im) { say('Could not load the image for this card.'); return; }
