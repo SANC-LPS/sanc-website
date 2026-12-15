@@ -271,7 +271,7 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   copy-ready fields and a tagged link; posting stays by hand, because Instagram posting by feed needs a business
   account and a paid tool; (d) republishing on Medium, Substack or similar with
   the canonical link pointing back to the site, so search credit stays here;
-  (e) an email list fed from the Atom feed (needs a mailing service account);
+  (e) an email list fed from the Atom feed (needs a mailing service account); SITE SIDE DONE: `site.json` `newsletter.url` (empty now) shows a "Get new posts by email" box on the blog front page and every post once Abe pastes the hosted signup page URL from the service; still needed from Abe: the account, the signup URL, and (optional) the feed-to-email automation inside the service;
   (f) a YouTube pinned comment or description link per lyric video; (g) the
   Biblical Indie Rock collective site: ask the collective to link or feature
   each post. Never invent an account name or URL.

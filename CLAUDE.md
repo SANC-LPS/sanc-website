@@ -64,6 +64,7 @@ because they read the same record.
   to action rather than shipping a dead button.
 - **`lib/tip.js`** — validates `site.json` `tip` and returns the link (or null),
   shared by `build-merch.js`, `build-music.js` and `blog-src/_data/tip.js`.
+- **`lib/newsletter.js`** — validates `site.json` `newsletter` (`url`, `label`) and returns the email signup link (or null), used by `blog-src/_data/newsletter.js`. An empty `url` renders no signup box on the blog.
 - **`lib/stream-services.js`** — the streaming service list and its render
   order, shared by `build-merch.js` and `build-music.js` so the two pages can
   never disagree.

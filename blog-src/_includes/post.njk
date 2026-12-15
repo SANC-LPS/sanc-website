@@ -49,6 +49,12 @@ layout: base.njk
     </details>
     {%- endif %}
 
+{%- if newsletter %}
+    <div class="signup">
+      <p class="signup-lead">New posts, straight to your inbox.</p>
+      <a class="signup-btn" href="{{ newsletter.url }}" target="_blank" rel="noopener">{{ newsletter.label }}</a>
+    </div>
+    {%- endif %}
     <div class="post-cta">
       <p class="post-cta-lead">Hear the music behind the writing.</p>
       <div class="post-cta-links">
