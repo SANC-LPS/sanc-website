@@ -41,6 +41,14 @@ eleventyExcludeFromCollections: true
     <author>
       <name>Abram Germano</name>
     </author>
+    {%- for tag in post.data.tags %}{% if tag != "post" %}
+    <category term="{{ tag }}"/>
+    {%- endif %}{% endfor %}
+    {%- if post.data.image %}
+    {%- set IMG = post.data.image | lower %}
+    {%- set MIME = "image/png" if IMG.endsWith(".png") else ("image/webp" if IMG.endsWith(".webp") else ("image/gif" if IMG.endsWith(".gif") else "image/jpeg")) %}
+    <link rel="enclosure" type="{{ MIME }}" href="{{ SITE_URL + post.data.image }}"/>
+    {%- endif %}
     <summary>{{ post.data.excerpt }}</summary>
   </entry>
 {%- endfor %}

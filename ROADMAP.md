@@ -220,7 +220,18 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 15. Blog reach: site side
 
-- **Status:** READY
+- **Status:** DONE. Audit results: (1) feed: added `category` terms and an
+  image enclosure per post; kept summary-only (full post text in the feed is a
+  decision for Abe, see item 16); links already absolute https. (2) Post
+  metadata already passed: unique title and description per post, Open Graph and
+  Twitter large-card image (branded 1200x630 fallback verified), BlogPosting
+  JSON-LD with author, date and image. (3) Fallback image present. (4) Added a
+  call-to-action box (Listen, Merch, Instagram, YouTube, tip link when set) and
+  three related-post links to every post. (5) Share links (X, email, copy,
+  native share) carry `utm_source` / `utm_medium=share` / `utm_campaign=blog`;
+  the canonical URL stays clean. (6) `robots.txt` allows `/blog/` and the sitemap
+  lists every post. Also added the missing feed autodiscovery link to the home
+  page.
 - **Goal (Abe):** maximize the blogging footprint. When a post goes live it
   should also reach other feeds and drive traffic back to
   secondadamnewcreations.com.
