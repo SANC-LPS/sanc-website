@@ -174,7 +174,9 @@ Node.
   `lyric-video/vendor/` (`transformers.min.js` and the ONNX Runtime WebAssembly files, copied
   unmodified from npm `@huggingface/transformers` 4.3.2 and `onnxruntime-web`
   1.31.0-dev.20260914-8d85527a0; see `lyric-video/vendor/README.md`). The speech model itself is
-  fetched from huggingface.co by the phone at run time (not stored in this repo).
+  fetched from huggingface.co by the phone at run time (not stored in this repo). A second method,
+  "Exact fit" (`lyric-video/ctc.js` + `LVAlign.alignCtc`), fits the known lyrics through wav2vec2
+  letter probabilities (`Xenova/wav2vec2-base-960h`) instead of transcribing.
 - **Studio page:** `/studio/` (`studio/index.html`). Unlisted like the lyric video page. A hub
   linking to the lyric video maker, plus a browser card maker (same cards and captions as
   `tools/content.js`). Reads `studio/data.json` (generated) and `lyric-video/lyrics.json`.

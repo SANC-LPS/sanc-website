@@ -100,6 +100,75 @@
     }).then(function () { return c.words; });
   };
 
+  // ---------------------------------------------------------------- exact fit
+  // Second method: "forced alignment". A speech model (wav2vec2) gives letter probabilities for
+  // every 20 ms of the song, and LVCtc fits YOUR lyrics through them in order. Nothing is
+  // transcribed, so it cannot skip a stanza or latch onto the wrong repeat of a chorus. It is
+  // very exact when the voice is clear and can drift when the music drowns the voice, so each
+  // word gets a confidence and the weak ones are marked.
+  var CTC_MODEL = 'Xenova/wav2vec2-base-960h', ctcPipe = null;
+  function loadCtc(onStatus) {
+    if (ctcPipe) return ctcPipe;
+    ctcPipe = import(base + 'vendor/transformers.min.js').then(function (T) {
+      T.env.allowLocalModels = false; T.env.useBrowserCache = true;
+      T.env.backends.onnx.wasm.proxy = true;
+      T.env.backends.onnx.wasm.wasmPaths = { mjs: base + 'vendor/ort-wasm-simd-threaded.mjs', wasm: base + 'vendor/ort-wasm-simd-threaded.wasm' };
+      var seen = {};
+      return Promise.all([
+        fetch('https://huggingface.co/' + CTC_MODEL + '/resolve/main/vocab.json').then(function (r) { if (!r.ok) throw new Error('Could not download the letter list (' + r.status + ').'); return r.json(); }),
+        T.AutoModelForCTC.from_pretrained(CTC_MODEL, {
+          device: 'wasm', dtype: 'q8',
+          progress_callback: function (p) {
+            if (!p || !onStatus) return;
+            if (p.status === 'progress' && p.file) { seen[p.file] = p; var tot = 0, got = 0, k; for (k in seen) { tot += seen[k].total || 0; got += seen[k].loaded || 0; } if (tot) onStatus('Downloading the listening model (first time only): ' + Math.round(got / tot * 100) + '%'); }
+          }
+        })
+      ]).then(function (r) { return { T: T, vocab: r[0], model: r[1] }; });
+    });
+    ctcPipe.catch(function () { ctcPipe = null; });
+    return ctcPipe;
+  }
+  function hashWords(words) { var h = 5381, i, t = words.join(' '); for (i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); }
+  // samples: 16 kHz mono. words: lyric words in song order. Returns { t: [seconds], score: [log-prob or null] }.
+  LV.alignCtc = function (samples, words, onStatus, cacheKey) {
+    var key = cacheKey ? 'lvc:' + cacheKey + ':' + hashWords(words) + ':' + samples.length : null, c;
+    if (key) { try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { c = null; } if (c && c.v === 1 && c.t && c.t.length === words.length) { if (onStatus) onStatus('Using the result saved on this phone from earlier'); return Promise.resolve(c); } }
+    return loadCtc(onStatus).then(function (M) {
+      var WIN = 16 * 16000, PAD = 2 * 16000, FR = 320, V = 32, TT = Math.floor(samples.length / FR), lp = new Float32Array(TT * V), a = 0, n = Math.max(1, Math.ceil(samples.length / WIN)), k = 0, i;
+      for (i = 0; i < lp.length; i++) lp[i] = -30;
+      function next() {
+        if (a >= samples.length) return Promise.resolve();
+        var s0 = Math.max(0, a - PAD), s1 = Math.min(samples.length, a + WIN + PAD), seg = samples.subarray(s0, s1), m = 0, v = 0, j, d, inp = new Float32Array(seg.length), base0 = a;
+        k++; if (onStatus) onStatus('Listening to the song: part ' + k + ' of ' + n);
+        for (j = 0; j < seg.length; j++) m += seg[j]; m /= seg.length;
+        for (j = 0; j < seg.length; j++) { d = seg[j] - m; v += d * d; }
+        v = Math.sqrt(v / seg.length + 1e-7);
+        for (j = 0; j < seg.length; j++) inp[j] = (seg[j] - m) / v;
+        return M.model({ input_values: new M.T.Tensor('float32', inp, [1, inp.length]) }).then(function (o) {
+          var lg = o.logits.data, Tf = o.logits.dims[1], f0 = Math.round(s0 / FR), t, gf, tm, mx, se, q;
+          for (t = 0; t < Tf; t++) {
+            gf = f0 + t; if (gf >= TT) break;
+            tm = gf * FR; if (tm < base0 || tm >= base0 + WIN) continue; // keep the middle of each window
+            mx = -1e9; for (q = 0; q < V; q++) { if (lg[t * V + q] > mx) mx = lg[t * V + q]; }
+            se = 0; for (q = 0; q < V; q++) se += Math.exp(lg[t * V + q] - mx);
+            se = Math.log(se) + mx;
+            for (q = 0; q < V; q++) lp[gf * V + q] = lg[t * V + q] - se;
+          }
+          a += WIN; return next();
+        });
+      }
+      return next().then(function () {
+        if (onStatus) onStatus('Fitting your lyrics to the song...');
+        var tg = window.LVCtc.target(words, M.vocab, M.vocab['|']);
+        var res = window.LVCtc.align(lp, TT, V, tg.ids, M.vocab['<pad>']);
+        if (!res) throw new Error('The song is too short for these lyrics.');
+        var wt = window.LVCtc.wordTimes(res, tg.spans, 0.02), out = { v: 1, t: wt.t.map(function (x) { return Math.round(x * 100) / 100; }), score: wt.score.map(function (x) { return x == null ? null : Math.round(x * 100) / 100; }) };
+        if (key) { try { localStorage.setItem(key, JSON.stringify(out)); } catch (e) { } }
+        return out;
+      });
+    });
+  };
+
   // ---------------------------------------------------------------- match
   function norm(w) { return String(w).toLowerCase().replace(/[^a-z0-9]/g, ''); }
   // How alike two words are, -1 (nothing) to 3 (the same). Singing is mis-heard a lot,
