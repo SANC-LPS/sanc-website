@@ -14,6 +14,8 @@
   body { background: var(--ink); color: var(--cream); font: 16px/1.45 "Special Elite", "Courier New", monospace; padding: 1rem; max-width: 760px; margin: 0 auto; }
   h1 { font: 2.2rem "Bebas Neue", Impact, sans-serif; letter-spacing: .06em; color: var(--gold); font-weight: 400; }
   h2 { font: 1.3rem "Bebas Neue", Impact, sans-serif; letter-spacing: .08em; color: var(--gold); font-weight: 400; margin-bottom: .5rem; }
+  h3 { color: var(--gold); font-size: 1rem; margin: 1.2rem 0 .3rem; }
+  .chk { color: #ff7a59; font-size: .75em; }
   .note { opacity: .75; font-size: .85rem; margin: .3rem 0 1rem; }
   section { background: var(--card); border: 1px solid rgba(232,184,75,.25); padding: .9rem; margin-bottom: 1rem; }
   label { display: block; margin: .5rem 0 .2rem; font-size: .85rem; opacity: .85; }
@@ -94,6 +96,17 @@
   <button class="g" id="clear" disabled>Clear all</button>
   <label for="delay">Tap delay to remove (seconds; most people tap a little late)</label>
   <input id="delay" type="number" step="0.05" min="0" max="1" value="0.2">
+  <h3>Automatic timing (beta)</h3>
+  <p class="note">Listens to the song on this phone (nothing is uploaded), matches what it hears to your lyrics, and puts a time on every word. Then you play it back and fix only the words that are off. Lines it had to guess are marked <b class="chk">check</b>. The first time it downloads a listening model; after that it is saved on this phone.</p>
+  <label for="aaq">Listening model</label>
+  <select id="aaq"><option value="better">Better (more accurate, about 77 MB the first time, slower)</option><option value="fast">Fast (about 41 MB the first time)</option></select>
+  <label for="aamode">If you have already tapped some words</label>
+  <select id="aamode"><option value="all">Replace all my taps</option><option value="fill">Keep my taps, fill only the words I have not tapped</option></select>
+  <button class="big" id="autobtn" disabled>Place the words automatically</button>
+  <p class="note" id="aastat"></p>
+  <button class="g" id="aaundo" disabled>Undo automatic timing</button>
+  <button class="g" id="aam1" disabled>All words earlier 0.1s</button>
+  <button class="g" id="aap1" disabled>All words later 0.1s</button>
   <div id="edpanel" style="display:none">
     <label for="edtext">Edit the words of this section (one row per line). Saved on this phone only.</label>
     <textarea id="edtext" rows="6"></textarea>
@@ -122,11 +135,12 @@
 
 <div id="msg"></div>
 
+<script src="align.js"></script>
 <script>
 (function () {
   'use strict';
   var D = null, album = null, track = null, cover = null, blurC = null;
-  var order = [], custom = [], anim = 'sweep', demoStart = null, loopOn = false, nowIdx = -1, W = [], L = [], WN = 0, endT = null, sel = 0, cur = 0, mode = 'line', hist = [], recording = false, cancelled = false;
+  var order = [], custom = [], anim = 'sweep', demoStart = null, loopOn = false, nowIdx = -1, W = [], L = [], WN = 0, endT = null, sel = 0, cur = 0, mode = 'line', hist = [], recording = false, cancelled = false, songFile = null, autoUndo = null, autoCheck = {}, autoBusy = false;
   var el = function (id) { return document.getElementById(id); };
   var au = el('au'), cv = el('cv'), msgEl = el('msg');
   var audioBlobUrl = null, audioGraph = null, wakeLock = null;
@@ -217,7 +231,7 @@
     save(); paintRows(); updateButtons();
   }
   function buildLines() {
-    var n = 0; L = [];
+    var n = 0; L = []; autoCheck = {};
     order.forEach(function (src, si) {
       secText(si).split('\n').forEach(function (ln) {
         var words = ln.split(/\s+/).filter(function (x) { return x; });
@@ -276,6 +290,7 @@
   el('file').onchange = function () {
     var f = this.files && this.files[0];
     if (!f) return;
+    songFile = f;
     if (audioBlobUrl) URL.revokeObjectURL(audioBlobUrl);
     audioBlobUrl = URL.createObjectURL(f);
     au.src = audioBlobUrl;
@@ -301,7 +316,7 @@
         idx = ln.w0 + k; cls = 'w' + (W[idx] != null ? ' set' : '') + (mode === 'word' && idx === cur ? ' cur' : '');
         html += '<span class="' + cls + '" data-w="' + idx + '">' + esc(ln.words[k]) + '</span> ';
       }
-      html += '</div><div class="tm">' + fmt(W[ln.w0]) + '</div></div>';
+      html += '</div><div class="tm">' + fmt(W[ln.w0]) + (autoCheck[li] ? ' <b class="chk">check</b>' : '') + '</div></div>';
     }
     rows.innerHTML = html; nowIdx = -1;
     var nl = nextNullLine();
@@ -315,6 +330,9 @@
     el('seek').disabled = !has; el('demo').disabled = !track;
     el('make').disabled = !(has && allSet()) || recording;
     el('stamp').disabled = !has || (mode === 'line' && allSet());
+    el('autobtn').disabled = !has || !track || autoBusy;
+    el('aaundo').disabled = !autoUndo || autoBusy;
+    el('aam1').disabled = el('aap1').disabled = !has || autoBusy;
   }
   function seekTo(idx) {
     var li = lineOf(idx), t = W[idx] != null ? W[idx] : W[L[li].w0];
@@ -398,7 +416,7 @@
     if (mode === 'line') { var nl = nextNullLine(); if (nl < 0) return; idx = L[nl].w0; }
     else idx = cur;
     t = clampTime(idx, r1(Math.max(0, au.currentTime - d)));
-    W[idx] = t; hist.push(idx); sel = idx;
+    W[idx] = t; hist.push(idx); sel = idx; delete autoCheck[lineOf(idx)];
     if (mode === 'line') { var n2 = nextNullLine(); cur = n2 < 0 ? idx : L[n2].w0; }
     else { var nw = nextNullWord(idx + 1); cur = nw < 0 ? idx : nw; }
     save(); paintRows(); updateButtons();
@@ -410,8 +428,50 @@
     W[idx] = null; sel = cur = idx; save(); paintRows(); updateButtons();
   };
   el('endnow').onclick = function () { endT = r1(au.currentTime); save(); paintRows(); };
-  el('clear').onclick = function () { if (confirm('Clear all times for this song?')) { W = W.map(function () { return null; }); endT = null; hist = []; sel = cur = 0; save(); paintRows(); updateButtons(); } };
+  el('clear').onclick = function () { if (confirm('Clear all times for this song?')) { W = W.map(function () { return null; }); endT = null; hist = []; autoCheck = {}; autoUndo = null; sel = cur = 0; save(); paintRows(); updateButtons(); } };
   function nudge(d) { if (W[sel] == null) return; W[sel] = Math.max(0, r1(W[sel] + d)); save(); paintRows(); }
+  function shiftAll(d) { W = W.map(function (v) { return v == null ? null : Math.max(0, r1(v + d)); }); hist = []; save(); paintRows(); }
+  el('aam1').onclick = function () { shiftAll(-0.1); };
+  el('aap1').onclick = function () { shiftAll(0.1); };
+  // Automatic timing: see align.js. Measured on test speech, the small model hears a word
+  // start about 0.24 s late and the better one about 0.10 s late, so that much is taken off.
+  var AA_SHIFT = { fast: 0.2, better: 0.1 };
+  el('aaundo').onclick = function () { if (!autoUndo) return; W = autoUndo; autoUndo = null; autoCheck = {}; hist = []; save(); paintRows(); updateButtons(); el('aastat').textContent = 'Automatic timing undone.'; };
+  el('autobtn').onclick = function () {
+    if (autoBusy || !songFile || !L.length) return;
+    if (!window.LVAlign || !window.LVAlign.decode) { say('The automatic timing code did not load. Reload this page and try again.', true); return; }
+    var kind = el('aaq').value, fillOnly = el('aamode').value === 'fill', t0 = Date.now(), msg = 'Starting...', tick, words = [];
+    L.forEach(function (ln) { ln.words.forEach(function (w) { words.push(w); }); });
+    autoBusy = true; updateButtons(); au.pause();
+    tick = setInterval(function () { el('aastat').textContent = msg + ' (' + Math.round((Date.now() - t0) / 1000) + ' s)'; }, 500);
+    var status = function (m) { msg = m; };
+    msg = 'Reading the song...';
+    window.LVAlign.decode(songFile).then(function (samples) {
+      return window.LVAlign.transcribe(samples, kind, status);
+    }).then(function (heard) {
+      var res = window.LVAlign.place(words, heard, dur());
+      if (!res.matched) throw new Error('It could not hear any of your lyrics in this song. A clearer or vocal-only version may help.');
+      var shift = AA_SHIFT[kind] || 0, idx, li, ln, nHit, flagged = 0, placed = 0;
+      autoUndo = W.slice();
+      for (idx = 0; idx < WN; idx++) {
+        if (fillOnly && W[idx] != null) continue;
+        var v = Math.max(0, r1(res.t[idx] - shift));
+        W[idx] = fillOnly ? clampTime(idx, v) : v; placed++;
+      }
+      autoCheck = {};
+      for (li = 0; li < L.length; li++) {
+        ln = L[li]; nHit = 0;
+        for (idx = 0; idx < ln.words.length; idx++) { if (res.hit[ln.w0 + idx]) nHit++; }
+        if (nHit * 2 < ln.words.length) { autoCheck[li] = true; flagged++; }
+      }
+      hist = []; sel = 0; cur = mode === 'word' ? Math.max(0, nextNullWord(0)) : Math.max(0, L.length ? L[Math.max(0, nextNullLine())].w0 : 0);
+      save(); paintRows();
+      el('aastat').textContent = 'Done in ' + Math.round((Date.now() - t0) / 1000) + ' s. Placed ' + placed + ' words; it clearly heard ' + res.matched + ' of the ' + words.length + ' lyric words and estimated the rest between them. ' + (flagged ? flagged + ' line(s) are marked check.' : 'No line is marked check.') + ' Play it back, then fix what is off. "Undo automatic timing" puts your earlier taps back.';
+    }).catch(function (err) {
+      el('aastat').textContent = '';
+      say('Automatic timing did not finish: ' + (err && err.message ? err.message : err), true);
+    }).then(function () { clearInterval(tick); autoBusy = false; updateButtons(); });
+  };
   el('m1').onclick = function () { nudge(-0.1); };
   el('p1').onclick = function () { nudge(0.1); };
 

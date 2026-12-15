@@ -105,6 +105,15 @@ from the site and search engines are told to skip it).
    **Edit words** changes the words of one section (for example a repeat that only sings
    "for you."). Edited words are saved on the phone only; the lyric files in the repo are
    not changed. Lines whose word count changes need their times set again.
+   **Automatic timing (beta)** puts a time on every word for you: pick the listening model
+   (Better is more accurate, about 77 MB the first time; Fast is about 41 MB), tap **Place the
+   words automatically**, and wait (the song is listened to on the phone; nothing is uploaded).
+   It matches what it hears to your lyrics in order, so a misheard word does not lose its
+   place; words it could not hear are spread between the ones it could, and lines that were
+   mostly guessed are marked **check**. Then play it back and fix only what is off.
+   **Undo automatic timing** restores your earlier taps; **All words earlier/later 0.1s**
+   moves everything at once. The first run downloads the model from huggingface.co and the
+   phone keeps it afterwards.
 3. Tap **Make video**. The phone plays the song and records the video as it plays, so it
    takes as long as the song. Keep the page open and the screen on. Then **Save video**
    (or **Share**) and upload it from the YouTube app.
