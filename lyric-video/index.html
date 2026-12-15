@@ -356,21 +356,33 @@
     paintRows(); updateButtons();
   };
 
-  var cdEnd = null, cdTimer = null;
-  function cancelCountdown() { if (cdTimer) { clearTimeout(cdTimer); cdTimer = null; } cdEnd = null; el('play').textContent = au.paused ? 'Play' : 'Pause'; }
+  // Get-ready countdown. The audio must start inside the tap itself (phone browsers
+  // refuse audio started later by a timer), so it starts at once, muted, a few
+  // seconds before the spot you chose, and the sound switches on when it gets there.
+  var cdTarget = null, cdHome = 0, cdTimer = null;
+  function cancelCountdown(back) {
+    if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+    if (cdTarget != null) { cdTarget = null; au.muted = false; if (back) { au.pause(); au.currentTime = cdHome; } }
+    el('play').textContent = au.paused ? 'Play' : 'Pause';
+  }
   el('play').onclick = function () {
-    if (cdEnd != null) { cancelCountdown(); return; }
+    if (cdTarget != null) { cancelCountdown(true); return; }
     if (!au.paused) { au.pause(); return; }
-    var pre = parseFloat(el('pre').value) || 0;
+    var pre = parseFloat(el('pre').value) || 0, t0 = au.currentTime || 0, lead = Math.min(pre, t0), pr;
     audioCtxResume();
-    if (pre <= 0) { au.play(); return; }
-    cdEnd = performance.now() + pre * 1000; el('play').textContent = 'Cancel countdown';
-    cdTimer = setTimeout(function () { cdTimer = null; cdEnd = null; au.play(); }, pre * 1000);
+    if (lead < 0.5) { pr = au.play(); if (pr && pr.catch) pr.catch(function (e) { say('Could not play the song: ' + e.message, true); }); return; }
+    cdHome = t0; cdTarget = t0; au.muted = true; au.currentTime = t0 - lead;
+    el('play').textContent = 'Cancel countdown';
+    pr = au.play();
+    if (pr && pr.catch) pr.catch(function (e) { cancelCountdown(true); say('Could not play the song: ' + e.message, true); });
+    cdTimer = setInterval(function () {
+      if (cdTarget != null && au.currentTime >= cdTarget - 0.02) { cdTarget = null; au.muted = false; clearInterval(cdTimer); cdTimer = null; el('play').textContent = au.paused ? 'Play' : 'Pause'; }
+    }, 30);
   };
   el('b5').onclick = function () { au.currentTime = Math.max(0, au.currentTime - 5); };
   el('f5').onclick = function () { au.currentTime = Math.min(dur(), au.currentTime + 5); };
   el('seek').oninput = function () { au.currentTime = (this.value / 1000) * dur(); };
-  au.onplay = function () { cdEnd = null; el('play').textContent = 'Pause'; };
+  au.onplay = function () { if (cdTarget == null) el('play').textContent = 'Pause'; };
   au.onpause = function () { el('play').textContent = 'Play'; };
 
   function clampTime(idx, t) {
@@ -600,8 +612,8 @@
     c.fillStyle = '#ffffff'; c.font = Math.round(h * 0.072) + 'px "Courier New", monospace';
     c.fillText(text2, 26, 22 + h * 0.11, bw - 28);
     if (warn) { c.fillStyle = '#ff7a59'; c.font = 'bold ' + Math.round(h * 0.056) + 'px "Courier New", monospace'; c.fillText('Playing section ' + (playSt + 1) + ' - tap target is section ' + (L[lineOf(idx)].st + 1), 26, 22 + h * 0.22, bw - 28); }
-    if (cdEnd != null) {
-      rem = Math.ceil((cdEnd - performance.now()) / 1000); if (rem < 1) rem = 1;
+    if (cdTarget != null) {
+      rem = Math.ceil((cdTarget - au.currentTime) / (au.playbackRate || 1)); if (rem < 1) rem = 1;
       c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillStyle = 'rgba(13,13,11,0.55)'; c.fillRect(0, 0, w, h);
       c.fillStyle = '#e8b84b'; c.font = 'bold ' + Math.round(h * 0.36) + 'px "Courier New", monospace';
