@@ -1,10 +1,23 @@
 {
  "band": "Second Adam & the New Creations",
+ "site": "https://secondadamnewcreations.com",
+ "handle": "@secondadam_nc",
+ "hashtags": [
+  "#biblicalindierock",
+  "#indierock",
+  "#christianmusic",
+  "#newmusic"
+ ],
+ "credit": "Music and writing: Abram Germano",
  "albums": [
   {
    "id": "great-peace",
    "title": "Great Peace",
    "cover": "/site-img/great-peace.jpg",
+   "year": 2025,
+   "smartUrl": "https://ffm.to/great-peace",
+   "artCredit": "Jenny C. Sweeney",
+   "pageUrl": "https://secondadamnewcreations.com/music/great-peace/",
    "tracks": [
     {
      "name": "My Grace Is Sufficient",
@@ -59,6 +72,10 @@
    "id": "pilgrims-progress",
    "title": "Pilgrim's Progress",
    "cover": "/site-img/pilgrims-progress.jpg",
+   "year": 2023,
+   "smartUrl": "https://ffm.to/pilgrims-progress",
+   "artCredit": "Jenny C. Sweeney",
+   "pageUrl": "https://secondadamnewcreations.com/music/pilgrims-progress/",
    "tracks": [
     {
      "name": "Let Sinners Fly",
@@ -166,6 +183,10 @@
    "id": "able-to-enable",
    "title": "Able to Enable",
    "cover": "/site-img/able-to-enable.jpg",
+   "year": 2015,
+   "smartUrl": "https://ffm.to/able-to-enable",
+   "artCredit": "Jennifer Giammatteo",
+   "pageUrl": "https://secondadamnewcreations.com/music/able-to-enable/",
    "tracks": [
     {
      "name": "By The Word You Spoke",
