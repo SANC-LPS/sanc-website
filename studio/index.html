@@ -278,6 +278,16 @@
     return (sp > 40 ? cut.slice(0, sp) : cut).replace(/[ ,;:.\-]+$/, '') + '...';
   }
   function postLinkShort(p) { return p.url.replace(/^https?:\/\//, '').replace(/\/$/, ''); }
+  // LinkedIn buries posts that are only a link: lead with your own words, then put the link
+  // in the first comment. The opening line and question are left for Abe to write.
+  function linkedinBoxes(p) {
+    var tags = [D.hashtags[0]].concat(p.tags.slice(0, 2).map(function (t) { return '#' + t; })), seen = {}, out = [];
+    tags.forEach(function (t) { if (!seen[t.toLowerCase()]) { seen[t.toLowerCase()] = 1; out.push(t); } });
+    return [
+      { name: 'LinkedIn post (write your own opening line and question where marked)', text: '[WRITE YOUR OWN OPENING LINE HERE: why this matters to you]\n\n' + p.title + '\n\n' + p.excerpt + '\n\n[WRITE A QUESTION FOR READERS HERE]\n\n' + out.join(' ') },
+      { name: 'LinkedIn: paste this in the first comment', text: 'Read it here: ' + p.url + '?utm_source=linkedin&utm_medium=social&utm_campaign=blog' }
+    ];
+  }
   function postLinkTagged(p) { return p.url + '?utm_source=instagram&utm_medium=social&utm_campaign=blog'; }
 
   // ---- captions (same wording as tools/content.js) ----
@@ -346,6 +356,7 @@
     if (post && post.link) copyBox(box, 'Link for your bio', post.link);
     if (post && post.alt) copyBox(box, 'Alt text (Instagram: Advanced settings, Write alt text)', post.alt);
     list.forEach(function (cp) { copyBox(box, cp.name + ' (everything in one)', cp.text); });
+    if (post && post.extras) post.extras.forEach(function (x) { copyBox(box, x.name, x.text); });
   }
 
   // ---- controls ----
@@ -427,7 +438,7 @@
     if (k === 'post') {
       spec.post = byPost(el('p1').value); if (!spec.post) return;
       coverSrc = spec.post.image || null; caps = postCaps(spec.post); lastName = 'post-' + spec.post.slug;
-      post = { title: spec.post.title, link: postLinkTagged(spec.post), alt: 'Card: new on the blog, ' + spec.post.title + '. ' + shortText(spec.post.excerpt, 170) };
+      post = { title: spec.post.title, link: postLinkTagged(spec.post), alt: 'Card: new on the blog, ' + spec.post.title + '. ' + shortText(spec.post.excerpt, 170), extras: linkedinBoxes(spec.post) };
     } else
     if (k === 'merch') {
       spec.product = byId(D.products, el('p1').value); if (!spec.product) return;
