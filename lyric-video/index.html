@@ -64,6 +64,8 @@
   .hw { background: var(--gold); color: var(--ink); padding: 0 .25rem; font-style: normal; }
   .mrow .tx small { display: block; font: .75rem "Special Elite", monospace; color: var(--gold); opacity: .8; }
   .mctl { border: 1px solid var(--gold); border-top: 0; padding: .5rem; background: #1d1d14; }
+  label input[type=checkbox] { width: 1.2rem; height: 1.2rem; vertical-align: middle; margin-right: .4rem; accent-color: #e8b84b; }
+  input[type=text] { width: 100%; background: var(--ink); color: var(--cream); border: 1px solid rgba(232,184,75,.5); padding: .7rem; font: inherit; min-height: 48px; }
   .t { text-align: center; font-size: .9rem; opacity: .85; }
 </style>
 </head>
@@ -142,7 +144,7 @@
   </div>
   <label for="tlmode">When I drag a word, move</label>
   <select id="tlmode"><option value="word">just that word</option><option value="line">that word and the rest of its line</option><option value="after">that word and everything after it (fixes a stanza that drifted)</option></select>
-  <details>
+  <details id="oldtap">
     <summary>More tools: repeat a section, tap delay, get-ready countdown, old tapping</summary>
     <label for="mode">How to tap</label>
     <select id="mode">
@@ -176,10 +178,13 @@
 </section>
 
 <section id="s-style">
-  <details>
-    <summary>Lyric style and effects</summary>
-    <label for="anim">Lyric style (how each word appears)</label>
-    <select id="anim">
+  <h2>5. Look and effects</h2>
+  <p class="note">Change anything here and look at the picture in step 4: it redraws at once. Play the song, or drag the bar, to see it at any spot.</p>
+  <button class="g" id="pvstart" disabled>Preview from the start</button>
+  <button class="g" id="pvend" disabled>Preview the ending</button>
+  <h3>Lyric style</h3>
+  <label for="anim">How each word appears</label>
+  <select id="anim">
     <option value="sweep">Karaoke sweep (gold fills each word)</option>
     <option value="glow">Glow (current word brightens and grows)</option>
     <option value="reveal">Reveal (words fade in as sung)</option>
@@ -188,19 +193,66 @@
     <option value="type">Typewriter (letters appear across the word)</option>
     <option value="line">One line at a time (earlier lines fade back)</option>
   </select>
-    <button class="g" id="demo" disabled>Preview this style (8 seconds)</button>
-  </details>
+  <button class="g" id="demo" disabled>Quick demo of this style (8 seconds)</button>
+  <h3>Text</h3>
+  <label for="fx-size">Size</label>
+  <select id="fx-size"><option value="0.8">Small</option><option value="1">Normal</option><option value="1.25">Large</option><option value="1.5">Extra large</option></select>
+  <label for="fx-font">Font</label>
+  <select id="fx-font"><option value="fell">Old book (italic serif)</option><option value="bebas">Poster (tall capitals)</option><option value="elite">Typewriter</option><option value="serif">Plain bold serif</option></select>
+  <label for="fx-color">Highlight colour (the word being sung)</label>
+  <select id="fx-color"><option value="gold">Gold</option><option value="white">White</option><option value="coral">Coral</option></select>
+  <label><input type="checkbox" id="fx-footer"> Show the song and band name at the bottom</label>
+  <h3>Shaky screen (for heavier songs)</h3>
+  <label for="fx-shake">Shake</label>
+  <select id="fx-shake"><option value="0">Off</option><option value="1">Light</option><option value="2">Medium</option><option value="3">Heavy</option></select>
+  <label for="fx-shakemode">Shake</label>
+  <select id="fx-shakemode"><option value="music">Follows the music (louder parts shake more)</option><option value="steady">Steady (the same all the way through)</option></select>
+  <h3>Intro and outro</h3>
+  <label for="fx-intro">Intro (first moments)</label>
+  <select id="fx-intro"><option value="none">None</option><option value="fade">Fade in from black</option><option value="zoom">Fade in with a slow zoom out</option></select>
+  <label for="fx-outro">Outro (last moments of the song)</label>
+  <select id="fx-outro"><option value="none">None</option><option value="fade">Fade to black</option><option value="zoom">Slow zoom in while fading to black</option></select>
+  <h3>Ending card (website and merch)</h3>
+  <label><input type="checkbox" id="fx-cta"> Add an ending card after the song</label>
+  <label for="fx-ctalen">How long it stays</label>
+  <select id="fx-ctalen"><option value="4">4 seconds</option><option value="5">5 seconds</option><option value="7">7 seconds</option><option value="10">10 seconds</option></select>
+  <label for="fx-ctahead">Heading</label>
+  <input id="fx-ctahead" type="text" maxlength="60">
+  <label><input type="checkbox" id="fx-ctasite"> Show the website</label>
+  <label><input type="checkbox" id="fx-ctamerch"> Show the merch page</label>
+  <label><input type="checkbox" id="fx-ctastream"> Show the stream / buy link for this album</label>
+  <label><input type="checkbox" id="fx-ctahandle"> Show the Instagram name</label>
+  <p class="note">The video is longer than the song by this many seconds. Links come from the site's own data; one that is not set up yet is left out.</p>
 </section>
 
 <section>
-  <h2>5. Make the video</h2>
+  <h2>6. Make the video</h2>
   <label for="res">Size</label>
   <select id="res"><option value="720">720p (recommended on a phone)</option><option value="1080">1080p (bigger, slower)</option></select>
   <button class="big" id="make" disabled>Make video</button>
   <button class="g" id="cancel" style="display:none">Cancel</button>
   <div class="bar"><i id="prog"></i></div>
-  <p class="note">The video is recorded while the song plays, so it takes as long as the song. Keep this page open and the screen on until it finishes. Do not switch apps.</p>
+  <p class="note">The video is recorded while the song plays, so it takes as long as the song (plus the ending card). Keep this page open and the screen on until it finishes. Do not switch apps.</p>
   <div id="out"></div>
+</section>
+
+<section id="s-post">
+  <h2>7. Post text (copy and paste)</h2>
+  <p class="note">Written from the facts already on the site (album, year, links, credits) and your lyrics. Edit anything; changes here are not saved.</p>
+  <label><input type="checkbox" id="pt-lyr" checked> Put the lyrics in the description</label>
+  <button class="g" id="pt-redo">Write it again from the song</button>
+  <label for="pt-title">YouTube title</label>
+  <textarea id="pt-title" rows="2"></textarea>
+  <button class="g" data-copy="pt-title">Copy title</button>
+  <label for="pt-desc">YouTube description</label>
+  <textarea id="pt-desc" rows="14"></textarea>
+  <button class="g" data-copy="pt-desc">Copy description</button>
+  <label for="pt-tags">YouTube tags (comma separated)</label>
+  <textarea id="pt-tags" rows="3"></textarea>
+  <button class="g" data-copy="pt-tags">Copy tags</button>
+  <label for="pt-short">Short caption (Instagram, Facebook and similar)</label>
+  <textarea id="pt-short" rows="7"></textarea>
+  <button class="g" data-copy="pt-short">Copy caption</button>
 </section>
 
 <div id="msg"></div>
@@ -336,7 +388,7 @@
 
   function pickTrack() {
     album = D.albums[+el('album').value]; track = album.tracks[+el('track').value];
-    closeEditor(); order = readOrder(); buildLines(); load(); fillAddSrc(); sel = 0; cur = Math.max(0, nextNullWord(0)); paintRows(); loadCover(); updateButtons();
+    closeEditor(); order = readOrder(); buildLines(); load(); fillAddSrc(); sel = 0; cur = Math.max(0, nextNullWord(0)); paintRows(); loadCover(); updateButtons(); writePost();
   }
 
   function loadCover() {
@@ -399,7 +451,7 @@
   function updateButtons() {
     var has = !!au.src && dur() > 0;
     ['play', 'b5', 'f5', 'stamp', 'undo', 'endnow', 'clear', 'm1', 'p1', 'loop'].forEach(function (id) { el(id).disabled = !has; });
-    el('seek').disabled = !has; el('demo').disabled = !track;
+    el('seek').disabled = !has; el('demo').disabled = !track; el('pvstart').disabled = el('pvend').disabled = !has;
     el('make').disabled = !(has && allSet()) || recording;
     el('stamp').disabled = !has || (mode === 'line' && allSet());
     el('autobtn').disabled = !has || !track || autoBusy;
@@ -683,6 +735,49 @@
   window.__lvTl = function () { return { start: tlStart, span: tlSpan, hits: tlHits, w: tl.width, peaks: !!peaks }; };
 
   // ---------------------------------------------------------------- drawing
+  // ---------------------------------------------------------------- post text
+  function lyricsBlock() {
+    var seen = {}, out = [], pos, tx;
+    for (pos = 0; pos < order.length; pos++) { tx = secText(pos).trim(); if (!tx || seen[tx]) continue; seen[tx] = true; out.push(tx); }
+    return out.join('\n\n');
+  }
+  function writePost() {
+    if (!track || !album || !D) return;
+    var band = D.band, yr = album.year, hashtags = (D.hashtags || []).join(' '), d = [], tags = [], short = [], links = [], site = D.site || '';
+    el('pt-title').value = track.name + ' (Lyric Video) - ' + band;
+    d.push('"' + track.name + '" from "' + album.title + '"' + (yr ? ' (' + yr + ')' : '') + ' by ' + band + '.');
+    if (album.smartUrl) links.push('Stream or buy: ' + album.smartUrl);
+    if (album.pageUrl) links.push('About the record: ' + album.pageUrl);
+    if (site) { links.push('Merch: ' + site + '/merch/'); links.push('Website: ' + site); }
+    if (links.length) d.push(links.join('\n'));
+    if (el('pt-lyr').checked) { d.push('Lyrics\n\n' + lyricsBlock()); }
+    var cred = []; if (D.credit) cred.push(D.credit); if (album.artCredit) cred.push('Album art: ' + album.artCredit);
+    if (cred.length) d.push(cred.join('\n'));
+    if (D.handle) d.push('Follow ' + D.handle);
+    if (hashtags) d.push(hashtags);
+    el('pt-desc').value = d.join('\n\n');
+    tags = [band, track.name, album.title, track.name + ' lyric video', 'lyric video', 'lyrics'];
+    (D.hashtags || []).forEach(function (h) { tags.push(h.replace(/^#/, '')); });
+    el('pt-tags').value = tags.filter(function (v, i) { return v && tags.indexOf(v) === i; }).join(', ');
+    short.push(track.name + ' - lyric video');
+    short.push('From "' + album.title + '"' + (yr ? ' (' + yr + ')' : '') + ' by ' + band + '.');
+    if (album.smartUrl) short.push('Stream or buy: ' + album.smartUrl);
+    else if (site) short.push(site);
+    if (D.handle) short.push(D.handle);
+    if (hashtags) short.push(hashtags);
+    el('pt-short').value = short.join('\n\n');
+  }
+  el('pt-lyr').onchange = writePost; el('pt-redo').onclick = writePost;
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-copy]'), function (b) {
+    b.onclick = function () {
+      var ta = el(b.getAttribute('data-copy')), label = b.textContent, ok = false;
+      ta.focus(); ta.select(); try { ta.setSelectionRange(0, ta.value.length); } catch (e) { }
+      try { ok = document.execCommand('copy'); } catch (e2) { }
+      if (!ok && navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(ta.value).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = label; }, 1500); }, function () { }); return; }
+      b.textContent = ok ? 'Copied' : 'Press and hold the text to copy'; setTimeout(function () { b.textContent = label; }, 1800);
+    };
+  });
+
   // ---------------------------------------------------------------- taps, then match them to lyrics
   // A "tap" is a spot in the song where a lyric line starts. A tap that has a lyric is the start
   // time of that line (W at the line's first word); a tap with no lyric left is kept in Mx.
@@ -876,6 +971,106 @@
     return Math.max(0.05, Math.min(0.6, m * 0.4));
   }
 
+  // ---------------------------------------------------------------- look and effects
+  var FX = { size: '1', font: 'fell', color: 'gold', footer: '1', shake: '0', shakemode: 'music', intro: 'fade', outro: 'fade', cta: '1', ctalen: '5', ctahead: 'Thanks for watching', ctasite: '1', ctamerch: '1', ctastream: '1', ctahandle: '1' };
+  try { var fx0 = JSON.parse(localStorage.getItem('lv:fx') || 'null'), fk; if (fx0) { for (fk in fx0) { if (FX.hasOwnProperty(fk)) FX[fk] = fx0[fk]; } } } catch (e) { }
+  function fxBind(key) {
+    var c = el('fx-' + key), isBox = c.type === 'checkbox';
+    if (isBox) c.checked = FX[key] === '1'; else c.value = FX[key];
+    c.addEventListener(isBox || c.tagName === 'SELECT' ? 'change' : 'input', function () {
+      FX[key] = isBox ? (c.checked ? '1' : '') : c.value;
+      try { localStorage.setItem('lv:fx', JSON.stringify(FX)); } catch (e1) { }
+      tlDirty = true;
+    });
+  }
+  Object.keys(FX).forEach(fxBind);
+  function fxFont(size) {
+    if (FX.font === 'bebas') return size + 'px "Bebas Neue", Impact, sans-serif';
+    if (FX.font === 'elite') return size + 'px "Special Elite", "Courier New", monospace';
+    if (FX.font === 'serif') return 'bold ' + size + 'px Georgia, serif';
+    return 'italic ' + size + 'px "IM Fell English", Georgia, serif';
+  }
+  function fxText(wd) { return FX.font === 'bebas' ? wd.toUpperCase() : wd; }
+  function fxHi() { return FX.color === 'white' ? '#ffffff' : (FX.color === 'coral' ? '#ff7a59' : '#e8b84b'); }
+  // How loud the song is, 25 times a second, 0 to 1 (a quick rise and a slower fall, so hits thump).
+  var loudSrc = null, loudEnv = null;
+  function loudness() {
+    var x = songSamples, hop = 640, n, r, i, j, v, sm, p95, e;
+    if (!x) return null;
+    if (loudSrc === x) return loudEnv;
+    n = Math.floor(x.length / hop); r = new Float32Array(n);
+    for (i = 0; i < n; i++) { v = 0; for (j = i * hop; j < i * hop + hop; j++) v += x[j] * x[j]; r[i] = Math.sqrt(v / hop); }
+    sm = Array.prototype.slice.call(r).sort(function (a, b) { return a - b; }); p95 = sm[Math.floor(n * 0.95)] || 0; if (p95 < 1e-5) p95 = 1e-5;
+    e = 0; for (i = 0; i < n; i++) { v = Math.min(1, r[i] / p95); e = Math.max(v, e * 0.82); r[i] = e; }
+    loudSrc = x; loudEnv = r; return r;
+  }
+  function shakeAt(t, h) {
+    var lvl = { '1': 0.004, '2': 0.009, '3': 0.018 }[FX.shake], amp, env, le, k;
+    if (!lvl) return null;
+    amp = lvl * h;
+    if (FX.shakemode === 'music') { le = loudness(); if (le) { k = Math.min(le.length - 1, Math.max(0, Math.floor(t * 25))); env = Math.pow(le[k] || 0, 1.6); } else env = 0.5; } else env = 0.7;
+    return { amp: amp, dx: amp * env * (Math.sin(t * 61.3) + 0.6 * Math.sin(t * 37.7 + 1.1)) / 1.6, dy: amp * env * (Math.sin(t * 53.9 + 2.0) + 0.6 * Math.sin(t * 29.3)) / 1.6, rot: lvl * 0.35 * env * Math.sin(t * 47.1) };
+  }
+  function ctaLen() { return parseFloat(FX.ctalen) || 5; }
+  function siteText(path) { return String(D.site || '').replace(/^https?:\/\//, '') + (path || ''); }
+  function ctaLines() {
+    var out = [];
+    if (D && D.site && FX.ctasite === '1') out.push(['Website', siteText('')]);
+    if (D && D.site && FX.ctamerch === '1') out.push(['Merch', siteText('/merch')]);
+    if (album && album.smartUrl && FX.ctastream === '1') out.push(['Stream or buy', album.smartUrl.replace(/^https?:\/\//, '')]);
+    if (D && D.handle && FX.ctahandle === '1') out.push(['Follow', D.handle]);
+    return out;
+  }
+  function ctaOn() { return FX.cta === '1' && !!track && (ctaLines().length > 0 || !!FX.ctahead); }
+  function drawCta(c, w, h, dt) {
+    drawBg(c, w, h);
+    var a = easeOut(dt / 0.6), s = h * 0.72, x = w * 0.083, y = h * 0.14, tx = w * 0.52, tw = w * 0.44, lines = ctaLines(), size = Math.round(h * 0.04), k, widest, top, ly, hs, hl, words, cur, tryl, rows;
+    c.save(); c.globalAlpha = a; c.translate(0, (1 - a) * h * 0.03);
+    if (cover) {
+      c.save(); c.shadowColor = 'rgba(0,0,0,0.7)'; c.shadowBlur = h * 0.04; c.drawImage(cover, x, y, s, s); c.restore();
+      c.strokeStyle = 'rgba(232,184,75,0.35)'; c.lineWidth = 2; c.strokeRect(x, y, s, s);
+    }
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic'; spaced(c, Math.round(h * 0.005) + 'px');
+    words = String(FX.ctahead || '').toUpperCase().split(' '); hs = Math.round(h * 0.11);
+    for (; hs > h * 0.04; hs -= 4) {
+      c.font = hs + 'px "Bebas Neue", Impact, sans-serif'; rows = []; cur = '';
+      for (k = 0; k < words.length; k++) { tryl = cur ? cur + ' ' + words[k] : words[k]; if (c.measureText(tryl).width > tw && cur) { rows.push(cur); cur = words[k]; } else cur = tryl; }
+      rows.push(cur);
+      if (rows.length <= 2 && rows.every(function (r) { return c.measureText(r).width <= tw; })) break;
+    }
+    spaced(c, '0px');
+    for (; size > h * 0.022; size -= 2) {
+      c.font = size + 'px "Special Elite", "Courier New", monospace'; widest = 0;
+      for (k = 0; k < lines.length; k++) widest = Math.max(widest, c.measureText(lines[k][1]).width);
+      if (widest <= tw) break;
+    }
+    hl = rows.length * hs * 0.98 + (lines.length ? h * 0.05 : 0) + lines.length * (size * 0.9 + size * 1.9);
+    top = h * 0.5 - hl / 2;
+    c.fillStyle = '#e8b84b'; c.font = hs + 'px "Bebas Neue", Impact, sans-serif'; spaced(c, Math.round(h * 0.005) + 'px');
+    for (k = 0; k < rows.length; k++) c.fillText(rows[k], tx, top + (k + 1) * hs * 0.98);
+    ly = top + rows.length * hs * 0.98 + h * 0.05;
+    for (k = 0; k < lines.length; k++) {
+      c.fillStyle = '#e8b84b'; c.font = Math.round(size * 0.9) + 'px "Bebas Neue", Impact, sans-serif'; spaced(c, Math.round(h * 0.004) + 'px');
+      c.fillText(lines[k][0].toUpperCase(), tx, ly + size * 0.9);
+      c.fillStyle = '#e8e0cc'; c.font = size + 'px "Special Elite", "Courier New", monospace'; spaced(c, '0px');
+      c.fillText(lines[k][1], tx, ly + size * 0.9 + size * 1.25);
+      ly += size * 0.9 + size * 1.9;
+    }
+    c.restore();
+  }
+  // In the preview, after the song ends the ending card runs on a clock of its own.
+  var endClock = null;
+  function previewT(t, total) {
+    if (!ctaOn() || !total || !au.src) { endClock = null; return t; }
+    if (au.ended || (au.paused && t >= total - 0.05)) {
+      if (endClock == null) endClock = performance.now();
+      return total + Math.min(ctaLen(), (performance.now() - endClock) / 1000) + 0.001;
+    }
+    endClock = null; return t;
+  }
+  el('pvstart').onclick = function () { cancelCountdown(); au.currentTime = 0; tlPlay(); };
+  el('pvend').onclick = function () { cancelCountdown(); au.currentTime = Math.max(0, dur() - 8); endClock = null; tlPlay(); };
+
   function drawBg(c, w, h) {
     c.fillStyle = '#0d0d0b'; c.fillRect(0, 0, w, h);
     if (blurC) { c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(blurC, 0, 0, w, h); }
@@ -887,11 +1082,11 @@
   function easeOut(u) { u = Math.max(0, Math.min(1, u)); return 1 - (1 - u) * (1 - u); }
   function drawLyric(c, w, h, si, t, T) {
     drawBg(c, w, h);
-    var lines = L.filter(function (l) { return l.st === si; }), maxW = w * 0.8, areaH = h * 0.66, size = Math.round(h * 0.078), i, k, widest, ln, lw, base = c.globalAlpha;
+    var lines = L.filter(function (l) { return l.st === si; }), mult = parseFloat(FX.size) || 1, maxW = w * (mult > 1.2 ? 0.9 : 0.8), areaH = h * 0.66, size = Math.round(h * 0.078 * mult), i, k, widest, ln, lw, base = c.globalAlpha, GOLD = fxHi();
     c.textBaseline = 'middle'; c.textAlign = 'left'; spaced(c, '0px');
     for (; size > h * 0.03; size -= 2) {
-      c.font = 'italic ' + size + 'px "IM Fell English", Georgia, serif';
-      widest = 0; for (i = 0; i < lines.length; i++) widest = Math.max(widest, c.measureText(lines[i].words.join(' ')).width);
+      c.font = fxFont(size);
+      widest = 0; for (i = 0; i < lines.length; i++) widest = Math.max(widest, c.measureText(fxText(lines[i].words.join(' '))).width);
       if (widest <= maxW && lines.length * size * 1.3 <= areaH) break;
     }
     var sp = c.measureText(' ').width, y0 = h * 0.07 + areaH / 2 - (lines.length - 1) * size * 1.3 / 2, latest = -1;
@@ -904,7 +1099,7 @@
     }
     for (i = 0; i < lines.length; i++) {
       ln = lines[i]; lw = 0;
-      for (k = 0; k < ln.words.length; k++) lw += c.measureText(ln.words[k]).width + (k ? sp : 0);
+      for (k = 0; k < ln.words.length; k++) lw += c.measureText(fxText(ln.words[k])).width + (k ? sp : 0);
       var x = w / 2 - lw / 2, y = y0 + i * size * 1.3;
       var la = 1;
       if (anim === 'line') {
@@ -912,7 +1107,7 @@
         la = (ls == null || t < ls) ? 0 : (i === latest ? Math.min(1, (t - ls) / 0.25) : 0.3);
       }
       for (k = 0; k < ln.words.length; k++) {
-        var txt = ln.words[k], ww = c.measureText(txt).width, s0 = T.s[ln.w0 + k], e0 = T.e[ln.w0 + k];
+        var txt = fxText(ln.words[k]), ww = c.measureText(txt).width, s0 = T.s[ln.w0 + k], e0 = T.e[ln.w0 + k];
         var started = s0 != null && t >= s0, done = s0 != null && t >= e0, p = done ? 1 : (started ? (t - s0) / Math.max(0.05, e0 - s0) : 0), u, g;
         if (anim === 'glow') {
           if (done) put(txt, x, y, ww, CREAM, 1, 0, 1, null);
@@ -940,6 +1135,7 @@
         x += ww + sp;
       }
     }
+    if (FX.footer !== '1') return;
     c.textAlign = 'center'; c.fillStyle = '#e8b84b'; c.font = Math.round(h * 0.037) + 'px "Bebas Neue", Impact, sans-serif'; spaced(c, Math.round(h * 0.006) + 'px');
     c.fillText((track.name + ' \u2014 ' + album.title).toUpperCase(), w / 2, h * 0.9);
     c.fillStyle = 'rgba(232,224,204,0.85)'; c.font = Math.round(h * 0.024) + 'px "Special Elite", "Courier New", monospace'; spaced(c, '0px');
@@ -975,14 +1171,20 @@
 
   function drawAt(c, w, h, t, total) {
     if (!track) return;
-    var list = scenes(total), f = fadeLen(list), i = 0, k, T = wordTimes(total);
+    if (total && t > total && ctaOn()) { drawCta(c, w, h, t - total); return; }
+    var list = scenes(total), f = fadeLen(list), i = 0, k, T = wordTimes(total), zoom = 1, black = 0, sk = shakeAt(t, h), q;
     if (c === pctx) lastT = T;
+    if (FX.intro !== 'none' && t < 1.4) { q = Math.max(0, Math.min(1, t / 1.4)); black = 1 - q; if (FX.intro === 'zoom') zoom *= 1 + 0.12 * (1 - easeOut(q)); }
+    if (FX.outro !== 'none' && total && t > total - 1.6) { q = Math.max(0, Math.min(1, (t - (total - 1.6)) / 1.6)); black = Math.max(black, q); if (FX.outro === 'zoom') zoom *= 1 + 0.08 * easeOut(q); }
     for (k = 0; k < list.length; k++) { if (list[k].at - (k > 0 ? f / 2 : 0) <= t) i = k; }
     var a = i === 0 ? 1 : Math.max(0, Math.min(1, (t - (list[i].at - f / 2)) / f));
     c.save(); c.globalAlpha = 1;
+    if (sk) zoom *= 1 + 2.4 * sk.amp / h;
+    if (zoom !== 1 || sk) { c.translate(w / 2 + (sk ? sk.dx : 0), h / 2 + (sk ? sk.dy : 0)); if (sk) c.rotate(sk.rot); c.scale(zoom, zoom); c.translate(-w / 2, -h / 2); }
     if (i > 0 && a < 1) { drawScene(c, w, h, list[i - 1], t, T); c.globalAlpha = a; }
     drawScene(c, w, h, list[i], t, T);
     c.restore();
+    if (black > 0.001) { c.save(); c.globalAlpha = 1; c.fillStyle = 'rgba(0,0,0,' + black.toFixed(3) + ')'; c.fillRect(0, 0, w, h); c.restore(); }
   }
 
   var pctx = cv.getContext('2d');
@@ -1007,7 +1209,7 @@
   // Overlay on the preview only (never on the recording): which section and line
   // you are tapping, the word to tap next, and the get-ready countdown.
   function drawGuide(c, t) {
-    if (!L.length) return;
+    if (!L.length || !el('oldtap').open) return; // the old tapping guide only shows while the old tapping tools are open
     var w = cv.width, h = cv.height, idx, li, ln, nl, text1, text2, playSt = null, i, warn = false, rem;
     if (mode === 'line') { nl = nextNullLine(); idx = nl < 0 ? null : L[nl].w0; } else idx = cur;
     c.save();
@@ -1062,7 +1264,7 @@
               if (t >= b0) au.currentTime = Math.max(0, a0 - 0.3);
             }
           }
-          drawAt(pctx, cv.width, cv.height, t, total);
+          drawAt(pctx, cv.width, cv.height, previewT(t, total), total);
           markNow(t); markMatch(t);
           el('tplay').textContent = el('play').textContent;
           if (tlDirty || !au.paused || tlDrag) { tlDirty = false; drawTl(); }
@@ -1123,7 +1325,7 @@
     if (navigator.wakeLock) { navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; }, function () { }); }
     cancelCountdown();
     au.pause(); au.playbackRate = 1; au.currentTime = 0; demoStart = null;
-    var started = false, finished = false;
+    var started = false, finished = false, extra = ctaOn() ? ctaLen() : 0, songEnded = false, endAt = 0;
 
     function done(ok, why) {
       if (finished) return; finished = true; au.playbackRate = parseFloat(el('speed').value) || 1;
@@ -1155,17 +1357,21 @@
 
     function tick() {
       if (finished) return;
-      var t = au.currentTime;
-      drawAt(c, w, h, t, total);
+      var t = au.currentTime, dt = t;
+      if (started && (au.ended || t >= total - 0.05)) {
+        if (!songEnded) { songEnded = true; endAt = performance.now(); }
+        if (extra > 0) dt = total + 0.001 + (performance.now() - endAt) / 1000;
+        if (extra <= 0 || dt >= total + extra) { drawAt(c, w, h, extra > 0 ? total + extra : t, total); setTimeout(function () { done(true); }, 300); return; }
+      }
+      drawAt(c, w, h, dt, total);
       el('prog').style.width = Math.min(100, t / total * 100) + '%';
-      el('time').textContent = fmt(t) + ' / ' + fmt(total);
-      if (started && (au.ended || t >= total - 0.05)) { setTimeout(function () { done(true); }, 300); return; }
+      el('time').textContent = fmt(Math.min(dt, total + extra)) + ' / ' + fmt(total + extra);
       requestAnimationFrame(tick);
     }
     drawAt(c, w, h, 0, total);
     try { rec.start(1000); } catch (e6) { done(false, 'Could not start recording: ' + e6.message); return; }
     var go = function () {
-      au.onended = function () { setTimeout(function () { done(true); }, 300); };
+      au.onended = function () { if (extra <= 0) setTimeout(function () { done(true); }, 300); };
       au.play().then(function () { started = true; requestAnimationFrame(tick); }, function (e4) { done(false, 'Could not play the song: ' + e4.message); });
     };
     setTimeout(go, 400);

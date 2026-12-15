@@ -17,6 +17,7 @@ const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'content', 'conf
 const merch = JSON.parse(fs.readFileSync(path.join(ROOT, 'merch.json'), 'utf8'));
 const music = JSON.parse(fs.readFileSync(path.join(ROOT, 'music.json'), 'utf8'));
 
+const SITE_URL = 'https://secondadamnewcreations.com';
 const slug = function (s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
 const problems = [];
 
@@ -33,7 +34,16 @@ music.albums.forEach(function (m) {
       .map(function (s) { return s.trim(); }).filter(Boolean);
     if (stanzas.length) tracks.push({ name: name, slug: slug(name), stanzas: stanzas });
   });
-  if (tracks.length) albums.push({ id: m.id, title: a.title, cover: a.cover, tracks: tracks });
+  if (tracks.length) {
+    // Facts for the end card and the post text. Each is left out when the data has none.
+    const rec = { id: m.id, title: a.title, cover: a.cover };
+    if (a.year) rec.year = a.year;
+    if (a.smartUrl) rec.smartUrl = a.smartUrl;
+    if (m.artCredit) rec.artCredit = m.artCredit;
+    rec.pageUrl = SITE_URL + '/music/' + m.id + '/';
+    rec.tracks = tracks;
+    albums.push(rec);
+  }
 });
 
 if (problems.length) {
@@ -41,7 +51,7 @@ if (problems.length) {
   process.exit(1);
 }
 
-const json = JSON.stringify({ band: cfg.bandName, albums: albums }, null, 1)
+const json = JSON.stringify({ band: cfg.bandName, site: SITE_URL, handle: cfg.handle || '', hashtags: cfg.hashtags || [], credit: cfg.credit || '', albums: albums }, null, 1)
   .replace(/[\u007f-\uffff]/g, function (c) { return '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4); }) + '\n';
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, json);

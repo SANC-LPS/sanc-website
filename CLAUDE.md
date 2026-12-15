@@ -31,7 +31,7 @@ Order matters. Each step depends on the one before it:
 |---|---|---|
 | `build-merch.js` | `merch.json`, `site.json`, `music.json` | `merch/index.html`, and stamps the `MERCH-STRIP`, `WATCH`, `FREE-SONG` and `TIP` blocks into `index.html` |
 | `build-music.js` | `music.json` + `merch.json` + `site.json` (tip link) | `music/<album-id>/index.html`, one page per album |
-| `build-lyricvideo.js` | `tools/content/lyrics/`, `merch.json`, `music.json` | `lyric-video/lyrics.json` (read by the unlisted `/lyric-video/` phone page) |
+| `build-lyricvideo.js` | `tools/content/lyrics/`, `merch.json`, `music.json`, `tools/content/config.json` | `lyric-video/lyrics.json` (read by the unlisted `/lyric-video/` phone page) |
 | `build-studio.js` | `merch.json`, `music.json`, `tools/content/config.json` | `studio/data.json` (read by the unlisted `/studio/` content page) |
 | `build-sitemap.js` | `music.json`, `blog-src/posts/`, files on disk | `sitemap.xml` |
 | Eleventy | `blog-src/` | `blog/` (gitignored — it is build output) |
@@ -167,7 +167,7 @@ Node.
   which lives only on Abe's laptop under `tools/lyric-video/work/` (gitignored).
 - **Phone lyric video page:** `/lyric-video/` (`lyric-video/index.html`). Unlisted: `noindex`,
   `X-Robots-Tag`, not in the sitemap, linked from nowhere. Abe picks a song file on his
-  phone, taps the big button as each word (default) or line starts while the song plays (step 2), then goes back through the taps and picks the right lyric for any that are wrong (step 3; later taps follow along; words light up across the line and single words can be retimed on the timeline), and the page records an MP4 in the browser; audio never
+  phone, taps the big button as each word (default) or line starts while the song plays (step 2), then goes back through the taps and picks the right lyric for any that are wrong (step 3; later taps follow along; words light up across the line and single words can be retimed on the timeline), and the page records an MP4 in the browser (step 5 sets text size, font, colour, shaky screen that follows the song's loudness, intro/outro fades and an ending card with the website, merch page, album stream link and Instagram name; step 7 writes the YouTube title, description, tags and a short caption to copy); audio never
   leaves the phone. It publishes the lyrics (`lyric-video/lyrics.json`, generated).
   **Automatic timing:** `lyric-video/align.js` (our code) decodes the song, runs Whisper in the
   browser, and matches what it heard to the known lyrics. It loads the vendored library in

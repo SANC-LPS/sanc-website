@@ -145,3 +145,20 @@ from the site and search engines are told to skip it).
 The page needs the lyrics, so `lyric-video/lyrics.json` (generated from
 `tools/content/lyrics/` by `build-lyricvideo.js`) is public. Recording quality depends on
 the phone's browser: iPhone Safari saves MP4, Android Chrome saves MP4 or WebM.
+
+## Look and effects, ending card and post text (phone page)
+
+Step 5 of `/lyric-video/` sets, for every video made on that phone (saved in `localStorage` `lv:fx`):
+text size, font and highlight colour; **shaky screen** (Light/Medium/Heavy, either steady or
+following the song's loudness, measured from the decoded song on the phone); **intro** and
+**outro** (fade, or fade with a slow zoom); and an optional **ending card** that is appended
+after the song (the video is that many seconds longer) with the website, the merch page, the
+album's stream/buy link and the Instagram name. Changes redraw the preview in step 4
+immediately; **Preview from the start** and **Preview the ending** play it.
+
+Every fact on the ending card and in the post text comes from the site's own data through
+`lyric-video/lyrics.json` (written by `build-lyricvideo.js`): site URL, album year, `smartUrl`
+(`merch.json`), art credit (`music.json`), the Instagram handle, hashtags and `credit` line
+(`tools/content/config.json`). A link that is not set is left out. Step 7 turns those into a
+YouTube title, description (with the lyrics, optional), tags, and a short caption, each with a
+Copy button.
