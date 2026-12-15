@@ -359,3 +359,26 @@ footer p {
   .post-video { margin: 1.6rem 0; }
   .post-transcript { margin-top: 2rem; }
 }
+
+/* --- Spotlight: newest post, top of the blog front page --- */
+.spotlight {
+  display: block; text-decoration: none; color: inherit;
+  border: 1px solid rgba(200,135,42,0.28); margin: 0 0 2.4rem;
+  background: rgba(13,13,11,0.35);
+}
+.spotlight:hover .spotlight-title { color: var(--gold); }
+.spotlight-img { display: block; width: 100%; height: auto; }
+.spotlight-body { padding: 1.6rem 1.8rem 1.8rem; }
+.spotlight-label, .spotlight-more {
+  display: inline-block; font-family: 'Special Elite', cursive; font-size: 0.55rem;
+  letter-spacing: 0.22em; text-transform: uppercase; color: var(--amber);
+}
+.spotlight-title {
+  font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700;
+  color: var(--parchment); margin: 0.6rem 0 0.6rem; line-height: 1.25; transition: color 0.3s;
+}
+.spotlight-more { margin-top: 1rem; }
+@media (max-width: 768px) {
+  .spotlight-body { padding: 1.2rem 1.2rem 1.4rem; }
+  .spotlight-title { font-size: 1.3rem; }
+}

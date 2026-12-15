@@ -19,7 +19,21 @@ description: New writing on theology, music and culture from Abram Germano of Se
       <a href="/blog/culture/">Culture</a>
     </div>
 
-    {%- set posts = collections.post | reverse %}
+    {%- set allPosts = collections.post | reverse %}
+    {%- if allPosts.length %}
+    {%- set latest = allPosts | first %}
+    {%- set posts = [] %}{%- for p in allPosts %}{% if not loop.first %}{% set _ = posts.push(p) %}{% endif %}{% endfor %}
+    <a class="spotlight" href="/blog{{ latest.url }}">
+      {%- if latest.data.image %}
+      <img class="spotlight-img" src="{{ latest.data.image }}" alt="" width="1200" height="628">
+      {%- endif %}
+      <div class="spotlight-body">
+        <span class="spotlight-label">Latest post</span>
+        <div class="spotlight-title">{{ latest.data.title }}</div>
+        <div class="post-excerpt">{{ latest.data.excerpt }}</div>
+        <span class="spotlight-more">Read the post</span>
+      </div>
+    </a>
     {%- if posts.length %}
     <div class="post-list">
       {%- for post in posts %}
@@ -37,6 +51,7 @@ description: New writing on theology, music and culture from Abram Germano of Se
       </a>
       {%- endfor %}
     </div>
+    {%- endif %}
     {%- else %}
     <p class="blog-empty">New posts coming soon.</p>
     {%- endif %}
