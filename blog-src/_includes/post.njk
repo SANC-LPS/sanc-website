@@ -7,6 +7,12 @@ layout: base.njk
 {%- set SITE_URL = "https://secondadamnewcreations.com" -%}
 {%- set PAGE_URL = SITE_URL + "/blog" + page.url -%}
 {%- set SHARE_TITLE = title -%}
+{#- Campaign tags on the links readers share, so traffic from each channel can
+    be told apart. The canonical URL stays clean (base.njk), so search engines
+    still see one page. -#}
+{%- set UTM_BASE = PAGE_URL + "?utm_medium=share&utm_campaign=blog&utm_source=" -%}
+{%- set RELATED = [] -%}
+{%- for p in collections.post | reverse -%}{%- if p.url != page.url and RELATED.length < 3 -%}{%- set _ = RELATED.push(p) -%}{%- endif -%}{%- endfor -%}
 {#- null unless `video` parses as a known provider. An unparseable value
     yields null here (and a build warning) so nothing is rendered. -#}
 {%- set VIDEO = video | videoEmbed -%}
@@ -43,16 +49,40 @@ layout: base.njk
     </details>
     {%- endif %}
 
+    <div class="post-cta">
+      <p class="post-cta-lead">Hear the music behind the writing.</p>
+      <div class="post-cta-links">
+        <a class="post-share-btn" href="/#music">Listen</a>
+        <a class="post-share-btn" href="/merch/">Merch</a>
+        <a class="post-share-btn" href="https://www.instagram.com/secondadam_nc" target="_blank" rel="noopener">Follow on Instagram</a>
+        <a class="post-share-btn" href="https://www.youtube.com/channel/UC_6oWltF9sMHT0SeILlD8kw" target="_blank" rel="noopener">YouTube</a>
+        {%- if tip %}
+        <a class="post-share-btn" href="{{ tip.url }}" target="_blank" rel="noopener">{{ tip.label }}</a>
+        {%- endif %}
+      </div>
+    </div>
+
     <!-- Instagram publishes no web share-intent URL, so it cannot get an
          explicit button. The native share sheet below covers it on phones:
          Instagram appears there alongside every other installed app. -->
     <div class="post-share">
       <span class="post-share-label">Share this</span>
-      <a class="post-share-btn" href="https://twitter.com/intent/tweet?url={{ PAGE_URL | urlencode }}&amp;text={{ SHARE_TITLE | urlencode }}" target="_blank" rel="noopener">X / Twitter</a>
-      <a class="post-share-btn" href="mailto:?subject={{ SHARE_TITLE | urlencode }}&amp;body={{ PAGE_URL | urlencode }}">Email</a>
-      <button class="post-share-btn" id="post-copy-link" type="button" data-url="{{ PAGE_URL }}">Copy Link</button>
-      <button class="post-share-btn" id="post-native-share" type="button" style="display:none;" data-url="{{ PAGE_URL }}" data-title="{{ SHARE_TITLE }}">Share&#8230;</button>
+      <a class="post-share-btn" href="https://twitter.com/intent/tweet?url={{ (UTM_BASE + "twitter") | urlencode }}&amp;text={{ SHARE_TITLE | urlencode }}" target="_blank" rel="noopener">X / Twitter</a>
+      <a class="post-share-btn" href="mailto:?subject={{ SHARE_TITLE | urlencode }}&amp;body={{ (UTM_BASE + "email") | urlencode }}">Email</a>
+      <button class="post-share-btn" id="post-copy-link" type="button" data-url="{{ UTM_BASE }}copy">Copy Link</button>
+      <button class="post-share-btn" id="post-native-share" type="button" style="display:none;" data-url="{{ UTM_BASE }}native" data-title="{{ SHARE_TITLE }}">Share&#8230;</button>
     </div>
+
+    {%- if RELATED.length %}
+    <div class="post-related">
+      <span class="post-share-label">More from the blog</span>
+      <ul>
+        {%- for p in RELATED %}
+        <li><a href="/blog{{ p.url }}">{{ p.data.title }}</a></li>
+        {%- endfor %}
+      </ul>
+    </div>
+    {%- endif %}
 
     <a class="post-back" href="/blog">&larr; All posts</a>
 

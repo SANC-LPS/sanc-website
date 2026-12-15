@@ -313,6 +313,26 @@ footer p {
   color: var(--gold);
 }
 
+.post-cta {
+  margin-top: 2.4rem; padding: 1.2rem 1.4rem;
+  border: 1px solid rgba(200,135,42,0.28);
+  background: rgba(200,135,42,0.06);
+}
+.post-cta-lead {
+  font-family: 'IM Fell English', serif; font-style: italic;
+  font-size: 1.15rem; color: var(--parchment); margin-bottom: 0.9rem;
+}
+.post-cta-links { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.post-related { margin-top: 2.4rem; }
+.post-related ul { list-style: none; margin-top: 0.6rem; }
+.post-related li { margin: 0.45rem 0; }
+.post-related a {
+  font-family: 'IM Fell English', serif; font-size: 1.05rem;
+  color: var(--gold); text-decoration: none;
+  border-bottom: 1px solid rgba(232,184,75,0.3);
+}
+.post-related a:hover { border-color: var(--gold); }
+
 .post-back {
   display: inline-block; margin-top: 3rem;
   font-family: 'Special Elite', cursive; font-size: 0.62rem;
