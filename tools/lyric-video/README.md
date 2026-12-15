@@ -114,6 +114,11 @@ from the site and search engines are told to skip it).
    It matches what it hears to your lyrics in order, so a misheard word does not lose its
    place; words it could not hear are spread between the ones it could, and lines that were
    mostly guessed are marked **check**. Then play it back and fix only what is off.
+   Under **Options** there is a second **Method**, **Exact fit**: instead of transcribing the
+   song, it takes your lyrics as given and finds where each letter fits in the sound
+   (forced alignment with a wav2vec2 model, about 95 MB the first time). It is very exact when
+   the voice is clear and can drift when the music drowns the voice; low-confidence lines are
+   marked **check**. Try both on a song and keep the one that lands closer.
    **Undo automatic timing** restores your earlier taps; **All words earlier/later 0.1s**
    moves everything at once. The song is listened to in pieces of about a minute and each piece is
    saved on the phone, so if the page reloads part way, the next run carries on from the last
