@@ -1,0 +1,41 @@
+{
+  "_README": "Draft cards for the studio 'Announcement' maker. Every fact is from the Biblical Indie Rock press release (Tim Robinson, published Nov 11, 2026). {link} in a caption is replaced by the Link field on the card.",
+  "cards": [
+    {
+      "id": "birtual-public",
+      "name": "BIRtual: public today",
+      "tag": "PUBLIC DEC 15",
+      "head": "The BIRtual Experience",
+      "sub": "A 3D listening room. Collect tapes of Biblical Indie Rock artists' music to unlock the game.",
+      "link": "play.biblicalindierock.com",
+      "caption": "The BIRtual Experience goes public today. It is a 3D environment where you collect tapes of Biblical Indie Rock artists' music, and the tapes unlock different elements of the game. Second Adam & the New Creations is one of the artists on the roster.\n\nPlay: {link} (paste in bio)\n\n#biblicalindierock #indierock #christianmusic"
+    },
+    {
+      "id": "birtual-tapes",
+      "name": "BIRtual: collect the tapes",
+      "tag": "BIRTUAL EXPERIENCE",
+      "head": "Collect the tapes",
+      "sub": "Each tape is music from a Biblical Indie Rock artist, and each one unlocks more of the game.",
+      "link": "play.biblicalindierock.com",
+      "caption": "Collect tapes of Biblical Indie Rock artists' music in the BIRtual Experience. The tapes unlock different elements of the game. Built by Tim Robinson of The Daytime Rivalry as a musical explorer modeled after Minecraft and GoldenEye on the Nintendo 64.\n\nPlay: {link} (paste in bio)\n\n#biblicalindierock #indierock #christianmusic"
+    },
+    {
+      "id": "birtual-roster",
+      "name": "BIRtual: we are on the roster",
+      "tag": "BIBLICAL INDIE ROCK",
+      "head": "We are on the roster",
+      "sub": "Second Adam & the New Creations is one of 15 artists in the Biblical Indie Rock collective.",
+      "link": "biblicalindierock.com",
+      "caption": "Second Adam & the New Creations is one of 15 artists in the Biblical Indie Rock collective. Meet the rest of the roster and play the new BIRtual Experience.\n\nSite: {link} (paste in bio)\n\n#biblicalindierock #indierock #christianmusic"
+    },
+    {
+      "id": "birtual-collective",
+      "name": "BIR: 15 artists, 9 states",
+      "tag": "BIBLICAL INDIE ROCK",
+      "head": "15 artists. 9 states.",
+      "sub": "The collective started in October 2024 with four artists. Now it has its own game.",
+      "link": "biblicalindierock.com",
+      "caption": "Biblical Indie Rock began in October 2024 with four artists. Today it is 15 artists across 9 states, with a new website and a game, the BIRtual Experience.\n\nSite: {link} (paste in bio)\n\n#biblicalindierock #indierock #christianmusic"
+    }
+  ]
+}
