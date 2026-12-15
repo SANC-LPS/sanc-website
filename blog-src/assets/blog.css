@@ -379,6 +379,13 @@ footer p {
 }
 .spotlight-more { margin-top: 1rem; }
 @media (max-width: 768px) {
-  .spotlight-body { padding: 1.2rem 1.2rem 1.4rem; }
-  .spotlight-title { font-size: 1.3rem; }
+  .spotlight { margin-bottom: 1.6rem; }
+  .spotlight-img { height: 110px; object-fit: cover; object-position: center 35%; }
+  .spotlight-body { padding: 1rem 1.1rem 1.1rem; }
+  .spotlight-title { font-size: 1.2rem; margin: 0.4rem 0; }
+  .spotlight .post-excerpt {
+    font-size: 0.82rem; line-height: 1.6;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .spotlight-more { margin-top: 0.6rem; }
 }
