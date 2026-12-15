@@ -120,8 +120,9 @@ from the site and search engines are told to skip it).
    the voice is clear and can drift when the music drowns the voice; low-confidence lines are
    marked **check**. Try both on a song and keep the one that lands closer.
    **Tap, then match (step 2 and 3 on the page):** press Play and tap the big button every
-   time a line starts, without worrying which line it is. Each tap becomes a row in step 3 that
-   shows its time and the lyric it was given (the next line in order). Tap a row to hear the
+   time the next word starts (or the next line: choose under **Each tap marks**; word is the
+   default). Each tap becomes a row in step 3 that
+   shows its time and the lyric it was given (the next word or line in order, shown highlighted). Tap a row to hear the
    song from there; change the lyric with the Earlier/Later buttons or the list (the later taps
    follow along unless that box is unticked), nudge it 0.1 s, add a tap at the playing spot, or
    delete it. Undo steps back. Taps with no lyric left show in red on the timeline.

@@ -167,7 +167,7 @@ Node.
   which lives only on Abe's laptop under `tools/lyric-video/work/` (gitignored).
 - **Phone lyric video page:** `/lyric-video/` (`lyric-video/index.html`). Unlisted: `noindex`,
   `X-Robots-Tag`, not in the sitemap, linked from nowhere. Abe picks a song file on his
-  phone, taps the big button as each line starts while the song plays (step 2), then goes back through the taps and picks the right lyric for any that are wrong (step 3; later taps follow along; words light up across the line and single words can be retimed on the timeline), and the page records an MP4 in the browser; audio never
+  phone, taps the big button as each word (default) or line starts while the song plays (step 2), then goes back through the taps and picks the right lyric for any that are wrong (step 3; later taps follow along; words light up across the line and single words can be retimed on the timeline), and the page records an MP4 in the browser; audio never
   leaves the phone. It publishes the lyrics (`lyric-video/lyrics.json`, generated).
   **Automatic timing:** `lyric-video/align.js` (our code) decodes the song, runs Whisper in the
   browser, and matches what it heard to the known lyrics. It loads the vendored library in
