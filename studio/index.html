@@ -21,7 +21,7 @@
   .tools a b { display: block; font: 1.3rem "Bebas Neue", Impact, sans-serif; letter-spacing: .06em; font-weight: 400; }
   .tools a span { font-size: .85rem; opacity: .8; }
   label { display: block; margin: .5rem 0 .2rem; font-size: .85rem; opacity: .85; }
-  select, textarea { width: 100%; background: var(--ink); color: var(--cream); border: 1px solid rgba(232,184,75,.5); padding: .7rem; font: inherit; min-height: 48px; }
+  input[type=text], select, textarea { width: 100%; background: var(--ink); color: var(--cream); border: 1px solid rgba(232,184,75,.5); padding: .7rem; font: inherit; min-height: 48px; }
   textarea { min-height: 7rem; font-size: .85rem; }
   button { background: var(--gold); color: var(--ink); border: 0; font: inherit; font-weight: 700; padding: .8rem 1rem; min-height: 48px; cursor: pointer; margin: .25rem .25rem .25rem 0; }
   button.g { background: #2a2a20; color: var(--cream); border: 1px solid rgba(232,184,75,.4); }
@@ -51,11 +51,18 @@
     <option value="track">Track card</option>
     <option value="merch">Merch post</option>
     <option value="lyric">Lyric card</option>
+    <option value="announce">Announcement (BIR / BIRtual)</option>
   </select>
   <label for="p1" id="l1">Album</label>
   <select id="p1"></select>
   <div id="w2" class="hide"><label for="p2">Track</label><select id="p2"></select></div>
   <div id="w3" class="hide"><label for="p3">Stanza</label><select id="p3"></select></div>
+  <div id="wA" class="hide">
+    <label for="a-tag">Top line</label><input type="text" id="a-tag">
+    <label for="a-head">Headline</label><input type="text" id="a-head">
+    <label for="a-sub">Sub line</label><textarea id="a-sub" style="min-height:4.5rem"></textarea>
+    <label for="a-link">Link line</label><input type="text" id="a-link">
+  </div>
   <label for="fmt">Shape</label>
   <select id="fmt">
     <option value="feed">Feed post (4:5)</option>
@@ -228,6 +235,15 @@
       b.push(small(W, p.status === 'coming-soon' ? 'COMING SOON' : (p.price || '')));
       b.push(band(W)); if (story && p.status !== 'coming-soon') b.push(cta(W));
       stack(W, H, b, 36);
+    } else if (spec.kind === 'announce') {
+      drawBg(W, H, null);
+      if (spec.tag) b.push(textBlock(W, { text: spec.tag.toUpperCase(), size: 44, family: BEB, color: '#e8e0cc', spacing: '9px' }));
+      b.push(textBlock(W, { text: spec.head.toUpperCase(), size: spec.head.length > 22 ? 120 : 150, family: BEB, color: '#e8b84b', lh: 0.95, spacing: '5px' }));
+      b.push(ruleBlock(W));
+      if (spec.sub) b.push(textBlock(W, { text: spec.sub, size: 52, family: FEL, italic: true, color: '#e8e0cc', lh: 1.3, maxW: 860 }));
+      if (spec.link) b.push(textBlock(W, { text: spec.link, size: 46, family: TYP, color: '#e8b84b', maxW: 900 }));
+      b.push(band(W));
+      stack(W, H, b, 44);
     } else {
       a = spec.album; tr = spec.track; text = spec.text; drawBg(W, H, cover);
       size = text.length > 220 ? 52 : text.length > 140 ? 62 : 76;
@@ -291,6 +307,12 @@
     var k = kind(), items;
     el('w2').className = (k === 'track' || k === 'lyric') ? '' : 'hide';
     el('w3').className = k === 'lyric' ? '' : 'hide';
+    el('wA').className = k === 'announce' ? '' : 'hide';
+    if (k === 'announce') {
+      el('l1').textContent = 'Draft';
+      fillSelect(el('p1'), AN.cards.map(function (x) { return { v: x.id, t: x.name }; }));
+      fillAnnounce(); return;
+    }
     if (k === 'merch') {
       el('l1').textContent = 'Product';
       items = D.products.map(function (p) { return { v: p.id, t: p.name + (p.status === 'coming-soon' ? ' (coming soon)' : '') }; });
@@ -311,6 +333,7 @@
   }
   function setupTracks() {
     var k = kind(), a;
+    if (k === 'announce') { fillAnnounce(); return; }
     if (k === 'track') {
       a = byId(D.albums, el('p1').value);
       fillSelect(el('p2'), (a ? a.tracks : []).map(function (t) { return { v: t, t: t }; }));
@@ -329,10 +352,26 @@
     render();
   }
 
+  var AN = { cards: [] };
+  function fillAnnounce() {
+    var x = byId(AN.cards, el('p1').value);
+    if (x) { el('a-tag').value = x.tag; el('a-head').value = x.head; el('a-sub').value = x.sub; el('a-link').value = x.link; }
+    render();
+  }
+  function renderAnnounce(fmt, my) {
+    var x = byId(AN.cards, el('p1').value), spec;
+    if (!x) return;
+    spec = { kind: 'announce', fmt: fmt, tag: el('a-tag').value, head: el('a-head').value, sub: el('a-sub').value, link: el('a-link').value };
+    lastName = 'announce-' + x.id + '-' + fmt;
+    showCaps([{ name: 'Caption', text: x.caption.split('{link}').join(spec.link) }]);
+    Promise.all(['italic 40px "IM Fell English"', '40px "Bebas Neue"', '40px "Special Elite"'].map(function (f) { return document.fonts.load(f); }))
+      .then(function () {}, function () {}).then(function () { if (my === token) drawCard(spec, null, null, function () {}); });
+  }
   var lastName = 'card';
   function render() {
     var k = kind(), fmt = el('fmt').value, my = ++token, spec = { kind: k, fmt: fmt }, a, coverSrc = null, prodSrc = null, caps = [];
     say('');
+    if (k === 'announce') { renderAnnounce(fmt, my); return; }
     if (k === 'merch') {
       spec.product = byId(D.products, el('p1').value); if (!spec.product) return;
       prodSrc = spec.product.image; caps = productCaps(spec.product); lastName = 'merch-' + spec.product.id;
@@ -385,12 +424,15 @@
   el('p2').onchange = function () { if (kind() === 'lyric') setupStanzas(); else render(); };
   el('p3').onchange = render;
   el('fmt').onchange = render;
+  ['a-tag', 'a-head', 'a-sub', 'a-link'].forEach(function (id) { el(id).oninput = render; });
 
   getJSON('data.json', function (d) {
     getJSON('/lyric-video/lyrics.json', function (l) {
-      if (!d) { say('Could not load studio/data.json.'); return; }
-      D = d; L = l || { albums: [] };
-      setupPickers();
+      getJSON('announce.json', function (an) {
+        if (!d) { say('Could not load studio/data.json.'); return; }
+        D = d; L = l || { albums: [] }; AN = an || { cards: [] };
+        setupPickers();
+      });
     });
   });
 }());
