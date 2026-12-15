@@ -420,7 +420,7 @@
     var f = this.files && this.files[0];
     if (!f) return;
     songFile = f; peaks = null; songSamples = null; tlUndo = []; tlDirty = true;
-    if (window.LVAlign && window.LVAlign.decode) { window.LVAlign.decode(f).then(function (x) { if (songFile !== f) return; songSamples = x; peaks = computePeaks(x); tlDirty = true; }, function () { }); }
+    if (window.LVAlign && window.LVAlign.decode) { window.LVAlign.decode(f).then(function (x) { if (songFile !== f) return; songSamples = x; peaks = computePeaks(x); tlDirty = true; setTimeout(function () { try { loudness(); } catch (e2) { } }, 50); }, function () { }); }
     if (audioBlobUrl) URL.revokeObjectURL(audioBlobUrl);
     audioBlobUrl = URL.createObjectURL(f);
     au.src = audioBlobUrl;
