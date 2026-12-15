@@ -179,7 +179,7 @@ Node.
   letter probabilities (`Xenova/wav2vec2-base-960h`) instead of transcribing.
 - **Studio page:** `/studio/` (`studio/index.html`). Unlisted like the lyric video page. A hub
   linking to the lyric video maker, plus a browser card maker (same cards and captions as
-  `tools/content.js`). The "Announcement" card kind reads editable drafts from `studio/announce.json` (currently four BIR / BIRtual drafts from the press release; headline, sub line and link are editable on the page). Every card kind lists separate copy boxes: Title, Description, Hashtags, Link for your bio, Alt text, then each full caption. Reads `studio/data.json` (generated) and `lyric-video/lyrics.json`.
+  `tools/content.js`). The "Announcement" card kind reads editable drafts from `studio/announce.json` (currently four BIR / BIRtual drafts from the press release; headline, sub line and link are editable on the page). The "Blog post card" kind makes a card for any post, read from `blog-src/posts/*.md` front matter by `build-studio.js` into `studio/data.json` (`posts`); its link carries `utm_source=instagram`. Every card kind lists separate copy boxes: Title, Description, Hashtags, Link for your bio, Alt text, then each full caption. Reads `studio/data.json` (generated) and `lyric-video/lyrics.json`.
   No password: the files are public. A login is ROADMAP item 13.
 - `admin/` is Decap CMS and is deliberately *not* blocked by `netlify.toml` —
   the browser fetches `/admin/config.yml`. It carries `noindex`.

@@ -17,6 +17,27 @@ const cfg = rd('tools/content/config.json');
 const merch = rd('merch.json');
 const music = rd('music.json');
 const problems = [];
+const SITE_URL = 'https://secondadamnewcreations.com';
+
+// Blog posts, newest first, from the front matter of blog-src/posts/*.md (the same
+// files Eleventy builds). gray-matter ships with Eleventy. A post with no title,
+// date or excerpt is a problem: a card made from it would have a blank in it.
+const matter = require('gray-matter');
+const postsDir = path.join(ROOT, 'blog-src', 'posts');
+const posts = [];
+fs.readdirSync(postsDir).filter(function (f) { return /\.md$/.test(f); }).forEach(function (f) {
+  const d = matter(fs.readFileSync(path.join(postsDir, f), 'utf8')).data || {};
+  const slug = f.replace(/\.md$/, '');
+  const when = d.date ? new Date(d.date) : null;
+  if (!d.title || !when || isNaN(when.getTime()) || !d.excerpt) { problems.push('post "' + slug + '" needs a title, a date and an excerpt'); return; }
+  posts.push({
+    slug: slug, title: String(d.title), date: when.toISOString(),
+    excerpt: String(d.excerpt).replace(/\s+/g, ' ').trim(),
+    tags: (d.tags || []).filter(function (t) { return t !== 'post'; }),
+    image: d.image || '', url: SITE_URL + '/blog/' + slug + '/'
+  });
+});
+posts.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
 
 const albums = [];
 music.albums.forEach(function (m) {
@@ -48,10 +69,10 @@ if (problems.length) {
 }
 
 const json = JSON.stringify({
-  band: cfg.bandName, handle: cfg.handle, cta: cfg.cta,
+  band: cfg.bandName, site: SITE_URL, handle: cfg.handle, cta: cfg.cta,
   hashtags: cfg.hashtags, merchHashtags: cfg.merchHashtags,
-  albums: albums, products: products
+  albums: albums, products: products, posts: posts
 }, null, 1).replace(/[\u007f-\uffff]/g, function (c) { return '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4); }) + '\n';
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, json);
-console.log('[studio] wrote studio/data.json -- ' + albums.length + ' album(s), ' + products.length + ' product(s)');
+console.log('[studio] wrote studio/data.json -- ' + albums.length + ' album(s), ' + products.length + ' product(s), ' + posts.length + ' post(s)');

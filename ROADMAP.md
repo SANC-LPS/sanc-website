@@ -267,8 +267,8 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   in either;
   (b) automatic posting from the Atom feed to social accounts (Facebook page,
   X, LinkedIn, Threads, Bluesky) through a feed-to-social service; (c) Instagram
-  and Facebook: a card per post from `/studio/` (a post card kind is a small
-  addition), posted by hand, because Instagram posting by feed needs a business
+  and Facebook: DONE (card side): `/studio/` has a Blog post card kind with
+  copy-ready fields and a tagged link; posting stays by hand, because Instagram posting by feed needs a business
   account and a paid tool; (d) republishing on Medium, Substack or similar with
   the canonical link pointing back to the site, so search credit stays here;
   (e) an email list fed from the Atom feed (needs a mailing service account);
