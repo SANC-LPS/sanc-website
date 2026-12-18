@@ -190,6 +190,14 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   `lyric-video/lyrics.json`) go behind the login. A login drawn in the page alone
   would not hide those files; the host or a function must check it before
   serving them.
+- **Progress (2026-12-18):** the existing Decap CMS at `/admin/` (GitHub sign-in)
+  now has a "Home page settings" collection for `site.json`: tip link, tip jar
+  sessions with audio upload to `site-audio/`, free song, newsletter and video.
+  Not yet checked in a browser against GitHub sign-in. Open decisions before
+  other artists get access: a GitHub login gives repo access, so non-Abe users
+  need `publish_mode: editorial_workflow` (changes arrive as pull requests Abe
+  merges) or a different sign-in; and the hamburger "Tools" menu for signed-in
+  users (links to `/admin/`, `/studio/`, `/lyric-video/`) is still to build.
 - **Agent work:** Set up the chosen sign-in and put `/studio/*` and
   `/lyric-video/*` behind it. Never store a password or key in the repo.
 - **Done when:** the pages ask for a login before showing anything, a signed-out
