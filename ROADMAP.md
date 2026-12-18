@@ -559,6 +559,12 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   switcher sits under the scene, and the tip button points to the selected
   artist's own link. SANC is the default artist. The `/admin/` "Home page
   settings" collection would gain the artist list.
+- **Two controls (Abe, 2026-12-18):** a listener picks which artist to hear
+  with the switcher under the scene; SANC is the artist shown and played first
+  by default. Behind it, the admin tools let Abe add, remove, reorder and hide
+  artists, choose who is the default, and edit each artist's banner, tip link
+  and sessions, without touching code. Whether an artist can manage their own
+  entry is a later choice that depends on the sign-in work in item 13.
 - **The money question (decision for Abe):** this changes an earlier decision
   (items 13 and 20: free, no fees, no payments through this site). The options:
   (a) **No commission.** Tips go straight to each artist's own PayPal, Venmo or
