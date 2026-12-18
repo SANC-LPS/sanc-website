@@ -365,6 +365,21 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   Same product types are priced differently with no pattern: live tees run
   $27.00, $28.50 and $29.00; posters $17.50 and $19.00; sticker sheets $7.00
   and $8.00. Retired products are not listed.
+- **Market comparison (read from the artists' own sites, 2026-12-18; before
+  shipping):** Sower: tees $15.00 (two), $20.00; trucker cap $15.00; CDs $10.00
+  and $6.99; vinyl $20.00 and $30.00. Descriptor (one product found): tee
+  $25.00. Neither sells posters, stickers or totes. SANC tees are $27.00 to
+  $29.00, above both.
+- **Direction (Abe, 2026-12-18):** price "middle of the road" against them.
+- **Proposed scheme (a proposal, not applied; `merch.json` stays unchanged
+  until Abe approves and the Etsy listings are edited, since prices must match
+  Etsy):** tees one price of **$22.50** (between Sower's $20 and Descriptor's
+  $25); dad hat stays $16.00 and CD stays $5.00 (already in their range);
+  posters one price of **$17.50** (the current lowest); sticker sheets and
+  stickers one price of **$7.00** (the current lowest); tote left at $26.00
+  until a comparison exists. Every price must still be checked against
+  Printful base cost, shipping and Etsy fees, which Claude does not have, so a
+  tee at $22.50 may leave too little per sale. Abe decides.
 - **Needs from Abe:** (a) the price he wants for each product type (tee,
   tote, poster, sticker sheet, hat, CD), or a rule such as "tees $X, everything
   else follows"; (b) the Printful base cost, shipping and Etsy fee for each
