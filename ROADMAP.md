@@ -654,7 +654,11 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   night with stage lighting. Which of these to build first is Abe's call.
 - **Performers:** a pick of 2 to 4 characters, lightly customisable (details
   not yet stated: which parts, such as hair, coat, hat, guitar, skin tone,
-  colours; Abe to say). Each performer must work in every scene.
+  colours; Abe to say). Each performer must work in every scene. **Indie rock
+  looks (Abe, 2026-12-18):** the characters are styled as different scene
+  types, for example a punk, a metalhead, a skater and an emo kid. Four
+  looks fit the "2 to 4" range; each stays gritty, readable at small size and
+  tasteful, with no real band names or logos on clothing.
 - **Who chooses:** each artist (and Abe for SANC) picks their scene and
   performer in the `/admin/` settings; listeners see that choice. With the
   guest-artist switcher (item 21), the scene and performer follow the selected
