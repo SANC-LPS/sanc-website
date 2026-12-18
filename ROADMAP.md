@@ -283,3 +283,102 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 - **Done when:** a new post can be published and then appears on each chosen
   channel with a link back to the site, with UTM tags, and Abe has confirmed it
   once for each channel.
+
+## 17. Merch pipeline: design to Etsy, automated
+
+- **Status:** BLOCKED
+- **Current setup (read from this repo, 2026-12-18):** `merch.json` holds 24
+  products: 18 live (7 tees, 5 stickers, 3 posters, 1 tote, 1 CD, 1 dad hat) and
+  6 retired (5 tees, 1 hat). Every live product has an `etsyUrl` and a display `price`; there is
+  no ID tying a product to a Printful or Etsy record. The merch page footer says
+  apparel is fulfilled through **Printful** print-on-demand, and the product
+  images are Printful mockups (`*-printful.webp`). So the store is Printful +
+  Etsy, **not Printify**; an earlier voice-call answer assumed Printify and was
+  wrong. Listings are made by hand in Printful/Etsy, then copied into
+  `merch.json` by hand. Not confirmed from the repo: whether the Etsy shop is
+  connected to Printful as a store integration, or listings were made another
+  way.
+- **Decision (Abe, 2026-12-18):** keep the current Printful + Etsy store. No
+  Shopify and no Spotify merch shelf (Spotify's merch tool appears to need a
+  Shopify store, which costs money; Abe will not pay for it). Wanted
+  automation: Claude pushes new products into **Printful as drafts**, Abe
+  approves them in Printful and pushes them to Etsy himself. Nothing is
+  published without him.
+- **Research so far (web search only, not verified against Printful's docs):**
+  Printful's v1 API lists `POST /store/products` (sync products). Sources
+  disagree on whether it can create products for an Etsy-connected store:
+  one says new sync products must start in the dashboard; another says the
+  create calls apply to a "Manual orders / API" platform store; v2 may lack
+  product management. Whether an API-created product reaches Etsy as a draft
+  is unconfirmed. First task is to settle this against developers.printful.com
+  and a test.
+- **Needs from Abe:** (a) confirm in the Printful dashboard (Stores) that Etsy
+  is connected; (b) a Printful API token entered through the environment's
+  secure credential form, never in chat or the repo; (c) approve adding
+  `api.printful.com` and `developers.printful.com` to the cloud allowlist
+  when asked; (d) design files for new products (full-resolution art lives on
+  his laptop).
+- **Agent work:** Research current Printful API and Etsy integration docs
+  (nothing here has been checked yet; do not assume endpoints or limits). Write
+  `tools/merch/README.md` describing the chosen flow. Add optional
+  `printfulProductId` style fields to `merch.json` only if the research shows
+  they are needed, and update `build-merch.js` to ignore them. A `merch:draft`
+  tool that, from a design file Abe supplies, produces the mockup, a copy
+  draft and a `merch.json` entry with `status: "coming-soon"`, an empty price
+  and an empty `etsyUrl`. No invented prices or URLs; no artist credit text on
+  printed merch; full-resolution art lives on Abe's laptop, so cloud sessions
+  work from mockups until he supplies files.
+- **Done when:** Abe has picked the level of automation, one new product has
+  gone from design to a live Etsy listing through the documented flow with
+  Abe's approval at each publish, its price in `merch.json` matches Etsy
+  exactly, and the build and `npm run check` pass.
+
+## 18. Merch pricing: one consistent, affordable scheme
+
+- **Status:** BLOCKED
+- **Goal (Abe, 2026-12-18):** unify all merch pricing into one system so no
+  product is expensive for people who enjoy the music. Affordable for fans is
+  the priority.
+- **Current live prices (read from `merch.json`, 2026-12-18):**
+
+  | id | type | price |
+  |---|---|---|
+  | sanc-dad-hat | hats | $16.00 |
+  | ate-cd | music | $5.00 |
+  | ate-poster | posters | $17.50 |
+  | gp-poster | posters | $17.50 |
+  | pp-poster | posters | $19.00 |
+  | ate-sticker-sheet | stickers | $7.00 |
+  | pp-sticker-sheet | stickers | $7.00 |
+  | bir-badge-sticker | stickers | $7.50 |
+  | bir-bumper-sticker | stickers | $7.50 |
+  | gp-sticker-sheet | stickers | $8.00 |
+  | ate-charcoal-tee | tees | $27.00 |
+  | gp-front-only-tee | tees | $27.00 |
+  | pp-lantern-tee | tees | $27.00 |
+  | ate-xerox-tee | tees | $28.50 |
+  | gp-halftone-tee | tees | $28.50 |
+  | pp-lantern-light-tee | tees | $28.50 |
+  | gp-cream-tee | tees | $29.00 |
+  | gp-black-tote | totes | $26.00 |
+
+  Same product types are priced differently with no pattern: live tees run
+  $27.00, $28.50 and $29.00; posters $17.50 and $19.00; sticker sheets $7.00
+  and $8.00. Retired products are not listed.
+- **Needs from Abe:** (a) the price he wants for each product type (tee,
+  tote, poster, sticker sheet, hat, CD), or a rule such as "tees $X, everything
+  else follows"; (b) the Printful base cost, shipping and Etsy fee for each
+  product (from his Printful and Etsy dashboards; Claude cannot see them and
+  must not guess), so a price is checked against what he keeps per sale; (c)
+  whether album-specific differences should stay or go.
+- **Agent work:** Build a one-page table in the summary of each product, its
+  current price, the proposed price and what Abe would keep after costs, once
+  (a) and (b) are supplied. Add a `pricing` section to `merch.json`'s README
+  comment describing the scheme. Update `price` in `merch.json` only for
+  products Abe approves. Prices must match the Etsy listings exactly, so list
+  every Etsy listing that needs editing by hand, with its URL; Claude cannot
+  change Etsy prices itself. Connect with item 17: new products drafted there
+  should take their price from this scheme (price left blank until set).
+- **Done when:** every live product's price follows the agreed scheme, each
+  matches its Etsy listing (Abe confirms), the build and `npm run check` pass,
+  and the summary lists every changed price old to new.
