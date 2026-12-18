@@ -463,16 +463,19 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   the tip button. When a session plays, the busker strums and taps his foot and
   three passers-by stop-toss gold coins into the case (about 2.5 s, 7 s and
   11.5 s in, each walker on its own loop). Playback loops: with several sessions
-  it plays them in turn and starts over, with one it repeats. It freezes on
-  pause, stays still with `prefers-reduced-motion`, and the passers-by are
-  hidden until the first play. Nothing plays on its own; it pauses when
-  scrolled out of view or the tab is hidden. Film grain is a CSS overlay
+  it plays them in turn and starts over, with one it repeats, and it keeps going
+  until the visitor pauses it or leaves the page (it does not pause on scroll
+  or tab change). It freezes on pause, stays still with
+  `prefers-reduced-motion`, and the passers-by are hidden until the first play.
+  Nothing plays on its own. Film grain is a CSS overlay
   (`site-img/tipjar-grain.png`), not an SVG filter. The old `sign` setting is
   gone (the new scene has no sign). Audio files go in `site-audio/`.
   Defaults (in `lib/tipjar.js`, editable in `site.json`): heading "Fresh from
-  the street corner", line "Tap the case to hear the newest acoustic take,
-  free. Tips are optional and help fund the next one.", button "Tip if you like
-  it". The "help fund the next one" claim is Abe's to confirm. Not tested on a
+  the street corner", line "Tap the case and you will be listening to
+  Second Adam & the New Creations, live and acoustic, coffee-shop style: songs
+  from the albums, new ones, a hymn now and then. It keeps playing until you stop
+  it or leave the site. Free, and tips are optional.", button "Tip if you like
+  it". The line lists what Abe described (album songs, covers, new songs, hymns, possibly spoken dialogue); he should confirm the wording. The earlier "help fund the next one" claim was dropped. Not tested on a
   real phone or with real audio.
 - **Still needed from Abe to switch it on:** the tip URL (`tip.url`), the
   session audio files with titles and dates, and approval or changes to the

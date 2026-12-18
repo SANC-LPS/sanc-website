@@ -901,9 +901,7 @@ function tipJarBlock(site) {
     "for(i=0;i<b.length;i++){(function(k){b[k].addEventListener('click',function(){pick(k,true);});})(i);}" +
     "a.addEventListener('play',function(){r.classList.add('playing');r.classList.add('played');c.setAttribute('aria-pressed','true');label();});" +
     "a.addEventListener('pause',function(){r.classList.remove('playing');c.setAttribute('aria-pressed','false');label();});" +
-    "a.addEventListener('ended',function(){pick((n+1)%b.length,true);});" +
-    "if('IntersectionObserver' in window){new IntersectionObserver(function(e){if(!e[0].isIntersecting&&!a.paused){a.pause();}},{threshold:0}).observe(r);}" +
-    "document.addEventListener('visibilitychange',function(){if(document.hidden&&!a.paused){a.pause();}});})();";
+    "a.addEventListener('ended',function(){pick((n+1)%b.length,true);});})();";
   return [
     '<section id="tip-jar" aria-labelledby="tip-jar-title">',
     '  <div class="tip-jar-inner">',
