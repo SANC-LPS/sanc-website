@@ -16,6 +16,7 @@ const path = require('path');
 const { imageSize } = require('./lib/image-size.js');
 const STREAM_SERVICES = require('./lib/stream-services.js');
 const { tipLink } = require('./lib/tip.js');
+const { tipJar } = require('./lib/tipjar.js');
 
 const ROOT = __dirname;
 const DATA = path.join(ROOT, 'merch.json');
@@ -878,11 +879,81 @@ function tipBlock(site) {
   return '<p><a href="' + esc(t.url) + '" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:none;">' + esc(t.label) + '</a></p>';
 }
 
+function tipJarBlock(site) {
+  const j = tipJar(site, ROOT);
+  if (!j) return '<!-- tip jar omitted: needs tip.url and at least one tipJar session in site.json -->';
+  const coin = function (x, y, c) {
+    return '<ellipse cx="' + x + '" cy="' + y + '" rx="10" ry="5" fill="' + c + '" stroke="#0d0d0b" stroke-width="1.5"/>';
+  };
+  const bodyShapes = function (extra) {
+    return '<ellipse cx="0" cy="-20" rx="38" ry="32"' + extra + '/>' +
+      '<ellipse cx="0" cy="-68" rx="27" ry="25"' + extra + '/>' +
+      '<rect x="-24" y="-62" width="48" height="26"' + extra + '/>';
+  };
+  const svg = [
+    '<svg viewBox="0 0 400 240" width="400" height="240" focusable="false" aria-hidden="true">',
+    '<line x1="10" y1="214" x2="390" y2="214" stroke="#e8b84b" stroke-opacity="0.35" stroke-width="2"/>',
+    '<rect x="60" y="26" width="190" height="104" rx="14" fill="#1a1a18" stroke="#e8e0cc" stroke-width="2.5"/>',
+    '<rect x="74" y="40" width="162" height="76" rx="8" fill="#2a2a26" stroke="#e8e0cc" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="5 5"/>',
+    '<polygon points="52,132 258,132 288,206 22,206" fill="#a8771f" stroke="#e8e0cc" stroke-width="2.5" stroke-linejoin="round"/>',
+    '<polygon points="70,142 240,142 262,196 48,196" fill="#8a5f14"/>',
+    coin(96, 176, '#e8b84b'), coin(140, 160, '#e8b84b'), coin(176, 182, '#f6dc95'), coin(212, 164, '#e8b84b'), coin(238, 184, '#e8b84b'),
+    '<g transform="translate(332 210) rotate(9)">',
+    '<rect x="-5" y="-190" width="10" height="112" fill="#e8e0cc" stroke="#0d0d0b" stroke-width="1.5"/>',
+    '<rect x="-9" y="-216" width="18" height="28" rx="3" fill="#e8b84b" stroke="#0d0d0b" stroke-width="1.5"/>',
+    '<g fill="#0d0d0b" stroke="#0d0d0b" stroke-width="5" stroke-linejoin="round">' + bodyShapes('') + '</g>',
+    '<g fill="#e8b84b">' + bodyShapes('') + '</g>',
+    '<circle cx="0" cy="-30" r="12" fill="#0d0d0b"/>',
+    '<rect x="-15" y="-2" width="30" height="5" rx="1" fill="#a8771f"/>',
+    '<line x1="-2" y1="-190" x2="-2" y2="-2" stroke="#0d0d0b" stroke-opacity="0.55" stroke-width="1"/>',
+    '<line x1="2" y1="-190" x2="2" y2="-2" stroke="#0d0d0b" stroke-opacity="0.55" stroke-width="1"/>',
+    '</g>',
+    '<g class="tip-jar-notes" fill="#e8b84b"><text x="262" y="40" font-size="26">&#9834;</text><text x="288" y="84" font-size="20">&#9835;</text></g>',
+    '</svg>'
+  ].join('');
+  const items = j.sessions.map(function (s, i) {
+    return '      <li><button type="button" class="tip-jar-item' + (i === 0 ? ' is-current' : '') +
+      '" data-src="' + esc(s.src) + '" data-title="' + esc(s.title) + '"><span class="tip-jar-item-title">' +
+      esc(s.title) + '</span> <span class="tip-jar-item-date">' + esc(s.pretty) + '</span></button></li>';
+  }).join('\n');
+  const first = j.newest;
+  const script = "(function(){var r=document.getElementById('tip-jar');if(!r)return;" +
+    "var a=r.querySelector('audio'),c=r.querySelector('.tip-jar-case'),t=r.querySelector('.tip-jar-now-title'),b=r.querySelectorAll('.tip-jar-item'),n=0,i;" +
+    "function label(){c.setAttribute('aria-label',(a.paused?'Play':'Pause')+' acoustic session: '+t.textContent);}" +
+    "function pick(k,go){n=k;a.src=b[k].getAttribute('data-src');t.textContent=b[k].getAttribute('data-title');" +
+    "for(i=0;i<b.length;i++){b[i].className=i===k?'tip-jar-item is-current':'tip-jar-item';}label();" +
+    "if(go){var p=a.play();if(p&&p.catch){p.catch(function(){});}}}" +
+    "c.addEventListener('click',function(){if(a.paused){var p=a.play();if(p&&p.catch){p.catch(function(){});}}else{a.pause();}});" +
+    "for(i=0;i<b.length;i++){(function(k){b[k].addEventListener('click',function(){pick(k,true);});})(i);}" +
+    "a.addEventListener('play',function(){r.className='playing';c.setAttribute('aria-pressed','true');label();});" +
+    "a.addEventListener('pause',function(){r.className='';c.setAttribute('aria-pressed','false');label();});" +
+    "a.addEventListener('ended',function(){if(n+1<b.length){pick(n+1,true);}});" +
+    "if('IntersectionObserver' in window){new IntersectionObserver(function(e){if(!e[0].isIntersecting&&!a.paused){a.pause();}},{threshold:0}).observe(r);}" +
+    "document.addEventListener('visibilitychange',function(){if(document.hidden&&!a.paused){a.pause();}});})();";
+  return [
+    '<section id="tip-jar" aria-labelledby="tip-jar-title">',
+    '  <div class="tip-jar-inner">',
+    '    <span class="section-label">Live acoustic sessions</span>',
+    '    <h2 class="section-title" id="tip-jar-title">' + esc(j.heading) + '</h2>',
+    '    <p class="tip-jar-line">' + esc(j.line) + '</p>',
+    '    <button type="button" class="tip-jar-case" aria-pressed="false" aria-label="Play acoustic session: ' + esc(first.title) + '">' + svg + '</button>',
+    '    <p class="tip-jar-now" aria-live="polite">Session: <span class="tip-jar-now-title">' + esc(first.title) + '</span></p>',
+    '    <p class="tip-jar-date">Last uploaded ' + esc(first.pretty) + '</p>',
+    j.sessions.length > 1 ? '    <ul class="tip-jar-list">\n' + items + '\n    </ul>' : '    <ul class="tip-jar-list" hidden>\n' + items + '\n    </ul>',
+    '    <audio controls preload="none" src="' + esc(first.src) + '"></audio>',
+    '    <a class="cta-btn cta-gold" href="' + esc(j.tip.url) + '" target="_blank" rel="noopener">' + esc(j.tip.label) + '</a>',
+    '  </div>',
+    '  <script>' + script + '</script>',
+    '</section>'
+  ].join('\n');
+}
+
 let home = fs.readFileSync(HOME, 'utf8');
 const BLOCKS = {
   'MERCH-STRIP': merchStrip(),
   'WATCH': watchBlock(site),
   'FREE-SONG': freeSongBlock(site),
+  'TIPJAR': tipJarBlock(site),
   'TIP': tipBlock(site)
 };
 const stamped = [];
