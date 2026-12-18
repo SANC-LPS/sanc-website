@@ -298,18 +298,26 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   `merch.json` by hand. Not confirmed from the repo: whether the Etsy shop is
   connected to Printful as a store integration, or listings were made another
   way.
-- **Needs from Abe:** (a) confirm Etsy is connected to Printful (Printful
-  dashboard, Stores) and that Printful is the only print provider; (b) decide
-  how far to automate: (1) Claude drafts mockups, product copy and a
-  ready-to-enter `merch.json` record, Abe creates the Printful/Etsy listing;
-  (2) Claude also pushes the design and product to Printful through its API,
-  leaving it unpublished for Abe to approve in Printful/Etsy; (3) fully
-  automatic publishing (not recommended: Etsy prices must match exactly, and
-  Abe approves every listing); (c) for 2 or 3, a Printful API token entered
-  through the environment's secure credential form, never pasted in chat or
-  committed, plus the host `api.printful.com` added to the cloud allowlist
-  (Abe approves that change). Etsy's own API is not needed if Printful
-  publishes to Etsy.
+- **Decision (Abe, 2026-12-18):** keep the current Printful + Etsy store. No
+  Shopify and no Spotify merch shelf (Spotify's merch tool appears to need a
+  Shopify store, which costs money; Abe will not pay for it). Wanted
+  automation: Claude pushes new products into **Printful as drafts**, Abe
+  approves them in Printful and pushes them to Etsy himself. Nothing is
+  published without him.
+- **Research so far (web search only, not verified against Printful's docs):**
+  Printful's v1 API lists `POST /store/products` (sync products). Sources
+  disagree on whether it can create products for an Etsy-connected store:
+  one says new sync products must start in the dashboard; another says the
+  create calls apply to a "Manual orders / API" platform store; v2 may lack
+  product management. Whether an API-created product reaches Etsy as a draft
+  is unconfirmed. First task is to settle this against developers.printful.com
+  and a test.
+- **Needs from Abe:** (a) confirm in the Printful dashboard (Stores) that Etsy
+  is connected; (b) a Printful API token entered through the environment's
+  secure credential form, never in chat or the repo; (c) approve adding
+  `api.printful.com` and `developers.printful.com` to the cloud allowlist
+  when asked; (d) design files for new products (full-resolution art lives on
+  his laptop).
 - **Agent work:** Research current Printful API and Etsy integration docs
   (nothing here has been checked yet; do not assume endpoints or limits). Write
   `tools/merch/README.md` describing the chosen flow. Add optional
