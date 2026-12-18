@@ -38,9 +38,9 @@
 {%- set OG_IMAGE_IS_FALLBACK = OG_IMAGE == OG_FALLBACK -%}
 
 <title>{% if SEO_TITLE %}{{ SEO_TITLE }}{% if SEO_SUFFIX %} &mdash; {{ SEO_SUFFIX }}{% endif %}{% else %}{{ SITE_NAME }}{% endif %}</title>
-<link rel="icon" href="/site-img/favicon.ico" sizes="48x48">
-<link rel="icon" href="/site-img/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" sizes="180x180" href="/site-img/apple-touch-icon.png">
+<link rel="icon" href="/site-img/favicon.ico?v=2" sizes="48x48">
+<link rel="icon" href="/site-img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="/site-img/apple-touch-icon.png?v=2">
 <link rel="manifest" href="/site-img/site.webmanifest">
 <meta name="description" content="{{ OG_DESC }}">
 <link rel="canonical" href="{{ PAGE_URL }}">
@@ -163,9 +163,12 @@
 <body>
 
 <nav>
-  <a class="nav-brand" href="/">
+  <a class="nav-brand" href="/" aria-label="Second Adam &amp; the New Creations, home">
+    <img class="nav-brand-mark" src="/site-img/sanc-mark.svg" alt="" width="50" height="43">
+    <span class="nav-brand-text">
     <span class="nav-brand-logo">SANC</span>
     <span class="nav-brand-full">Second Adam &amp; the New Creations</span>
+    </span>
   </a>
   <ul class="nav-links">
     <li><a href="/#music">Music</a></li>
