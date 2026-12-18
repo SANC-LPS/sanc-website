@@ -883,7 +883,7 @@ function tipBlock(site) {
 function tipJarBlock(site) {
   const j = tipJar(site, ROOT);
   if (!j) return '<!-- tip jar omitted: needs tip.url and at least one tipJar session in site.json -->';
-  const scene = tipJarScene(j.scene, { logo: '/site-img/sanc-mark-on-light.svg', look: j.performer });
+  const scene = tipJarScene(j.scene, { logo: '/site-img/sanc-mark-on-light.svg', look: j.performer, palette: j.palette });
   const svg = scene.svg, css = scene.css;
   const items = j.sessions.map(function (s, i) {
     return '      <li><button type="button" class="tip-jar-item' + (i === 0 ? ' is-current' : '') +

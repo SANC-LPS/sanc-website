@@ -690,8 +690,10 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   performers, a taller non-waving banner, patrons who get up at uneven times and
   toss a coin into a bucket by the stool, and little kids dancing and playing.
   `site.json` `tipJar.scene` and `tipJar.performer` choose them, with selects in
-  `/admin/`. Still to do: per-artist colour palettes, the guest-artist switcher
-  hookup (item 21), and a scene for the stained-glass open-mic stage if still wanted
+  `/admin/`. Colour palettes are built: `tipJar.palette` (`accent`, `paper`, `tint`)
+  recolours any scene, with `/admin/` fields; the palette is one site-wide setting
+  for now. Still to do: the guest-artist switcher hookup (item 21), so each artist
+  brings their own palette, and a scene for the stained-glass open-mic stage if still wanted
   (the church may cover it).
 - **Done when:** each listed scene renders with every performer, the choice is
   saved per artist, the default (street corner and today's busker) is

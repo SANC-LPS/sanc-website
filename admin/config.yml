@@ -64,6 +64,15 @@ collections:
               - {label: "Tip button text", name: "button", widget: "string", required: false, hint: "Empty = Tip if you like it"}
               - {label: "Scene", name: "scene", widget: "select", required: false, default: "street", options: [{label: "Street corner (default)", value: "street"}, {label: "Coffee shop", value: "coffee"}, {label: "Church", value: "church"}], hint: "The drawn room. Empty = street corner."}
               - {label: "Performer", name: "performer", widget: "select", required: false, default: "punk", options: [{label: "Punk", value: "punk"}, {label: "Emo", value: "emo"}, {label: "Skater", value: "skater"}, {label: "Metalhead", value: "metal"}], hint: "Who plays in the coffee shop and church. The street corner keeps its own busker."}
+              - label: "Colours"
+                name: "palette"
+                widget: "object"
+                required: false
+                hint: "Optional. Leave empty for the standard look. Colours must be written like #e8b84b."
+                fields:
+                  - {label: "Accent (replaces the gold)", name: "accent", widget: "string", required: false, hint: "For example #4ea1d3"}
+                  - {label: "Banner colour", name: "paper", widget: "string", required: false, hint: "Must be light enough for black lettering"}
+                  - {label: "Tint (colour wash over the whole picture)", name: "tint", widget: "string", required: false}
               - label: "Sessions"
                 name: "sessions"
                 widget: "list"

@@ -34,6 +34,9 @@
     "tipJar.scene  the drawn room: street (default), coffee or church. Empty = street.",
     "tipJar.performer   who plays in the coffee shop and church: punk (default), emo, skater or",
     "              metal. The street corner keeps its own busker. Any other value stops the build.",
+    "tipJar.palette  optional colours { accent, paper, tint }, each written #rrggbb. accent replaces the",
+    "              gold, paper is the banner colour (must stay light enough for black lettering),",
+    "              tint is a soft wash over the whole picture. Empty = the standard look.",
     "tipJar.sessions[]   { title, file, date } -- title is the song/session name, file is",
     "              the audio file NAME inside site-audio/ (.mp3 .m4a .ogg .wav), date is",
     "              YYYY-MM-DD. Newest date shows as 'Last uploaded'. A missing file, a bad",
@@ -53,6 +56,11 @@
     "button": "",
     "scene": "street",
     "performer": "punk",
+    "palette": {
+      "accent": "",
+      "paper": "",
+      "tint": ""
+    },
     "sessions": []
   },
   "newsletter": {
