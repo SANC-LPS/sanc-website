@@ -22,7 +22,17 @@
     "                 youtube-nocookie.com. Taken from the channel's public RSS",
     "                 feed (video.source) -- the build does NOT call the network,",
     "                 so refreshing this is a deliberate edit. Empty = no Watch",
-    "                 section. Re-read the feed and paste the first <yt:videoId>."
+    "                 section. Re-read the feed and paste the first <yt:videoId>.",
+    "",
+    "tipJar        the busker's guitar-case tip jar on the home page (above Connect).",
+    "              It is a front for tip.url, so it renders ONLY when tip.url is set",
+    "              AND tipJar.sessions has at least one entry; otherwise nothing renders.",
+    "tipJar.heading, tipJar.line   the section heading and the line under it (optional;",
+    "              empty = the defaults in lib/tipjar.js).",
+    "tipJar.sessions[]   { title, file, date } -- title is the song/session name, file is",
+    "              the audio file NAME inside site-audio/ (.mp3 .m4a .ogg .wav), date is",
+    "              YYYY-MM-DD. Newest date shows as 'Last uploaded'. A missing file, a bad",
+    "              date or a missing title stops the build."
   ],
   "freeSong": {
     "url": "",
@@ -31,6 +41,11 @@
   "tip": {
     "url": "",
     "label": ""
+  },
+  "tipJar": {
+    "heading": "",
+    "line": "",
+    "sessions": []
   },
   "newsletter": {
     "url": "",

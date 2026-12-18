@@ -417,7 +417,8 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 19. Busker's guitar-case tip jar with live acoustic sessions
 
-- **Status:** BLOCKED
+- **Status:** BLOCKED (SITE SIDE DONE: the tip jar is built and renders nothing
+  until Abe supplies the tip URL and at least one session; see "Built" below)
 - **Idea (Abe, 2026-12-18):** a custom tip jar for the site: a picture of an
   acoustic guitar with its case open on the street. In that area, a live
   acoustic session plays, with a call to action that jokes about tipping the
@@ -448,3 +449,17 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   session, the newest date shows, and the tip link is reachable; with either
   missing, nothing renders; render checks at 1440 and 375, and the build,
   `npm run check` and JSON-LD pass.
+- **Built (2026-12-18):** `lib/tipjar.js` validates `site.json` `tipJar`
+  (`heading`, `line`, `sessions: [ { title, file, date } ]`); `build-merch.js`
+  stamps a `TIPJAR` block into `index.html` above Connect. The block has an
+  inline guitar-and-open-case illustration (the case is the play button), the
+  session title, "Last uploaded <newest date>", a list of sessions when there
+  is more than one, a native audio control and the tip button. Audio files go
+  in `site-audio/` and are named in `file`. Nothing plays on its own; it pauses
+  when scrolled out of view or the tab is hidden. Chosen by Abe: audio files in
+  the site, home page above the footer. Default heading "The tip jar" and line
+  "Fresh from the street corner. Toss a coin for the next one." are drafts for
+  Abe to change in `site.json`.
+- **Still needed from Abe to switch it on:** the tip URL (`tip.url`), the
+  session audio files with titles and dates, and approval or changes to the
+  wording and the drawing.
