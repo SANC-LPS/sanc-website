@@ -888,9 +888,82 @@ function tipJarBlock(site) {
   const bodyShapes = function () {
     return '<ellipse cx="0" cy="-20" rx="38" ry="32"/><ellipse cx="0" cy="-68" rx="27" ry="25"/><rect x="-24" y="-62" width="48" height="26"/>';
   };
-  // Street corner at night: brick wall, a lamp, the open case on the pavement with a
-  // sign, the guitar leaning beside it. The sign is clamped to a fixed width so a
-  // longer line from site.json can never spill off the card.
+
+  // --- animation timing (seconds) -------------------------------------------
+  // Three passers-by cross behind the case on a 14 s loop. Each one tosses a coin
+  // when it is at x=150; the coin arcs into the case. Negative delays stagger them so
+  // the first toss lands about 3 s after the visitor taps play, then ~8 s, then ~11 s.
+  const DUR = 14, TOSS_X = 150, X0 = -60, X1 = 660, FLIGHT = 0.7, HOLD = 1.2;
+  const T_TOSS = (TOSS_X - X0) / (X1 - X0) * DUR;
+  const walkers = [
+    { n: 1, first: 3.0, fill: '#8c8777', land: [290, 348] },
+    { n: 2, first: 8.0, fill: '#e8e0cc', land: [330, 345] },
+    { n: 3, first: 11.0, fill: '#a8771f', land: [370, 349] }
+  ];
+  walkers.forEach(function (w) { w.delay = ((T_TOSS - w.first) % DUR + DUR) % DUR; });
+  const pc = function (t) { return (t / DUR * 100).toFixed(3) + '%'; };
+  const coinFrames = function (w) {
+    const x0 = TOSS_X + 12, y0 = 298, x1 = w.land[0], y1 = w.land[1];
+    const f = ['0%{opacity:0}', pc(T_TOSS - 0.02) + '{opacity:0;transform:translate(' + x0 + 'px,' + y0 + 'px)}'];
+    [0, 0.2, 0.4, 0.6, 0.8, 1].forEach(function (u) {
+      const x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u - 60 * 4 * u * (1 - u);
+      f.push(pc(T_TOSS + FLIGHT * u) + '{opacity:1;transform:translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px)}');
+    });
+    f.push(pc(T_TOSS + FLIGHT + HOLD) + '{opacity:1;transform:translate(' + x1 + 'px,' + y1 + 'px)}');
+    f.push(pc(T_TOSS + FLIGHT + HOLD + 0.15) + '{opacity:0}', '100%{opacity:0}');
+    return '@keyframes tj-c' + w.n + '{' + f.join('') + '}';
+  };
+  const css = [
+    '#tip-jar .tj-walker,#tip-jar .tj-coin{opacity:0}',
+    '#tip-jar.played .tj-walker{opacity:1}',
+    '@keyframes tj-walk{from{transform:translateX(' + X0 + 'px)}to{transform:translateX(' + X1 + 'px)}}',
+    '@keyframes tj-leg{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(22deg)}}',
+    '@keyframes tj-strum{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}',
+    '@keyframes tj-tap{0%,100%{transform:rotate(0)}50%{transform:rotate(-6deg)}}',
+    '@keyframes tj-bob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}',
+    '@keyframes tj-note{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}',
+    walkers.map(function (w) {
+      return coinFrames(w) +
+        '#tip-jar .tj-w' + w.n + '{animation:tj-walk ' + DUR + 's linear -' + w.delay.toFixed(2) + 's infinite}' +
+        '#tip-jar .tj-c' + w.n + '{animation:tj-c' + w.n + ' ' + DUR + 's linear -' + w.delay.toFixed(2) + 's infinite}';
+    }).join(''),
+    '#tip-jar .tj-legA{transform-box:fill-box;transform-origin:50% 0;animation:tj-leg .9s ease-in-out infinite}',
+    '#tip-jar .tj-legB{transform-box:fill-box;transform-origin:50% 0;animation:tj-leg .9s ease-in-out -.45s infinite}',
+    '#tip-jar .tj-strum{transform-origin:548px 290px;animation:tj-strum .5s ease-in-out infinite}',
+    '#tip-jar .tj-tap{transform-origin:498px 318px;animation:tj-tap .7s ease-in-out infinite}',
+    '#tip-jar .tj-head{transform-origin:543px 246px;animation:tj-bob 1.4s ease-in-out infinite}',
+    '#tip-jar .tj-note{animation:tj-note 2.4s ease-in-out infinite}',
+    '#tip-jar .tj-a{animation-play-state:paused}',
+    '#tip-jar.playing .tj-a{animation-play-state:running}',
+    '@media (prefers-reduced-motion:reduce){#tip-jar .tj-a{animation:none!important}#tip-jar .tj-walker,#tip-jar .tj-coin{display:none}}'
+  ].join('\n');
+
+  const walkerSvg = function (w) {
+    return '<g transform="translate(0 348)"><g class="tj-walker tj-a tj-w' + w.n + '" fill="' + w.fill + '" stroke="#0d0d0b" stroke-width="1.5">' +
+      '<rect class="tj-a tj-legA" x="-6" y="-40" width="5" height="40" rx="2"/><rect class="tj-a tj-legB" x="1" y="-40" width="5" height="40" rx="2"/>' +
+      '<rect x="-9" y="-76" width="18" height="40" rx="7"/><circle cx="0" cy="-86" r="8.5"/></g></g>';
+  };
+  // Busker: seated on a stool at the right, guitar on the lap, neck pointing at the case.
+  const busker = [
+    '<rect x="528" y="313" width="46" height="9" rx="3" fill="#a8771f" stroke="#0d0d0b" stroke-width="1.5"/>',
+    '<path d="M534 322L527 372M568 322L575 372M531 346H571" stroke="#e8e0cc" stroke-width="3" stroke-linecap="round"/>',
+    '<rect x="496" y="304" width="46" height="18" rx="7" fill="#6f6b5d" stroke="#0d0d0b" stroke-width="1.5"/>',
+    '<g class="tj-a tj-tap"><rect x="489" y="312" width="17" height="54" rx="7" fill="#6f6b5d" stroke="#0d0d0b" stroke-width="1.5"/>',
+    '<rect x="480" y="363" width="28" height="10" rx="4" fill="#0d0d0b" stroke="#e8e0cc" stroke-width="1.5"/></g>',
+    '<path d="M530 314L534 252Q543 246 553 252L557 314Z" fill="#e8b84b" stroke="#0d0d0b" stroke-width="1.5" stroke-linejoin="round"/>',
+    '<g class="tj-a tj-head"><circle cx="543" cy="233" r="11.5" fill="#e8e0cc" stroke="#0d0d0b" stroke-width="1.5"/>',
+    '<path d="M531 231A12.5 12.5 0 0 1 555 231Z" fill="#1a1a18" stroke="#e8e0cc" stroke-width="1.5"/></g>',
+    '<g transform="translate(534 322) rotate(-65) scale(.5)">',
+    '<rect x="-5" y="-190" width="10" height="112" fill="#e8e0cc" stroke="#0d0d0b" stroke-width="2"/>',
+    '<rect x="-9" y="-216" width="18" height="28" rx="3" fill="#e8b84b" stroke="#0d0d0b" stroke-width="2"/>',
+    '<g fill="#0d0d0b" stroke="#0d0d0b" stroke-width="7" stroke-linejoin="round">' + bodyShapes() + '</g>',
+    '<g fill="#e8b84b">' + bodyShapes() + '</g><circle cx="0" cy="-30" r="12" fill="#0d0d0b"/></g>',
+    '<path d="M538 258L468 284" stroke="#0d0d0b" stroke-width="11" stroke-linecap="round"/><path d="M538 258L468 284" stroke="#e8b84b" stroke-width="8" stroke-linecap="round"/>',
+    '<circle cx="464" cy="285" r="5" fill="#e8e0cc" stroke="#0d0d0b" stroke-width="1.5"/>',
+    '<g class="tj-a tj-strum"><path d="M548 258L552 288L528 300" fill="none" stroke="#0d0d0b" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>',
+    '<path d="M548 258L552 288L528 300" fill="none" stroke="#e8b84b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>',
+    '<circle cx="526" cy="301" r="5" fill="#e8e0cc" stroke="#0d0d0b" stroke-width="1.5"/></g>'
+  ].join('');
   const svg = [
     '<svg viewBox="0 30 600 360" width="600" height="360" focusable="false" aria-hidden="true">',
     '<defs><pattern id="tj-brick" width="80" height="76" patternUnits="userSpaceOnUse">',
@@ -901,20 +974,16 @@ function tipJarBlock(site) {
     '<rect x="70" y="86" width="50" height="40" rx="6" fill="#f6dc95" stroke="#e8e0cc" stroke-width="2"/>',
     '<path d="M62 86H128L95 62Z" fill="#1a1a18" stroke="#e8e0cc" stroke-width="2"/>',
     '<rect y="350" width="600" height="70" fill="#1a1a18"/><line x1="0" y1="350" x2="600" y2="350" stroke="#e8e0cc" stroke-opacity=".35" stroke-width="2"/>',
+    walkers.map(walkerSvg).join(''),
+    '<g transform="translate(-20 0)">',
     '<path d="M250 330L450 330L482 372L222 372Z" fill="#a8771f" stroke="#e8e0cc" stroke-width="3.5" stroke-linejoin="round"/>',
     '<path d="M262 338L438 338L460 362L240 362Z" fill="#8a5f14"/>',
     coin(290, 350, '#e8b84b'), coin(330, 346, '#f6dc95'), coin(372, 352, '#e8b84b'), coin(410, 347, '#f6dc95'), coin(350, 358, '#e8b84b'),
     '<g transform="rotate(-2 350 307)"><rect x="232" y="288" width="236" height="38" fill="#e8e0cc"/>',
-    '<text x="350" y="313" text-anchor="middle" font-family="\'Special Elite\', cursive" font-size="15" fill="#0d0d0b" textLength="212" lengthAdjust="spacingAndGlyphs">' + esc(j.sign) + '</text></g>',
-    '<g transform="translate(510 350) rotate(7) scale(.95)">',
-    '<rect x="-5" y="-190" width="10" height="112" fill="#e8e0cc" stroke="#0d0d0b" stroke-width="1.5"/>',
-    '<rect x="-9" y="-216" width="18" height="28" rx="3" fill="#e8b84b" stroke="#0d0d0b" stroke-width="1.5"/>',
-    '<g fill="#0d0d0b" stroke="#0d0d0b" stroke-width="5" stroke-linejoin="round">' + bodyShapes() + '</g>',
-    '<g fill="#e8b84b">' + bodyShapes() + '</g>',
-    '<circle cx="0" cy="-30" r="12" fill="#0d0d0b"/><rect x="-15" y="-2" width="30" height="5" rx="1" fill="#a8771f"/>',
-    '<line x1="-2" y1="-190" x2="-2" y2="-2" stroke="#0d0d0b" stroke-opacity=".55"/><line x1="2" y1="-190" x2="2" y2="-2" stroke="#0d0d0b" stroke-opacity=".55"/>',
-    '</g>',
-    '<g class="tip-jar-notes" fill="#e8b84b"><text x="430" y="190" font-size="30">&#9834;</text><text x="470" y="140" font-size="22">&#9835;</text></g>',
+    '<text x="350" y="313" text-anchor="middle" font-family="\'Special Elite\', cursive" font-size="15" fill="#0d0d0b" textLength="212" lengthAdjust="spacingAndGlyphs">' + esc(j.sign) + '</text></g></g>',
+    busker,
+    walkers.map(function (w) { return '<circle class="tj-coin tj-a tj-c' + w.n + '" cx="0" cy="0" r="5" fill="#e8b84b" stroke="#0d0d0b" stroke-width="1.5"/>'; }).join(''),
+    '<g class="tip-jar-notes" fill="#e8b84b"><text class="tj-a tj-note" x="420" y="236" font-size="28">&#9834;</text><text class="tj-a tj-note" x="452" y="200" font-size="22" style="animation-delay:-1.2s">&#9835;</text></g>',
     '</svg>'
   ].join('');
   const items = j.sessions.map(function (s, i) {
@@ -931,8 +1000,8 @@ function tipJarBlock(site) {
     "if(go){var p=a.play();if(p&&p.catch){p.catch(function(){});}}}" +
     "c.addEventListener('click',function(){if(a.paused){var p=a.play();if(p&&p.catch){p.catch(function(){});}}else{a.pause();}});" +
     "for(i=0;i<b.length;i++){(function(k){b[k].addEventListener('click',function(){pick(k,true);});})(i);}" +
-    "a.addEventListener('play',function(){r.className='playing';c.setAttribute('aria-pressed','true');label();});" +
-    "a.addEventListener('pause',function(){r.className='';c.setAttribute('aria-pressed','false');label();});" +
+    "a.addEventListener('play',function(){r.classList.add('playing');r.classList.add('played');c.setAttribute('aria-pressed','true');label();});" +
+    "a.addEventListener('pause',function(){r.classList.remove('playing');c.setAttribute('aria-pressed','false');label();});" +
     "a.addEventListener('ended',function(){if(n+1<b.length){pick(n+1,true);}});" +
     "if('IntersectionObserver' in window){new IntersectionObserver(function(e){if(!e[0].isIntersecting&&!a.paused){a.pause();}},{threshold:0}).observe(r);}" +
     "document.addEventListener('visibilitychange',function(){if(document.hidden&&!a.paused){a.pause();}});})();";
@@ -947,8 +1016,9 @@ function tipJarBlock(site) {
     '    <p class="tip-jar-date">Last uploaded ' + esc(first.pretty) + '</p>',
     j.sessions.length > 1 ? '    <ul class="tip-jar-list">\n' + items + '\n    </ul>' : '    <ul class="tip-jar-list" hidden>\n' + items + '\n    </ul>',
     '    <audio controls preload="none" src="' + esc(first.src) + '"></audio>',
-    '    <a class="cta-btn cta-gold" href="' + esc(j.tip.url) + '" target="_blank" rel="noopener">' + esc(j.tip.label) + '</a>',
+    '    <a class="cta-btn cta-gold" href="' + esc(j.tip.url) + '" target="_blank" rel="noopener">' + esc(j.button) + '</a>',
     '  </div>',
+    '  <style>' + css + '</style>',
     '  <script>' + script + '</script>',
     '</section>'
   ].join('\n');
