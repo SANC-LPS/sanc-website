@@ -591,11 +591,24 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
      before anyone is added, with the hosting option set out plainly.
 - **Payment system (Abe, 2026-12-18):** Abe will set up the payment system that
   can support this (tips that are split between artist and host). Account
-  opening and identity checks are his to do; I cannot do them. Before choosing
-  a service the fees, payout rules and who may receive payments must be read
-  from the service's own current pages, not assumed. The site side (switcher,
-  per-artist tip button wired to the payment service) is built after he picks
-  one.
+  opening and identity checks are his to do; I cannot do them.
+- **Stripe Connect research (2026-12-18, from search summaries of Stripe's own
+  pages; I could not open Stripe's site from this environment, so verify each
+  figure on the live pages):** no setup fee; standard US card fee 2.9% + $0.30
+  per payment; Connect platform fees are quoted two different ways in two
+  Stripe pages ($2 per monthly active account plus either 0.25% + 25 cents or
+  0.25% of payout volume + $0.25 per payout) and none apply if Stripe sets
+  pricing for the users; who bears Stripe's fees depends on the charge type;
+  refunds do not automatically return the host's 10%; disputes are debited from
+  the platform first; for Express accounts the platform files 1099 forms.
+  **Key risk:** Stripe's rules say a tip must be for a service already provided,
+  donations may not be taken on someone else's behalf, and crowdfunding and
+  peer-to-peer money transmission are restricted. A site that collects tips for
+  other artists and keeps 10% may need Stripe's approval or a different
+  structure: get Stripe's and the lawyer's answer in writing before building.
+  **Small tips:** the fixed 30 cents makes the host's 10% smaller than the fee
+  on tips under about $5, so the terms need a rule for who bears fees or a
+  minimum tip. Details, a worked table and sources are in the draft terms.
 - **What these terms imply (flagged, not decided):** a 10% share needs the tip
   to be split, so it means the "automatic split" option below (Abe has now said
   he will set up a payment system for it). Software that is free only if the
