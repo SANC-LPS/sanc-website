@@ -642,3 +642,37 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   switch together with the change-over animation, each artist's tip link is only ever shown with that artist,
   a single-artist setup looks and behaves as today, and the build and
   `npm run check` pass.
+
+## 22. Tip jar scenes and performer characters
+
+- **Idea (Abe, 2026-12-18):** more than one scene to choose from, for Abe and
+  for each hosted artist, in the same gritty animated look as the street
+  corner (a looping, GIF-style drawn scene, same themes, imagery and feel),
+  plus a choice of performer so it is not the same character every time.
+- **Scenes to design (Abe's suggestions, not yet chosen):** (1) the existing
+  street corner; (2) a gritty coffee shop; (3) a church stage or open-mic
+  night with stage lighting. Which of these to build first is Abe's call.
+- **Performers:** a pick of 2 to 4 characters, lightly customisable (details
+  not yet stated: which parts, such as hair, coat, hat, guitar, skin tone,
+  colours; Abe to say). Each performer must work in every scene.
+- **Who chooses:** each artist (and Abe for SANC) picks their scene and
+  performer in the `/admin/` settings; listeners see that choice. With the
+  guest-artist switcher (item 21), the scene and performer follow the selected
+  artist, so a change of artist can also change the room.
+- **Constraints carried over:** same brand colours, no rain or umbrellas for
+  the street scene, `prefers-reduced-motion` turns animation off, ES5
+  ASCII-only site script, nothing heavy on page load, and no artist credit
+  text on anything printed. Lighting and colour must keep the banner
+  readable.
+- **Open questions for Abe:** which scenes and in what order; how many
+  characters and what can be customised; whether a guest artist may upload
+  their own logo or banner into each scene (needs their written yes, item 21);
+  whether any scene should show other people watching or tossing coins, as the
+  street corner does.
+- **Agent work:** after the answers, split `lib/tipjar-scene.js` into a scene
+  and performer module with a shared interface, draw each scene and character,
+  add scene and performer settings to `site.json` and `/admin/`, validate them
+  in `lib/tipjar.js`, and preview each combination at 1440 and 375 wide.
+- **Done when:** each listed scene renders with every performer, the choice is
+  saved per artist, the default (street corner and today's busker) is
+  unchanged when nothing is chosen, and the build and `npm run check` pass.
