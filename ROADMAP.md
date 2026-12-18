@@ -607,11 +607,14 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 - **What the voluntary 10% implies (flagged, not decided):** the host cannot
   see how much an artist is tipped, because tips go direct. The monthly
   give-back therefore relies on the artist reporting their own total (a small
-  monthly note or a "tip report" from the artist's side). Open question for
-  Abe: do adopters of the software still have to host other artists, or only
-  SANC's 10% suggestion applies? Software that is free "if you accept these
-  terms" is a custom licence, so the wording still needs a lawyer or
-  accountant; I cannot give legal or tax advice.
+  monthly note or a "tip report" from the artist's side). **Decided by Abe,
+  2026-12-18: a light condition of using the software** is that the site keeps
+  the artist switcher turned on, so listeners can pick other Biblical indie
+  rock artists; the host's own music still plays first by default. Open
+  detail: whether a host may decline a particular artist, and on what
+  standards. Software that is free "if you accept these terms" is a custom
+  licence, so the wording still needs a lawyer or accountant; I cannot give
+  legal or tax advice.
 - **The money question (decided by Abe, 2026-12-18):** option (b), **voluntary
   give-back**: tips go straight to each artist's own link, with an
   honour-system suggestion of 10% to the host each month, settled outside the
