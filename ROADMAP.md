@@ -577,6 +577,26 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   needs a figure (the same busker figure with a different look, or one Abe
   approves per artist), so the look of guest figures is a decision for Abe and
   the artist.
+- **Proposed terms (Abe, 2026-12-18; to be written up before any artist is
+  added, not yet drafted or reviewed):**
+  1. *Guest artists on the SANC site:* a 10% fee. Of each tip, 90% goes to the
+     artist and 10% to Abe, because it was hosted on his site.
+  2. *Other sites adopting the tip jar (item 20):* the software is free to use,
+     but with a reciprocal agreement: the adopter agrees to host other Biblical
+     indie rock artists on their site, with listeners able to switch between
+     them, and to pay out 10% of tips. **Abe's sentence was cut off here:** it
+     is not yet clear who that 10% goes to (the guest artists' share, the
+     original author, or something else). To confirm with Abe; not assumed.
+  3. *Written terms first:* every artist or site agrees to the written terms
+     before being added.
+- **What these terms imply (flagged, not decided):** a 10% share needs the tip
+  to be split, so it points to the "automatic split" option below (or an
+  honour-system payout, which relies on trust). Software that is free only if
+  the user accepts conditions is a custom licence, not a standard open-source
+  one, so the wording needs a lawyer. The terms should also say how and when
+  payouts happen, what happens on a refund or chargeback, and what an artist
+  can see about their tips. I cannot give legal or tax advice; Abe should get
+  the terms reviewed by an accountant or lawyer before using them.
 - **The money question (decision for Abe):** this changes an earlier decision
   (items 13 and 20: free, no fees, no payments through this site). The options:
   (a) **No commission.** Tips go straight to each artist's own PayPal, Venmo or
