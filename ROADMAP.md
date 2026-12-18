@@ -540,3 +540,92 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   tip link with no SANC wording, someone following only the artist guide can get
   it working, SANC's own jar is unchanged, and the build and `npm run check`
   pass.
+
+## 21. Guest artists on the SANC street corner
+
+- **Status:** BLOCKED (depends on item 19 going live; decisions below are Abe's)
+- **Idea (Abe, 2026-12-18):** invite Biblical indie rock artists (Sower was the
+  example) to play on the SANC site. The scene's banner changes to the guest
+  artist, the music is that artist's live acoustic or raw audio, listeners can
+  switch between the artists who signed up, and they can tip the artist they
+  are hearing, on the SANC site. Abe expects the artists to welcome the extra
+  promotion, and floated the idea that an artist who is tipped through the SANC
+  site might agree to share a small percentage back, because the tip happened
+  on his site. It could work the other way too when SANC is a guest elsewhere
+  (item 20).
+- **How it would look (not built, not approved):** the tip jar's settings become
+  a list of artists. Each has a name, a banner logo, a tip link and its own
+  sessions. The scene shows the selected artist on the banner, an artist
+  switcher sits under the scene, and the tip button points to the selected
+  artist's own link. SANC is the default artist. The `/admin/` "Home page
+  settings" collection would gain the artist list.
+- **Two controls (Abe, 2026-12-18):** a listener picks which artist to hear
+  with the switcher under the scene; SANC is the artist shown and played first
+  by default. Behind it, the admin tools let Abe add, remove, reorder and hide
+  artists, choose who is the default, and edit each artist's banner, tip link
+  and sessions, without touching code. Whether an artist can manage their own
+  entry is a later choice that depends on the sign-in work in item 13.
+- **Artist change animation (Abe, 2026-12-18):** when a listener switches
+  artist, the scene plays a short change-over: the busker stands up from his
+  chair, picks up his guitar and takes a bow to say thanks for listening, then
+  walks off; the next artist walks in, sits on the chair, opens their guitar
+  and starts to play, and the banner and music change with them. Notes for the
+  build: keep it to a few seconds so the listener is not kept waiting; fade the
+  old track out as he bows and start the new one when the new artist plays;
+  with `prefers-reduced-motion` skip the walking and swap straight away; the
+  switcher is disabled or queued while a change-over is running; and each guest
+  needs a figure (the same busker figure with a different look, or one Abe
+  approves per artist), so the look of guest figures is a decision for Abe and
+  the artist.
+- **Proposed terms (Abe, 2026-12-18; to be written up before any artist is
+  added; a first draft for review exists outside the repo because the repo is
+  public):** one reciprocal rule, **whoever hosts keeps 10%** of a tip, and the
+  artist who is tipped keeps 90%.
+  1. *Guest artist on the SANC site:* the artist keeps 90% of any tip; 10% goes
+     to Abe for hosting it on his site.
+  2. *Another site using the tip jar software (item 20):* the software is free
+     and there is **no creator fee** to Abe. If a SANC song is tipped on that
+     site, 90% goes to Abe and 10% to the hosting site. The same host-keeps-10%
+     rule applies to any guest artists they host.
+  3. *Clear and up front:* the terms are shown and agreed at first sign-up,
+     before anyone is added, with the hosting option set out plainly.
+- **Payment system (Abe, 2026-12-18):** Abe will set up the payment system that
+  can support this (tips that are split between artist and host). Account
+  opening and identity checks are his to do; I cannot do them. Before choosing
+  a service the fees, payout rules and who may receive payments must be read
+  from the service's own current pages, not assumed. The site side (switcher,
+  per-artist tip button wired to the payment service) is built after he picks
+  one.
+- **What these terms imply (flagged, not decided):** a 10% share needs the tip
+  to be split, so it means the "automatic split" option below (Abe has now said
+  he will set up a payment system for it). Software that is free only if the
+  user accepts conditions is a custom licence, not a standard open-source one,
+  so the wording needs a lawyer. The terms should also say how and when
+  payouts happen, what happens on a refund or chargeback, and what an artist
+  can see about their tips. I cannot give legal or tax advice; Abe should get
+  the terms reviewed by an accountant or lawyer before using them.
+- **The money question (decision for Abe):** this changes an earlier decision
+  (items 13 and 20: free, no fees, no payments through this site). The options:
+  (a) **No commission.** Tips go straight to each artist's own PayPal, Venmo or
+  other link; nothing passes through SANC. Simplest, and no money is handled.
+  Artists get promotion, SANC gets a richer page. (b) **Voluntary give-back.**
+  Same as (a), with an honour-system agreement between Abe and each artist,
+  settled outside the site. (c) **Automatic split.** Tips pass through a
+  payment service that can split a payment, so a percentage reaches Abe. That
+  means SANC is handling other people's money: it needs a payments account, a
+  written agreement with each artist, and a check on tax and legal duties
+  (ask an accountant or lawyer; I cannot advise on that), and the service's
+  fees must be read from its own current pricing, never assumed. A plain
+  PayPal.me or Venmo link cannot split a tip.
+- **Also needed from Abe:** a written yes from each guest artist to host their
+  audio, name and logo (they own their music); who may sign up (invite only is
+  the safer start); how guest audio gets onto the site (the artist sends files
+  to Abe, or uploads through the admin tools once item 13 gives them access);
+  and what happens when an artist leaves (their files and tips link come down).
+- **Agent work:** after the decision, build the artist list and switcher, make
+  the banner and tip link follow the selected artist, extend the `/admin/`
+  settings, and keep SANC's own jar unchanged when only SANC is listed.
+- **Done when:** with two artists listed, the banner, sessions and tip button
+  switch together with the change-over animation, each artist's tip link is only ever shown with that artist,
+  a single-artist setup looks and behaves as today, and the build and
+  `npm run check` pass.
