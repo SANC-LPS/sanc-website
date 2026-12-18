@@ -611,10 +611,11 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   2026-12-18: a light condition of using the software** is that the site keeps
   the artist switcher turned on, so listeners can pick other Biblical indie
   rock artists; the host's own music still plays first by default. **Open to
-  every Biblical indie rock artist by default (Abe, 2026-12-18): no host
-  declines or excludes an artist.** Still needed: a way to say who counts as a
-  Biblical indie rock artist, and each artist's own written yes before their
-  music is hosted (they own it). Software that is free "if you accept these terms" is a custom
+  every Biblical indie rock artist in the collective by default (Abe,
+  2026-12-18): being part of the collective is the condition, and no host
+  declines or excludes a member.** Still needed: how membership of the
+  collective is defined and checked (not yet stated, so not assumed), and each
+  artist's own written yes before their music is hosted (they own it). Software that is free "if you accept these terms" is a custom
   licence, so the wording still needs a lawyer or accountant; I cannot give
   legal or tax advice.
 - **The money question (decided by Abe, 2026-12-18):** option (b), **voluntary
