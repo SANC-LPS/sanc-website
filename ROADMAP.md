@@ -649,9 +649,12 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   for each hosted artist, in the same gritty animated look as the street
   corner (a looping, GIF-style drawn scene, same themes, imagery and feel),
   plus a choice of performer so it is not the same character every time.
-- **Scenes to design (Abe's suggestions, not yet chosen):** (1) the existing
-  street corner; (2) a gritty coffee shop; (3) a church stage or open-mic
-  night with stage lighting. Which of these to build first is Abe's call.
+- **Scenes (Abe, 2026-12-18):** (1) the existing street corner, the default;
+  (2) **a generic gritty coffee shop, built first**; (3) a stage with lighting
+  for an open-mic night, with stained-glass windows in the background in a
+  traditional Presbyterian-church style (Abe: it does not have to be a church
+  stage). The stage scene is second; its look is still to be agreed once the
+  coffee shop is done.
 - **Performers:** a pick of 2 to 4 characters, lightly customisable (details
   not yet stated: which parts, such as hair, coat, hat, guitar, skin tone,
   colours; Abe to say). Each performer must work in every scene. **Indie rock
@@ -668,7 +671,7 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   ASCII-only site script, nothing heavy on page load, and no artist credit
   text on anything printed. Lighting and colour must keep the banner
   readable.
-- **Open questions for Abe:** which scenes and in what order; how many
+- **Open questions for Abe:** how many
   characters and what can be customised; whether a guest artist may upload
   their own logo or banner into each scene (needs their written yes, item 21);
   whether any scene should show other people watching or tossing coins, as the
