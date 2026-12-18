@@ -28,3 +28,67 @@ collections:
       - {label: "Category", name: "tags", widget: "select", options: ["theology", "music", "culture"], multiple: true}
       - {label: "Excerpt", name: "excerpt", widget: "text"}
       - {label: "Body", name: "body", widget: "markdown"}
+
+  # Home page settings (site.json). Every key in site.json is listed here so saving
+  # from the CMS never drops one. Tip jar audio uploads go to site-audio/ and are
+  # listed as sessions below; the jar shows only when the tip link AND at least one
+  # session are set (see lib/tipjar.js).
+  - name: "settings"
+    label: "Home page settings"
+    files:
+      - label: "Tip jar, tip link and home page"
+        name: "site"
+        file: "site.json"
+        format: "json"
+        fields:
+          - label: "Notes (do not edit)"
+            name: "_README"
+            widget: "list"
+            collapsed: true
+            field: {label: "Line", name: "line", widget: "string", required: false}
+            required: false
+          - label: "Tip link"
+            name: "tip"
+            widget: "object"
+            hint: "The PayPal.me / Venmo / other link visitors tap to tip. The tip jar stays hidden until this URL is filled in."
+            fields:
+              - {label: "URL", name: "url", widget: "string", required: false, hint: "Full https:// link. Leave empty to hide the tip jar and tip links."}
+              - {label: "Button label", name: "label", widget: "string", required: false}
+          - label: "Live acoustic sessions (tip jar)"
+            name: "tipJar"
+            widget: "object"
+            hint: "Needs the tip link above and at least one session, or nothing shows. Sessions play in turn and repeat."
+            fields:
+              - {label: "Heading", name: "heading", widget: "string", required: false, hint: "Empty = Fresh from the street corner"}
+              - {label: "Line under the heading", name: "line", widget: "text", required: false, hint: "Empty = the default wording"}
+              - {label: "Tip button text", name: "button", widget: "string", required: false, hint: "Empty = Tip if you like it"}
+              - label: "Sessions"
+                name: "sessions"
+                widget: "list"
+                required: false
+                summary: "{{fields.title}} ({{fields.date}})"
+                fields:
+                  - {label: "Title", name: "title", widget: "string"}
+                  - {label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD"}
+                  - {label: "Audio file", name: "file", widget: "file", media_folder: "/site-audio", public_folder: "/site-audio", hint: "mp3, m4a, ogg or wav. Upload it here, then save."}
+          - label: "Free song button"
+            name: "freeSong"
+            widget: "object"
+            fields:
+              - {label: "URL", name: "url", widget: "string", required: false}
+              - {label: "Note", name: "note", widget: "string", required: false}
+          - label: "Email signup (blog)"
+            name: "newsletter"
+            widget: "object"
+            fields:
+              - {label: "URL", name: "url", widget: "string", required: false}
+              - {label: "Label", name: "label", widget: "string", required: false}
+          - label: "Watch section video"
+            name: "video"
+            widget: "object"
+            fields:
+              - {label: "YouTube ID", name: "youtubeId", widget: "string"}
+              - {label: "Title", name: "title", widget: "string"}
+              - {label: "Published", name: "published", widget: "string"}
+              - {label: "Source feed", name: "source", widget: "string", required: false}
+              - {label: "Fetched", name: "fetched", widget: "string", required: false}

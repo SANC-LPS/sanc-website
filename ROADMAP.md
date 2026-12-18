@@ -190,6 +190,14 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   `lyric-video/lyrics.json`) go behind the login. A login drawn in the page alone
   would not hide those files; the host or a function must check it before
   serving them.
+- **Progress (2026-12-18):** the existing Decap CMS at `/admin/` (GitHub sign-in)
+  now has a "Home page settings" collection for `site.json`: tip link, tip jar
+  sessions with audio upload to `site-audio/`, free song, newsletter and video.
+  Not yet checked in a browser against GitHub sign-in. Open decisions before
+  other artists get access: a GitHub login gives repo access, so non-Abe users
+  need `publish_mode: editorial_workflow` (changes arrive as pull requests Abe
+  merges) or a different sign-in; and the hamburger "Tools" menu for signed-in
+  users (links to `/admin/`, `/studio/`, `/lyric-video/`) is still to build.
 - **Agent work:** Set up the chosen sign-in and put `/studio/*` and
   `/lyric-video/*` behind it. Never store a password or key in the repo.
 - **Done when:** the pages ask for a login before showing anything, a signed-out
@@ -482,3 +490,53 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 - **Still needed from Abe to switch it on:** the tip URL (`tip.url`), the
   session audio files with titles and dates, and approval or changes to the
   wording and the drawing.
+
+## 20. Offer the tip jar to other Biblical indie rock artists
+
+- **Status:** BLOCKED (depends on item 19 going live and on Abe's decisions)
+- **Decision (Abe, 2026-12-18):** he wants this to be easy to offer to the other
+  artists in the Biblical indie rock network, so they can have their own street
+  corner on their own sites. Free, in the spirit of the network; no fees and no
+  payments through this site (same stance as item 13). It sits with the Studio
+  work: artists who want the tools sign in there (item 13), and each artist's
+  music, tip link and branding stay theirs (item 14).
+- **Why wait:** the tip jar is not live yet. Learn from SANC's own run first
+  (does it play on real phones, do people tap it, does the wording work).
+- **What is SANC-specific today (would need to become settings):** the banner
+  (artist name and logo mark), the poster and brand colours, the guitar-case
+  and trench-coat scene itself (drawn for SANC), the heading and line wording,
+  and the audio and tip link in `site.json`. The scene code is in
+  `lib/tipjar-scene.js`; the page block, playback script and floating bar are
+  in `build-merch.js` (`tipJarBlock`); settings are in `site.json` `tipJar`
+  and the `/admin/` "Home page settings" collection.
+- **Options to put to Abe (none chosen):** (a) a copy-and-paste embed: one
+  small script and snippet an artist adds to any site, pointing at their own
+  audio and tip link; (b) a template repository an artist copies, with the
+  tip jar already wired in; (c) a hosted version on the SANC site with a login
+  (needs item 13 and storage, so it costs money and upkeep). I will list what
+  each costs and needs once he asks, and will not guess.
+- **Needs from Abe:** which option; whether other artists get the same scene
+  or can change the look (name, colours, logo); permission to share the
+  artwork, since the drawings are his and the banner uses his logo; and how an
+  artist's audio is hosted (their own site, or uploaded here).
+- **Artist guide (Abe, 2026-12-18):** whichever option he picks, he wants to
+  give artists clear guidance so they can set it up easily, especially for the
+  embed. The guide should be plain steps, no coding knowledge assumed, and
+  cover: (1) get the audio ready (format, a sensible file size, a title and
+  date for each session); (2) where the audio lives. With an embed each artist
+  hosts their own files, on their own site or on a storage service (Amazon S3
+  and Cloudflare R2 were mentioned as examples), and the embed points at those
+  files; hosting everyone's audio on the SANC site would put the storage and
+  bandwidth costs on Abe, so it is not the default. Costs and limits of any
+  storage service must be checked at the time of writing, never assumed;
+  (3) their own tip link (PayPal, Venmo or another) and that tips are optional;
+  (4) pasting the snippet into their page and checking it on a phone; (5) how
+  to add the next session. Include a worked example using placeholder names, not
+  SANC's, and a short troubleshooting list (file will not play, nothing shows).
+- **Agent work:** after the decision, make the scene's banner text, logo and
+  colours settings instead of fixed SANC values, package the chosen option, and
+  write the artist guide above as a page an artist can follow.
+- **Done when:** a second artist's page shows their own name, logo, music and
+  tip link with no SANC wording, someone following only the artist guide can get
+  it working, SANC's own jar is unchanged, and the build and `npm run check`
+  pass.
