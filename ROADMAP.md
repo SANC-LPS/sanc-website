@@ -312,8 +312,13 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   product management. Whether an API-created product reaches Etsy as a draft
   is unconfirmed. First task is to settle this against developers.printful.com
   and a test.
-- **Needs from Abe:** (a) confirm in the Printful dashboard (Stores) that Etsy
-  is connected; (b) a Printful API token entered through the environment's
+- **API finding (2026-12-18):** Printful confirms the Etsy shop is connected
+  (store `SANCMERCH`, type Etsy). Its `/store/products` endpoint answers "applies
+  only to Manual Order / API platform" stores, so creating draft products
+  through the API is unlikely to work for this store; the fallback is that
+  Claude prepares mockups, copy and the `merch.json` record and Abe creates the
+  listing in Printful. Abe saved a Printful token on the environment.
+- **Needs from Abe:** (a) (Etsy connection: confirmed); (b) a Printful API token entered through the environment's
   secure credential form, never in chat or the repo; (c) approve adding
   `api.printful.com` and `developers.printful.com` to the cloud allowlist
   when asked; (d) design files for new products (full-resolution art lives on
@@ -371,20 +376,32 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   $25.00. Neither sells posters, stickers or totes. SANC tees are $27.00 to
   $29.00, above both.
 - **Direction (Abe, 2026-12-18):** price "middle of the road" against them.
-- **Proposed scheme (a proposal, not applied; `merch.json` stays unchanged
-  until Abe approves and the Etsy listings are edited, since prices must match
-  Etsy):** tees one price of **$22.50** (between Sower's $20 and Descriptor's
-  $25); dad hat stays $16.00 and CD stays $5.00 (already in their range);
-  posters one price of **$17.50** (the current lowest); sticker sheets and
-  stickers one price of **$7.00** (the current lowest); tote left at $26.00
-  until a comparison exists. Every price must still be checked against
-  Printful base cost, shipping and Etsy fees, which Claude does not have, so a
-  tee at $22.50 may leave too little per sale. Abe decides.
-- **Needs from Abe:** (a) the price he wants for each product type (tee,
-  tote, poster, sticker sheet, hat, CD), or a rule such as "tees $X, everything
-  else follows"; (b) the Printful base cost, shipping and Etsy fee for each
-  product (from his Printful and Etsy dashboards; Claude cannot see them and
-  must not guess), so a price is checked against what he keeps per sale; (c)
+- **Printful costs (read through the Printful API with Abe's token, 2026-12-18;
+  only two past orders exist, both 2XL):** the store is `SANCMERCH`, type
+  Etsy. Great Peace gold halftone tee (Comfort Colors 1717, 2XL, printed front
+  and back): Printful item price $23.55, buyer paid $28.50. Able to Enable tee
+  (Bella+Canvas 3001, 2XL): $19.64, buyer paid $26.00, shipping $4.75. Dad hat
+  (Propper F6027): $11.99. Printful's catalog lists the 1717 at $15.60 for S to
+  XL and $17.60 for 2XL, so printing is about $6 and a standard-size gold
+  halftone tee costs about $21.55 (estimate). Both orders show $0.00 retail
+  shipping, so Abe appeared to absorb shipping. The first order had a 20%
+  Printful discount ($7.11); not known whether it still applies. Costs for
+  posters, stickers and the tote are not known: Printful's product endpoints
+  are closed to Etsy-type stores, so they must come from Abe's dashboard.
+- **Proposed $22.50 tee: DROPPED.** It would lose money (cost about $21.55 plus
+  Etsy fees). The earlier proposed poster and sticker prices are also
+  unchecked against costs.
+- **Direction (Abe, 2026-12-18):** price each product at Printful cost plus 10%
+  profit, and have buyers pay shipping instead of Abe. Etsy's usual fees
+  (about 9.5% plus $0.45, not checked today) are larger than a 10% profit, so
+  the price needed is roughly (cost x 1.10 + $0.45) / 0.905: about $26.70 for
+  the Comfort Colors tee, $15.10 for the dad hat, $24.40 for the Bella+Canvas
+  2XL tee. Current prices already cover these once buyers pay shipping. Only
+  Abe can change Etsy's shipping profiles (Shop Manager, Settings, Shipping
+  settings).
+- **Needs from Abe:** (a) confirmation of the pricing rule above; (b) the Printful cost of each
+  poster, sticker sheet and the tote (from his Printful dashboard; Claude
+  cannot see them and must not guess), and the shipping profile change on Etsy, so a price is checked against what he keeps per sale; (c)
   whether album-specific differences should stay or go.
 - **Agent work:** Build a one-page table in the summary of each product, its
   current price, the proposed price and what Abe would keep after costs, once
