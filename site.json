@@ -27,9 +27,10 @@
     "tipJar        the busker's guitar-case tip jar on the home page (above Connect).",
     "              It is a front for tip.url, so it renders ONLY when tip.url is set",
     "              AND tipJar.sessions has at least one entry; otherwise nothing renders.",
-    "tipJar.heading, tipJar.line, tipJar.sign, tipJar.button   the section heading, the line under it,",
-    "              the short text on the sign propped on the case, and the tip button's text (all",
-    "              optional; empty = defaults in lib/tipjar.js). The button uses tip.url.",
+    "tipJar.heading, tipJar.line, tipJar.button   the section heading, the line under it, and the",
+    "              tip button's text (all optional; empty = defaults in lib/tipjar.js). The button",
+    "              uses tip.url. Playback loops: with several sessions it plays them in turn and",
+    "              starts over; with one it repeats.",
     "tipJar.sessions[]   { title, file, date } -- title is the song/session name, file is",
     "              the audio file NAME inside site-audio/ (.mp3 .m4a .ogg .wav), date is",
     "              YYYY-MM-DD. Newest date shows as 'Last uploaded'. A missing file, a bad",
@@ -46,7 +47,6 @@
   "tipJar": {
     "heading": "",
     "line": "",
-    "sign": "",
     "button": "",
     "sessions": []
   },

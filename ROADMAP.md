@@ -450,25 +450,30 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   missing, nothing renders; render checks at 1440 and 375, and the build,
   `npm run check` and JSON-LD pass.
 - **Built (2026-12-18):** `lib/tipjar.js` validates `site.json` `tipJar`
-  (`heading`, `line`, `sign`, `button`, `sessions: [ { title, file, date } ]`);
+  (`heading`, `line`, `button`, `sessions: [ { title, file, date } ]`);
   `build-merch.js` stamps a `TIPJAR` block into `index.html` above Connect. The
-  block is an inline street-corner illustration (brick wall, lamp, a busker
-  seated on a stool with his guitar, the open case with a sign; the case is the
-  play button), the session title, "Last uploaded <newest date>", a list of
-  sessions when there is more than one, a native audio control and the tip
-  button. Abe chose the street-corner sketch and the "Fresh from the street
-  corner" wording, and asked that tips be optional and that the scene animate:
-  when a session starts playing, the busker strums and taps his foot and three
-  passers-by walk behind the case, each tossing a coin into it (about 3 s, 8 s
-  and 11 s after tapping play, looping every 14 s). It freezes on pause, stays
-  still with `prefers-reduced-motion`, and the passers-by are hidden until the
-  first play. Audio files go in `site-audio/` and are named in `file`. Nothing
-  plays on its own; it pauses when scrolled out of view or the tab is hidden.
+  scene is drawn in `lib/tipjar-scene.js` and was designed with Abe: a gritty
+  night storefront with a swaying banner (the winged-cross mark in
+  `site-img/sanc-mark-on-light.svg` beside "Second Adam & the New Creations"),
+  the busker seated by the wall with his open guitar case beside him (lid
+  propped up, sized to him), one man seated on a chair and one leaning on the
+  wall, and five trench-coated passers-by walking both ways in front. The scene
+  is the play button; below it are the session title, "Last uploaded <newest
+  date>", a list when there is more than one session, a native audio control and
+  the tip button. When a session plays, the busker strums and taps his foot and
+  three passers-by stop-toss gold coins into the case (about 2.5 s, 7 s and
+  11.5 s in, each walker on its own loop). Playback loops: with several sessions
+  it plays them in turn and starts over, with one it repeats. It freezes on
+  pause, stays still with `prefers-reduced-motion`, and the passers-by are
+  hidden until the first play. Nothing plays on its own; it pauses when
+  scrolled out of view or the tab is hidden. Film grain is a CSS overlay
+  (`site-img/tipjar-grain.png`), not an SVG filter. The old `sign` setting is
+  gone (the new scene has no sign). Audio files go in `site-audio/`.
   Defaults (in `lib/tipjar.js`, editable in `site.json`): heading "Fresh from
   the street corner", line "Tap the case to hear the newest acoustic take,
-  free. Tips are optional and help fund the next one.", sign "New take. Tips
-  optional.", button "Tip if you like it". The "help fund the next one" claim is
-  Abe's to confirm.
+  free. Tips are optional and help fund the next one.", button "Tip if you like
+  it". The "help fund the next one" claim is Abe's to confirm. Not tested on a
+  real phone or with real audio.
 - **Still needed from Abe to switch it on:** the tip URL (`tip.url`), the
   session audio files with titles and dates, and approval or changes to the
   wording and the drawing.
