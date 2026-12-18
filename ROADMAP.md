@@ -655,13 +655,11 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   traditional Presbyterian-church style (Abe: it does not have to be a church
   stage). The stage scene is second; its look is still to be agreed once the
   coffee shop is done.
-- **Performers:** a pick of 2 to 4 characters, lightly customisable (details
-  not yet stated: which parts, such as hair, coat, hat, guitar, skin tone,
-  colours; Abe to say). Each performer must work in every scene. **Indie rock
-  looks (Abe, 2026-12-18):** the characters are styled as different scene
-  types, for example a punk, a metalhead, a skater and an emo kid. Four
-  looks fit the "2 to 4" range; each stays gritty, readable at small size and
-  tasteful, with no real band names or logos on clothing.
+- **Performers (Abe, 2026-12-18):** four fixed characters, one per look: punk,
+  metalhead, skater and emo. **No customisation:** they are four personalities,
+  not detailed or editable (no hair, hat, coat or colour pickers). Each must
+  work in every scene, stay gritty and readable at small size, and carry no
+  real band names or logos on clothing.
 - **Who chooses:** each artist (and Abe for SANC) picks their scene and
   performer in the `/admin/` settings; listeners see that choice. With the
   guest-artist switcher (item 21), the scene and performer follow the selected
@@ -671,8 +669,7 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   ASCII-only site script, nothing heavy on page load, and no artist credit
   text on anything printed. Lighting and colour must keep the banner
   readable.
-- **Open questions for Abe:** how many
-  characters and what can be customised; whether a guest artist may upload
+- **Open questions for Abe:** whether a guest artist may upload
   their own logo or banner into each scene (needs their written yes, item 21);
   whether any scene should show other people watching or tossing coins, as the
   street corner does.
