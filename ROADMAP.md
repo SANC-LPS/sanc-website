@@ -669,9 +669,11 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   ASCII-only site script, nothing heavy on page load, and no artist credit
   text on anything printed. Lighting and colour must keep the banner
   readable.
-- **Open questions for Abe:** whether a guest artist may upload
-  their own logo or banner into each scene (needs their written yes, item 21);
-  whether any scene should show other people watching or tossing coins, as the
+- **Guest logos (Abe, 2026-12-18): yes.** A guest artist may put their own
+  logo or banner into each scene, as SANC's winged-cross banner is on the
+  street corner. It needs that artist's written yes (item 21) and an upload
+  path through `/admin/`; the banner must stay readable in every scene.
+- **Open questions for Abe:** whether any scene should show other people watching or tossing coins, as the
   street corner does.
 - **Agent work:** after the answers, split `lib/tipjar-scene.js` into a scene
   and performer module with a shared interface, draw each scene and character,
