@@ -617,17 +617,13 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   honour-system suggestion of 10% to the host each month, settled outside the
   site. Options (a) no commission and (c) automatic split through a payment
   service were not chosen; (c) would mean SANC handling other people's money.
-- **Monthly report per hosting artist (Abe, 2026-12-18: "ideal if the app kept
-  track of a monthly report for each artist that's hosting it"):** what the
-  app can honestly report depends on where the money goes. (1) *Tips go direct
-  (current plan):* the site never sees the money, so it can only count **tip
-  button clicks and listens per artist per month** (no amounts, and a click is
-  not a completed tip). The artist then adds their own received total, and the
-  report shows both for the 10% suggestion. (2) *Exact amounts* need tips to
-  pass through a payment service that reports them, which is the archived
-  automatic-split route and its legal and Stripe questions. Decision for Abe:
-  is (1) enough? The counting method must fit the site's no-tracking approach.
-  Not built.
+- **Monthly report per hosting artist (decided by Abe, 2026-12-18: "it's just
+  the honor system"):** Abe asked whether the app could keep a monthly report
+  per hosting artist. Because tips go direct to each artist's own link, the
+  site cannot see amounts, so **no report is built**. The monthly 10% rests on
+  each artist's own count, on trust. (Optional later, only if Abe asks: a count
+  of tip-button clicks per artist per month; it would not show amounts. Exact
+  amounts would need the archived automatic-split route.)
 - **Also needed from Abe:** a written yes from each guest artist to host their
   audio, name and logo (they own their music); who may sign up (invite only is
   the safer start); how guest audio gets onto the site (the artist sends files
