@@ -642,3 +642,49 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   switch together with the change-over animation, each artist's tip link is only ever shown with that artist,
   a single-artist setup looks and behaves as today, and the build and
   `npm run check` pass.
+
+## 22. Tip jar scenes and performer characters
+
+- **Idea (Abe, 2026-12-18):** more than one scene to choose from, for Abe and
+  for each hosted artist, in the same gritty animated look as the street
+  corner (a looping, GIF-style drawn scene, same themes, imagery and feel),
+  plus a choice of performer so it is not the same character every time.
+- **Scenes (Abe, 2026-12-18):** (1) the existing street corner, the default;
+  (2) **a generic gritty coffee shop, built first**; (3) a stage with lighting
+  for an open-mic night, with stained-glass windows in the background in a
+  traditional Presbyterian-church style (Abe: it does not have to be a church
+  stage). The stage scene is second; its look is still to be agreed once the
+  coffee shop is done.
+- **Performers (Abe, 2026-12-18):** four fixed characters, one per look: punk,
+  metalhead, skater and emo. **No customisation:** they are four personalities,
+  not detailed or editable (no hair, hat, coat or colour pickers). Each must
+  work in every scene, stay gritty and readable at small size, and carry no
+  real band names or logos on clothing.
+- **Who chooses:** each artist (and Abe for SANC) picks their scene and
+  performer in the `/admin/` settings; listeners see that choice. With the
+  guest-artist switcher (item 21), the scene and performer follow the selected
+  artist, so a change of artist can also change the room.
+- **Constraints carried over:** same brand colours, no rain or umbrellas for
+  the street scene, `prefers-reduced-motion` turns animation off, ES5
+  ASCII-only site script, nothing heavy on page load, and no artist credit
+  text on anything printed. Lighting and colour must keep the banner
+  readable.
+- **Guest logos (Abe, 2026-12-18): yes.** A guest artist may put their own
+  logo or banner into each scene, as SANC's winged-cross banner is on the
+  street corner. It needs that artist's written yes (item 21) and an upload
+  path through `/admin/`; the banner must stay readable in every scene.
+- **People and tipping in every scene (Abe, 2026-12-18): yes, all scenes.**
+  Every scene shows other people watching and tipping, because the point is to
+  encourage listeners to tip the artist. Coffee shop: a few patrons at tables
+  and a barista, with tips dropping into a jar or the case (suggested; not yet
+  agreed). Stage: an audience, with tips going to a jar or the stage front
+  (suggested). Same golden glowing coins as the street corner.
+- **Open questions for Abe:** none outstanding on scenes. Still open from
+  item 21: how membership of the collective is defined and checked.
+- **Agent work:** after the answers, split `lib/tipjar-scene.js` into a scene
+  and performer module with a shared interface, draw each scene and character,
+  add scene and performer settings to `site.json` and `/admin/`, validate them
+  in `lib/tipjar.js`, and preview each combination at 1440 and 375 wide.
+- **Done when:** each listed scene renders with every performer, the choice is
+  saved per artist, the default (street corner and today's busker) is
+  unchanged when nothing is chosen, and the build and `npm run check` pass.
