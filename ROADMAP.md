@@ -519,9 +519,24 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   or can change the look (name, colours, logo); permission to share the
   artwork, since the drawings are his and the banner uses his logo; and how an
   artist's audio is hosted (their own site, or uploaded here).
+- **Artist guide (Abe, 2026-12-18):** whichever option he picks, he wants to
+  give artists clear guidance so they can set it up easily, especially for the
+  embed. The guide should be plain steps, no coding knowledge assumed, and
+  cover: (1) get the audio ready (format, a sensible file size, a title and
+  date for each session); (2) where the audio lives. With an embed each artist
+  hosts their own files, on their own site or on a storage service (Amazon S3
+  and Cloudflare R2 were mentioned as examples), and the embed points at those
+  files; hosting everyone's audio on the SANC site would put the storage and
+  bandwidth costs on Abe, so it is not the default. Costs and limits of any
+  storage service must be checked at the time of writing, never assumed;
+  (3) their own tip link (PayPal, Venmo or another) and that tips are optional;
+  (4) pasting the snippet into their page and checking it on a phone; (5) how
+  to add the next session. Include a worked example using placeholder names, not
+  SANC's, and a short troubleshooting list (file will not play, nothing shows).
 - **Agent work:** after the decision, make the scene's banner text, logo and
   colours settings instead of fixed SANC values, package the chosen option, and
-  write a one-page how-to for an artist.
+  write the artist guide above as a page an artist can follow.
 - **Done when:** a second artist's page shows their own name, logo, music and
-  tip link with no SANC wording, SANC's own jar is unchanged, and the build and
-  `npm run check` pass.
+  tip link with no SANC wording, someone following only the artist guide can get
+  it working, SANC's own jar is unchanged, and the build and `npm run check`
+  pass.
