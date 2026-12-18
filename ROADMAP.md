@@ -577,59 +577,46 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   needs a figure (the same busker figure with a different look, or one Abe
   approves per artist), so the look of guest figures is a decision for Abe and
   the artist.
-- **Proposed terms (Abe, 2026-12-18; to be written up before any artist is
-  added; a first draft for review exists outside the repo because the repo is
-  public):** one reciprocal rule, **whoever hosts keeps 10%** of a tip, and the
-  artist who is tipped keeps 90%.
-  1. *Guest artist on the SANC site:* the artist keeps 90% of any tip; 10% goes
-     to Abe for hosting it on his site.
+- **Proposed terms (Abe, 2026-12-18, revised the same day to a voluntary
+  give-back; to be written up before any artist is added; a first draft for
+  review exists outside the repo because the repo is public):** the 10% is a
+  **suggestion, not a requirement**. If an artist is tipped on someone else's
+  platform, they are asked to consider giving 10% of the value of those tips
+  back to the host at the end of each month.
+  1. *Guest artist on the SANC site:* tips go straight to the artist's own
+     link. The artist is invited to consider giving Abe 10% of what they
+     receive through the SANC site each month, for hosting.
   2. *Another site using the tip jar software (item 20):* the software is free
      and there is **no creator fee** to Abe. If a SANC song is tipped on that
-     site, 90% goes to Abe and 10% to the hosting site. The same host-keeps-10%
-     rule applies to any guest artists they host.
-  3. *Clear and up front:* the terms are shown and agreed at first sign-up,
-     before anyone is added, with the hosting option set out plainly.
-- **Payment system (Abe, 2026-12-18):** Abe will set up the payment system that
-  can support this (tips that are split between artist and host). Account
-  opening and identity checks are his to do; I cannot do them.
-- **Stripe Connect research (2026-12-18, from search summaries of Stripe's own
-  pages; I could not open Stripe's site from this environment, so verify each
-  figure on the live pages):** no setup fee; standard US card fee 2.9% + $0.30
-  per payment; Connect platform fees are quoted two different ways in two
-  Stripe pages ($2 per monthly active account plus either 0.25% + 25 cents or
-  0.25% of payout volume + $0.25 per payout) and none apply if Stripe sets
-  pricing for the users; who bears Stripe's fees depends on the charge type;
-  refunds do not automatically return the host's 10%; disputes are debited from
-  the platform first; for Express accounts the platform files 1099 forms.
-  **Key risk:** Stripe's rules say a tip must be for a service already provided,
-  donations may not be taken on someone else's behalf, and crowdfunding and
-  peer-to-peer money transmission are restricted. A site that collects tips for
-  other artists and keeps 10% may need Stripe's approval or a different
-  structure: get Stripe's and the lawyer's answer in writing before building.
-  **Small tips:** the fixed 30 cents makes the host's 10% smaller than the fee
-  on tips under about $5, so the terms need a rule for who bears fees or a
-  minimum tip. Details, a worked table and sources are in the draft terms.
-- **What these terms imply (flagged, not decided):** a 10% share needs the tip
-  to be split, so it means the "automatic split" option below (Abe has now said
-  he will set up a payment system for it). Software that is free only if the
-  user accepts conditions is a custom licence, not a standard open-source one,
-  so the wording needs a lawyer. The terms should also say how and when
-  payouts happen, what happens on a refund or chargeback, and what an artist
-  can see about their tips. I cannot give legal or tax advice; Abe should get
-  the terms reviewed by an accountant or lawyer before using them.
-- **The money question (decision for Abe):** this changes an earlier decision
-  (items 13 and 20: free, no fees, no payments through this site). The options:
-  (a) **No commission.** Tips go straight to each artist's own PayPal, Venmo or
-  other link; nothing passes through SANC. Simplest, and no money is handled.
-  Artists get promotion, SANC gets a richer page. (b) **Voluntary give-back.**
-  Same as (a), with an honour-system agreement between Abe and each artist,
-  settled outside the site. (c) **Automatic split.** Tips pass through a
-  payment service that can split a payment, so a percentage reaches Abe. That
-  means SANC is handling other people's money: it needs a payments account, a
-  written agreement with each artist, and a check on tax and legal duties
-  (ask an accountant or lawyer; I cannot advise on that), and the service's
-  fees must be read from its own current pricing, never assumed. A plain
-  PayPal.me or Venmo link cannot split a tip.
+     site, Abe is invited to consider giving that site 10% of it each month.
+  3. *Clear and up front:* the terms are shown at first sign-up, before anyone
+     is added, and say plainly that the 10% is a suggestion and nothing is
+     taken automatically.
+- **Payment system: not needed (revised).** Because the 10% is voluntary, tips
+  go straight to each artist's own PayPal, Venmo or other link and nothing
+  passes through SANC. No payment platform, account opening or money-transmitter
+  question arises. This replaces Abe's earlier plan to set up a payment system.
+- **Stripe Connect research: archived, not chosen (2026-12-18, from search
+  summaries of Stripe's own pages; I could not open Stripe's site from this
+  environment):** kept only in case Abe later wants an automatic split. No
+  setup fee; standard US card fee 2.9% + $0.30; Connect fees quoted two ways;
+  Stripe's rules on tips, donations on someone else's behalf and
+  peer-to-peer transfers are a real risk for an automatic split, so it would
+  need Stripe's and a lawyer's written answer first. Details and a worked fee
+  table are in the draft terms appendices.
+- **What the voluntary 10% implies (flagged, not decided):** the host cannot
+  see how much an artist is tipped, because tips go direct. The monthly
+  give-back therefore relies on the artist reporting their own total (a small
+  monthly note or a "tip report" from the artist's side). Open question for
+  Abe: do adopters of the software still have to host other artists, or only
+  SANC's 10% suggestion applies? Software that is free "if you accept these
+  terms" is a custom licence, so the wording still needs a lawyer or
+  accountant; I cannot give legal or tax advice.
+- **The money question (decided by Abe, 2026-12-18):** option (b), **voluntary
+  give-back**: tips go straight to each artist's own link, with an
+  honour-system suggestion of 10% to the host each month, settled outside the
+  site. Options (a) no commission and (c) automatic split through a payment
+  service were not chosen; (c) would mean SANC handling other people's money.
 - **Also needed from Abe:** a written yes from each guest artist to host their
   audio, name and logo (they own their music); who may sign up (invite only is
   the safer start); how guest audio gets onto the site (the artist sends files
