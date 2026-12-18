@@ -883,32 +883,38 @@ function tipJarBlock(site) {
   const j = tipJar(site, ROOT);
   if (!j) return '<!-- tip jar omitted: needs tip.url and at least one tipJar session in site.json -->';
   const coin = function (x, y, c) {
-    return '<ellipse cx="' + x + '" cy="' + y + '" rx="10" ry="5" fill="' + c + '" stroke="#0d0d0b" stroke-width="1.5"/>';
+    return '<ellipse cx="' + x + '" cy="' + y + '" rx="12" ry="5" fill="' + c + '" stroke="#0d0d0b" stroke-width="1.5"/>';
   };
-  const bodyShapes = function (extra) {
-    return '<ellipse cx="0" cy="-20" rx="38" ry="32"' + extra + '/>' +
-      '<ellipse cx="0" cy="-68" rx="27" ry="25"' + extra + '/>' +
-      '<rect x="-24" y="-62" width="48" height="26"' + extra + '/>';
+  const bodyShapes = function () {
+    return '<ellipse cx="0" cy="-20" rx="38" ry="32"/><ellipse cx="0" cy="-68" rx="27" ry="25"/><rect x="-24" y="-62" width="48" height="26"/>';
   };
+  // Street corner at night: brick wall, a lamp, the open case on the pavement with a
+  // sign, the guitar leaning beside it. The sign is clamped to a fixed width so a
+  // longer line from site.json can never spill off the card.
   const svg = [
-    '<svg viewBox="0 0 400 240" width="400" height="240" focusable="false" aria-hidden="true">',
-    '<line x1="10" y1="214" x2="390" y2="214" stroke="#e8b84b" stroke-opacity="0.35" stroke-width="2"/>',
-    '<rect x="60" y="26" width="190" height="104" rx="14" fill="#1a1a18" stroke="#e8e0cc" stroke-width="2.5"/>',
-    '<rect x="74" y="40" width="162" height="76" rx="8" fill="#2a2a26" stroke="#e8e0cc" stroke-opacity="0.4" stroke-width="1.5" stroke-dasharray="5 5"/>',
-    '<polygon points="52,132 258,132 288,206 22,206" fill="#a8771f" stroke="#e8e0cc" stroke-width="2.5" stroke-linejoin="round"/>',
-    '<polygon points="70,142 240,142 262,196 48,196" fill="#8a5f14"/>',
-    coin(96, 176, '#e8b84b'), coin(140, 160, '#e8b84b'), coin(176, 182, '#f6dc95'), coin(212, 164, '#e8b84b'), coin(238, 184, '#e8b84b'),
-    '<g transform="translate(332 210) rotate(9)">',
+    '<svg viewBox="0 30 600 360" width="600" height="360" focusable="false" aria-hidden="true">',
+    '<defs><pattern id="tj-brick" width="80" height="76" patternUnits="userSpaceOnUse">',
+    '<path d="M0 0H80M0 38H80M0 0V38M40 38V76" stroke="#1a1a18" stroke-width="2" fill="none"/></pattern></defs>',
+    '<rect width="600" height="350" fill="#0d0d0b"/><rect width="600" height="350" fill="url(#tj-brick)"/>',
+    '<circle cx="95" cy="110" r="120" fill="#e8b84b" opacity=".10"/><circle cx="95" cy="110" r="60" fill="#e8b84b" opacity=".12"/>',
+    '<rect x="90" y="120" width="10" height="230" fill="#1a1a18" stroke="#e8e0cc" stroke-width="2"/>',
+    '<rect x="70" y="86" width="50" height="40" rx="6" fill="#f6dc95" stroke="#e8e0cc" stroke-width="2"/>',
+    '<path d="M62 86H128L95 62Z" fill="#1a1a18" stroke="#e8e0cc" stroke-width="2"/>',
+    '<rect y="350" width="600" height="70" fill="#1a1a18"/><line x1="0" y1="350" x2="600" y2="350" stroke="#e8e0cc" stroke-opacity=".35" stroke-width="2"/>',
+    '<path d="M250 330L450 330L482 372L222 372Z" fill="#a8771f" stroke="#e8e0cc" stroke-width="3.5" stroke-linejoin="round"/>',
+    '<path d="M262 338L438 338L460 362L240 362Z" fill="#8a5f14"/>',
+    coin(290, 350, '#e8b84b'), coin(330, 346, '#f6dc95'), coin(372, 352, '#e8b84b'), coin(410, 347, '#f6dc95'), coin(350, 358, '#e8b84b'),
+    '<g transform="rotate(-2 350 307)"><rect x="232" y="288" width="236" height="38" fill="#e8e0cc"/>',
+    '<text x="350" y="313" text-anchor="middle" font-family="\'Special Elite\', cursive" font-size="15" fill="#0d0d0b" textLength="212" lengthAdjust="spacingAndGlyphs">' + esc(j.sign) + '</text></g>',
+    '<g transform="translate(510 350) rotate(7) scale(.95)">',
     '<rect x="-5" y="-190" width="10" height="112" fill="#e8e0cc" stroke="#0d0d0b" stroke-width="1.5"/>',
     '<rect x="-9" y="-216" width="18" height="28" rx="3" fill="#e8b84b" stroke="#0d0d0b" stroke-width="1.5"/>',
-    '<g fill="#0d0d0b" stroke="#0d0d0b" stroke-width="5" stroke-linejoin="round">' + bodyShapes('') + '</g>',
-    '<g fill="#e8b84b">' + bodyShapes('') + '</g>',
-    '<circle cx="0" cy="-30" r="12" fill="#0d0d0b"/>',
-    '<rect x="-15" y="-2" width="30" height="5" rx="1" fill="#a8771f"/>',
-    '<line x1="-2" y1="-190" x2="-2" y2="-2" stroke="#0d0d0b" stroke-opacity="0.55" stroke-width="1"/>',
-    '<line x1="2" y1="-190" x2="2" y2="-2" stroke="#0d0d0b" stroke-opacity="0.55" stroke-width="1"/>',
+    '<g fill="#0d0d0b" stroke="#0d0d0b" stroke-width="5" stroke-linejoin="round">' + bodyShapes() + '</g>',
+    '<g fill="#e8b84b">' + bodyShapes() + '</g>',
+    '<circle cx="0" cy="-30" r="12" fill="#0d0d0b"/><rect x="-15" y="-2" width="30" height="5" rx="1" fill="#a8771f"/>',
+    '<line x1="-2" y1="-190" x2="-2" y2="-2" stroke="#0d0d0b" stroke-opacity=".55"/><line x1="2" y1="-190" x2="2" y2="-2" stroke="#0d0d0b" stroke-opacity=".55"/>',
     '</g>',
-    '<g class="tip-jar-notes" fill="#e8b84b"><text x="262" y="40" font-size="26">&#9834;</text><text x="288" y="84" font-size="20">&#9835;</text></g>',
+    '<g class="tip-jar-notes" fill="#e8b84b"><text x="430" y="190" font-size="30">&#9834;</text><text x="470" y="140" font-size="22">&#9835;</text></g>',
     '</svg>'
   ].join('');
   const items = j.sessions.map(function (s, i) {
