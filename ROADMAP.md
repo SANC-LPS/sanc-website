@@ -578,22 +578,29 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   approves per artist), so the look of guest figures is a decision for Abe and
   the artist.
 - **Proposed terms (Abe, 2026-12-18; to be written up before any artist is
-  added, not yet drafted or reviewed):**
-  1. *Guest artists on the SANC site:* a 10% fee. Of each tip, 90% goes to the
-     artist and 10% to Abe, because it was hosted on his site.
-  2. *Other sites adopting the tip jar (item 20):* the software is free to use,
-     but with a reciprocal agreement: the adopter agrees to host other Biblical
-     indie rock artists on their site, with listeners able to switch between
-     them, and to pay out 10% of tips. **Abe's sentence was cut off here:** it
-     is not yet clear who that 10% goes to (the guest artists' share, the
-     original author, or something else). To confirm with Abe; not assumed.
-  3. *Written terms first:* every artist or site agrees to the written terms
-     before being added.
+  added; a first draft for review exists outside the repo because the repo is
+  public):** one reciprocal rule, **whoever hosts keeps 10%** of a tip, and the
+  artist who is tipped keeps 90%.
+  1. *Guest artist on the SANC site:* the artist keeps 90% of any tip; 10% goes
+     to Abe for hosting it on his site.
+  2. *Another site using the tip jar software (item 20):* the software is free
+     and there is **no creator fee** to Abe. If a SANC song is tipped on that
+     site, 90% goes to Abe and 10% to the hosting site. The same host-keeps-10%
+     rule applies to any guest artists they host.
+  3. *Clear and up front:* the terms are shown and agreed at first sign-up,
+     before anyone is added, with the hosting option set out plainly.
+- **Payment system (Abe, 2026-12-18):** Abe will set up the payment system that
+  can support this (tips that are split between artist and host). Account
+  opening and identity checks are his to do; I cannot do them. Before choosing
+  a service the fees, payout rules and who may receive payments must be read
+  from the service's own current pages, not assumed. The site side (switcher,
+  per-artist tip button wired to the payment service) is built after he picks
+  one.
 - **What these terms imply (flagged, not decided):** a 10% share needs the tip
-  to be split, so it points to the "automatic split" option below (or an
-  honour-system payout, which relies on trust). Software that is free only if
-  the user accepts conditions is a custom licence, not a standard open-source
-  one, so the wording needs a lawyer. The terms should also say how and when
+  to be split, so it means the "automatic split" option below (Abe has now said
+  he will set up a payment system for it). Software that is free only if the
+  user accepts conditions is a custom licence, not a standard open-source one,
+  so the wording needs a lawyer. The terms should also say how and when
   payouts happen, what happens on a refund or chargeback, and what an artist
   can see about their tips. I cannot give legal or tax advice; Abe should get
   the terms reviewed by an accountant or lawyer before using them.
