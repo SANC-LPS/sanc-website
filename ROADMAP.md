@@ -565,6 +565,18 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   artists, choose who is the default, and edit each artist's banner, tip link
   and sessions, without touching code. Whether an artist can manage their own
   entry is a later choice that depends on the sign-in work in item 13.
+- **Artist change animation (Abe, 2026-12-18):** when a listener switches
+  artist, the scene plays a short change-over: the busker stands up from his
+  chair, picks up his guitar and takes a bow to say thanks for listening, then
+  walks off; the next artist walks in, sits on the chair, opens their guitar
+  and starts to play, and the banner and music change with them. Notes for the
+  build: keep it to a few seconds so the listener is not kept waiting; fade the
+  old track out as he bows and start the new one when the new artist plays;
+  with `prefers-reduced-motion` skip the walking and swap straight away; the
+  switcher is disabled or queued while a change-over is running; and each guest
+  needs a figure (the same busker figure with a different look, or one Abe
+  approves per artist), so the look of guest figures is a decision for Abe and
+  the artist.
 - **The money question (decision for Abe):** this changes an earlier decision
   (items 13 and 20: free, no fees, no payments through this site). The options:
   (a) **No commission.** Tips go straight to each artist's own PayPal, Venmo or
@@ -587,6 +599,6 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   the banner and tip link follow the selected artist, extend the `/admin/`
   settings, and keep SANC's own jar unchanged when only SANC is listed.
 - **Done when:** with two artists listed, the banner, sessions and tip button
-  switch together, each artist's tip link is only ever shown with that artist,
+  switch together with the change-over animation, each artist's tip link is only ever shown with that artist,
   a single-artist setup looks and behaves as today, and the build and
   `npm run check` pass.
