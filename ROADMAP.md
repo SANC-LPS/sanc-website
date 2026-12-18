@@ -332,3 +332,53 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   gone from design to a live Etsy listing through the documented flow with
   Abe's approval at each publish, its price in `merch.json` matches Etsy
   exactly, and the build and `npm run check` pass.
+
+## 18. Merch pricing: one consistent, affordable scheme
+
+- **Status:** BLOCKED
+- **Goal (Abe, 2026-12-18):** unify all merch pricing into one system so no
+  product is expensive for people who enjoy the music. Affordable for fans is
+  the priority.
+- **Current live prices (read from `merch.json`, 2026-12-18):**
+
+  | id | type | price |
+  |---|---|---|
+  | sanc-dad-hat | hats | $16.00 |
+  | ate-cd | music | $5.00 |
+  | ate-poster | posters | $17.50 |
+  | gp-poster | posters | $17.50 |
+  | pp-poster | posters | $19.00 |
+  | ate-sticker-sheet | stickers | $7.00 |
+  | pp-sticker-sheet | stickers | $7.00 |
+  | bir-badge-sticker | stickers | $7.50 |
+  | bir-bumper-sticker | stickers | $7.50 |
+  | gp-sticker-sheet | stickers | $8.00 |
+  | ate-charcoal-tee | tees | $27.00 |
+  | gp-front-only-tee | tees | $27.00 |
+  | pp-lantern-tee | tees | $27.00 |
+  | ate-xerox-tee | tees | $28.50 |
+  | gp-halftone-tee | tees | $28.50 |
+  | pp-lantern-light-tee | tees | $28.50 |
+  | gp-cream-tee | tees | $29.00 |
+  | gp-black-tote | totes | $26.00 |
+
+  Same product types are priced differently with no pattern: live tees run
+  $27.00, $28.50 and $29.00; posters $17.50 and $19.00; sticker sheets $7.00
+  and $8.00. Retired products are not listed.
+- **Needs from Abe:** (a) the price he wants for each product type (tee,
+  tote, poster, sticker sheet, hat, CD), or a rule such as "tees $X, everything
+  else follows"; (b) the Printful base cost, shipping and Etsy fee for each
+  product (from his Printful and Etsy dashboards; Claude cannot see them and
+  must not guess), so a price is checked against what he keeps per sale; (c)
+  whether album-specific differences should stay or go.
+- **Agent work:** Build a one-page table in the summary of each product, its
+  current price, the proposed price and what Abe would keep after costs, once
+  (a) and (b) are supplied. Add a `pricing` section to `merch.json`'s README
+  comment describing the scheme. Update `price` in `merch.json` only for
+  products Abe approves. Prices must match the Etsy listings exactly, so list
+  every Etsy listing that needs editing by hand, with its URL; Claude cannot
+  change Etsy prices itself. Connect with item 17: new products drafted there
+  should take their price from this scheme (price left blank until set).
+- **Done when:** every live product's price follows the agreed scheme, each
+  matches its Etsy listing (Abe confirms), the build and `npm run check` pass,
+  and the summary lists every changed price old to new.
