@@ -673,8 +673,14 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   logo or banner into each scene, as SANC's winged-cross banner is on the
   street corner. It needs that artist's written yes (item 21) and an upload
   path through `/admin/`; the banner must stay readable in every scene.
-- **Open questions for Abe:** whether any scene should show other people watching or tossing coins, as the
-  street corner does.
+- **People and tipping in every scene (Abe, 2026-12-18): yes, all scenes.**
+  Every scene shows other people watching and tipping, because the point is to
+  encourage listeners to tip the artist. Coffee shop: a few patrons at tables
+  and a barista, with tips dropping into a jar or the case (suggested; not yet
+  agreed). Stage: an audience, with tips going to a jar or the stage front
+  (suggested). Same golden glowing coins as the street corner.
+- **Open questions for Abe:** none outstanding on scenes. Still open from
+  item 21: how membership of the collective is defined and checked.
 - **Agent work:** after the answers, split `lib/tipjar-scene.js` into a scene
   and performer module with a shared interface, draw each scene and character,
   add scene and performer settings to `site.json` and `/admin/`, validate them
