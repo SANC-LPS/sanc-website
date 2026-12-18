@@ -414,3 +414,37 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 - **Done when:** every live product's price follows the agreed scheme, each
   matches its Etsy listing (Abe confirms), the build and `npm run check` pass,
   and the summary lists every changed price old to new.
+
+## 19. Busker's guitar-case tip jar with live acoustic sessions
+
+- **Status:** BLOCKED
+- **Idea (Abe, 2026-12-18):** a custom tip jar for the site: a picture of an
+  acoustic guitar with its case open on the street. In that area, a live
+  acoustic session plays, with a call to action that jokes about tipping the
+  artist, plus a "last uploaded" date so visitors have a reason to press play
+  on a fresh take of a song they may not have heard. Sessions are uploaded by
+  Abe over time.
+- **Needs from Abe:** (a) the tip link and service (this is item 4; the jar is
+  a front for that link, and nothing renders without it); (b) the picture: an
+  image of the guitar and open case, or a go-ahead for a mockup to approve
+  (illustration style to match the brand: ink `#0d0d0b`, gold `#e8b84b`, cream
+  `#e8e0cc`); (c) the acoustic session audio files or video URLs and their
+  titles (never invent a title or date); (d) the call-to-action wording he
+  wants. Possible line to react to, not final: "Fresh from the street corner,
+  toss a coin for the next one."
+- **Agent work:** Decide with Abe whether sessions are embedded (YouTube or
+  Bandcamp, which needs URLs) or self-hosted audio (size decision, as in item
+  10). Keep the session list in a data file (for example `sessions` in
+  `site.json`, with title, URL or file, and an ISO date), never in a template.
+  Render the jar only when `tip.url` is set and there is at least one session;
+  otherwise nothing renders. Browsers block audio with sound that starts on
+  its own, so a session plays only when the visitor taps the case or a play
+  button, and pauses when it scrolls out of view or the page is left. Show the
+  "last uploaded" date from the newest session's date. Keyboard-accessible,
+  ASCII-only ES5 for client JS, alt text on the picture, and a reduced-motion
+  fallback. Link it from the footer tip link or place it on the home page, as
+  Abe chooses.
+- **Done when:** with a tip URL and one session, tapping the case plays the
+  session, the newest date shows, and the tip link is reachable; with either
+  missing, nothing renders; render checks at 1440 and 375, and the build,
+  `npm run check` and JSON-LD pass.
