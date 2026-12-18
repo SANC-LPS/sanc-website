@@ -283,3 +283,44 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 - **Done when:** a new post can be published and then appears on each chosen
   channel with a link back to the site, with UTM tags, and Abe has confirmed it
   once for each channel.
+
+## 17. Merch pipeline: design to Etsy, automated
+
+- **Status:** BLOCKED
+- **Current setup (read from this repo, 2026-12-18):** `merch.json` holds 24
+  products: 18 live (7 tees, 5 stickers, 3 posters, 1 tote, 1 CD, 1 dad hat) and
+  6 retired (5 tees, 1 hat). Every live product has an `etsyUrl` and a display `price`; there is
+  no ID tying a product to a Printful or Etsy record. The merch page footer says
+  apparel is fulfilled through **Printful** print-on-demand, and the product
+  images are Printful mockups (`*-printful.webp`). So the store is Printful +
+  Etsy, **not Printify**; an earlier voice-call answer assumed Printify and was
+  wrong. Listings are made by hand in Printful/Etsy, then copied into
+  `merch.json` by hand. Not confirmed from the repo: whether the Etsy shop is
+  connected to Printful as a store integration, or listings were made another
+  way.
+- **Needs from Abe:** (a) confirm Etsy is connected to Printful (Printful
+  dashboard, Stores) and that Printful is the only print provider; (b) decide
+  how far to automate: (1) Claude drafts mockups, product copy and a
+  ready-to-enter `merch.json` record, Abe creates the Printful/Etsy listing;
+  (2) Claude also pushes the design and product to Printful through its API,
+  leaving it unpublished for Abe to approve in Printful/Etsy; (3) fully
+  automatic publishing (not recommended: Etsy prices must match exactly, and
+  Abe approves every listing); (c) for 2 or 3, a Printful API token entered
+  through the environment's secure credential form, never pasted in chat or
+  committed, plus the host `api.printful.com` added to the cloud allowlist
+  (Abe approves that change). Etsy's own API is not needed if Printful
+  publishes to Etsy.
+- **Agent work:** Research current Printful API and Etsy integration docs
+  (nothing here has been checked yet; do not assume endpoints or limits). Write
+  `tools/merch/README.md` describing the chosen flow. Add optional
+  `printfulProductId` style fields to `merch.json` only if the research shows
+  they are needed, and update `build-merch.js` to ignore them. A `merch:draft`
+  tool that, from a design file Abe supplies, produces the mockup, a copy
+  draft and a `merch.json` entry with `status: "coming-soon"`, an empty price
+  and an empty `etsyUrl`. No invented prices or URLs; no artist credit text on
+  printed merch; full-resolution art lives on Abe's laptop, so cloud sessions
+  work from mockups until he supplies files.
+- **Done when:** Abe has picked the level of automation, one new product has
+  gone from design to a live Etsy listing through the documented flow with
+  Abe's approval at each publish, its price in `merch.json` matches Etsy
+  exactly, and the build and `npm run check` pass.
