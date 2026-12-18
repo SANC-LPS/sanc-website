@@ -452,7 +452,9 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 - **Built (2026-12-18):** `lib/tipjar.js` validates `site.json` `tipJar`
   (`heading`, `line`, `sessions: [ { title, file, date } ]`); `build-merch.js`
   stamps a `TIPJAR` block into `index.html` above Connect. The block has an
-  inline guitar-and-open-case illustration (the case is the play button), the
+  inline street-corner illustration (brick wall, lamp, guitar, open case with a
+  sign; the case is the play button; Abe chose this sketch on 2026-12-18; the
+  sign text is `tipJar.sign`, default "Fresh takes. Toss a coin."), the
   session title, "Last uploaded <newest date>", a list of sessions when there
   is more than one, a native audio control and the tip button. Audio files go
   in `site-audio/` and are named in `file`. Nothing plays on its own; it pauses
