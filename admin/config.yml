@@ -62,6 +62,8 @@ collections:
               - {label: "Heading", name: "heading", widget: "string", required: false, hint: "Empty = Fresh from the street corner"}
               - {label: "Line under the heading", name: "line", widget: "text", required: false, hint: "Empty = the default wording"}
               - {label: "Tip button text", name: "button", widget: "string", required: false, hint: "Empty = Tip if you like it"}
+              - {label: "Scene", name: "scene", widget: "select", required: false, default: "street", options: [{label: "Street corner (default)", value: "street"}, {label: "Coffee shop", value: "coffee"}, {label: "Church", value: "church"}], hint: "The drawn room. Empty = street corner."}
+              - {label: "Performer", name: "performer", widget: "select", required: false, default: "punk", options: [{label: "Punk", value: "punk"}, {label: "Emo", value: "emo"}, {label: "Skater", value: "skater"}, {label: "Metalhead", value: "metal"}], hint: "Who plays in the coffee shop and church. The street corner keeps its own busker."}
               - label: "Sessions"
                 name: "sessions"
                 widget: "list"

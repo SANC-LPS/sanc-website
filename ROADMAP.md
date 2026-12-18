@@ -685,6 +685,14 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   and performer module with a shared interface, draw each scene and character,
   add scene and performer settings to `site.json` and `/admin/`, validate them
   in `lib/tipjar.js`, and preview each combination at 1440 and 375 wide.
+- **Progress (2026-12-18):** built a coffee shop and a church (plain Protestant
+  sanctuary with a large stained-glass window and pews), each with the four
+  performers, a taller non-waving banner, patrons who get up at uneven times and
+  toss a coin into a bucket by the stool, and little kids dancing and playing.
+  `site.json` `tipJar.scene` and `tipJar.performer` choose them, with selects in
+  `/admin/`. Still to do: per-artist colour palettes, the guest-artist switcher
+  hookup (item 21), and a scene for the stained-glass open-mic stage if still wanted
+  (the church may cover it).
 - **Done when:** each listed scene renders with every performer, the choice is
   saved per artist, the default (street corner and today's busker) is
   unchanged when nothing is chosen, and the build and `npm run check` pass.

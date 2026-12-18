@@ -17,7 +17,7 @@ const { imageSize } = require('./lib/image-size.js');
 const STREAM_SERVICES = require('./lib/stream-services.js');
 const { tipLink } = require('./lib/tip.js');
 const { tipJar } = require('./lib/tipjar.js');
-const { build: tipJarScene } = require('./lib/tipjar-scene.js');
+const { build: tipJarScene } = require('./lib/tipjar-scenes.js');
 
 const ROOT = __dirname;
 const DATA = path.join(ROOT, 'merch.json');
@@ -883,7 +883,7 @@ function tipBlock(site) {
 function tipJarBlock(site) {
   const j = tipJar(site, ROOT);
   if (!j) return '<!-- tip jar omitted: needs tip.url and at least one tipJar session in site.json -->';
-  const scene = tipJarScene({ logo: '/site-img/sanc-mark-on-light.svg' });
+  const scene = tipJarScene(j.scene, { logo: '/site-img/sanc-mark-on-light.svg', look: j.performer });
   const svg = scene.svg, css = scene.css;
   const items = j.sessions.map(function (s, i) {
     return '      <li><button type="button" class="tip-jar-item' + (i === 0 ? ' is-current' : '') +
