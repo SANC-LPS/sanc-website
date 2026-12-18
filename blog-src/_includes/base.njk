@@ -31,7 +31,7 @@
     pages, a text-only post, a Rumble post with no cover -- falls back to the
     site share image so every blog URL unfurls with a large card. -#}
 {%- set OG_VIDEO = video | videoEmbed -%}
-{%- set OG_FALLBACK = SITE_URL + "/site-img/og-sanc.jpg" -%}
+{%- set OG_FALLBACK = SITE_URL + "/site-img/og-sanc-logo.jpg" -%}
 {%- set OG_IMAGE = SITE_URL + image if image else (OG_VIDEO.thumb if OG_VIDEO and OG_VIDEO.thumb else OG_FALLBACK) -%}
 {#- Only the fallback has known dimensions (1200x630); a post's own image or a
     YouTube thumbnail does not, so width/height are emitted only for it. -#}
