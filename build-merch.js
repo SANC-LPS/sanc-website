@@ -901,7 +901,12 @@ function tipJarBlock(site) {
     "for(i=0;i<b.length;i++){(function(k){b[k].addEventListener('click',function(){pick(k,true);});})(i);}" +
     "a.addEventListener('play',function(){r.classList.add('playing');r.classList.add('played');c.setAttribute('aria-pressed','true');label();});" +
     "a.addEventListener('pause',function(){r.classList.remove('playing');c.setAttribute('aria-pressed','false');label();});" +
-    "a.addEventListener('ended',function(){pick((n+1)%b.length,true);});})();";
+    "a.addEventListener('ended',function(){pick((n+1)%b.length,true);});" +
+    "var m=r.querySelector('.tip-jar-mini'),mt=m.querySelector('.tip-jar-mini-title'),away=false;" +
+    "function mini(){m.hidden=!(away&&!a.paused);mt.textContent=t.textContent;}" +
+    "a.addEventListener('play',mini);a.addEventListener('pause',mini);a.addEventListener('loadstart',mini);" +
+    "m.querySelector('button').addEventListener('click',function(){a.pause();});" +
+    "if('IntersectionObserver' in window){new IntersectionObserver(function(e){away=!e[0].isIntersecting;mini();},{threshold:0}).observe(r.querySelector('.tip-jar-inner'));}})();";
   return [
     '<section id="tip-jar" aria-labelledby="tip-jar-title">',
     '  <div class="tip-jar-inner">',
@@ -915,7 +920,8 @@ function tipJarBlock(site) {
     '    <audio controls preload="none" src="' + esc(first.src) + '"></audio>',
     '    <a class="cta-btn cta-gold" href="' + esc(j.tip.url) + '" target="_blank" rel="noopener">' + esc(j.button) + '</a>',
     '  </div>',
-    '  <style>' + css + '</style>',
+    '  <div class="tip-jar-mini" role="region" aria-label="Acoustic session player" hidden><span class="tip-jar-mini-now">Now playing: <span class="tip-jar-mini-title"></span></span><button type="button">Pause</button></div>',
+    '  <style>' + css + '#tip-jar .tip-jar-mini{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:.8rem;max-width:calc(100% - 2rem);padding:.5rem .6rem .5rem 1rem;background:#0d0d0b;border:2px solid #e8b84b;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.6);color:#e8e0cc;font-family:"Special Elite",monospace;font-size:.8rem}#tip-jar .tip-jar-mini[hidden]{display:none}#tip-jar .tip-jar-mini-now{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tip-jar .tip-jar-mini button{flex:none;cursor:pointer;background:#e8b84b;color:#0d0d0b;border:0;border-radius:999px;padding:.45rem 1rem;font-family:"Bebas Neue",sans-serif;font-size:1rem;letter-spacing:.1em}</style>',
     '  <script>' + script + '</script>',
     '</section>'
   ].join('\n');

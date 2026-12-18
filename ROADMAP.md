@@ -467,7 +467,9 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   until the visitor pauses it or leaves the page (it does not pause on scroll
   or tab change). It freezes on pause, stays still with
   `prefers-reduced-motion`, and the passers-by are hidden until the first play.
-  Nothing plays on its own. Film grain is a CSS overlay
+  While it plays and the jar is scrolled out of view, a small floating
+  "Now playing / Pause" bar stays at the bottom of the screen. Nothing plays
+  on its own. Film grain is a CSS overlay
   (`site-img/tipjar-grain.png`), not an SVG filter. The old `sign` setting is
   gone (the new scene has no sign). Audio files go in `site-audio/`.
   Defaults (in `lib/tipjar.js`, editable in `site.json`): heading "Fresh from
