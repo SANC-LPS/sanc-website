@@ -64,7 +64,7 @@ because they read the same record.
   to action rather than shipping a dead button.
 - **`lib/tip.js`** — validates `site.json` `tip` and returns the link (or null),
   shared by `build-merch.js`, `build-music.js` and `blog-src/_data/tip.js`.
-- **`lib/tipjar.js`** — validates `site.json` `tipJar` (heading, line, `sessions` of title/file/date; audio files live in `site-audio/`) and returns the busker tip jar, or null. `build-merch.js` stamps it into the `TIPJAR` block of `index.html`. It renders only with `tip.url` set and at least one session; a broken session stops the build.
+- **`lib/tipjar.js`** — validates `site.json` `tipJar` (heading, line, `sessions` of title/file/date; audio files live in `site-audio/`) and returns the busker tip jar, or null (the drawn scene is `lib/tipjar-scene.js`). `build-merch.js` stamps it into the `TIPJAR` block of `index.html`. It renders only with `tip.url` set and at least one session; a broken session stops the build.
 - **`lib/newsletter.js`** — validates `site.json` `newsletter` (`url`, `label`) and returns the email signup link (or null), used by `blog-src/_data/newsletter.js`. An empty `url` renders no signup box on the blog.
 - **`lib/stream-services.js`** — the streaming service list and its render
   order, shared by `build-merch.js` and `build-music.js` so the two pages can

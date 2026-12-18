@@ -513,6 +513,8 @@
   }
   .tip-jar-case:hover, .tip-jar-case:focus-visible { border-color: var(--gold); outline: none; }
   .tip-jar-case svg { display: block; width: 100%; max-width: 600px; height: auto; margin: 0 auto; }
+  .tip-jar-case { position: relative; }
+  .tip-jar-case::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: url(/site-img/tipjar-grain.png); opacity: .35; mix-blend-mode: overlay; }
   .tip-jar-notes { opacity: 0; }
   #tip-jar.playing .tip-jar-notes { opacity: 1; }
   .tip-jar-now, .tip-jar-date {
