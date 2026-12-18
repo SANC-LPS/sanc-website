@@ -540,3 +540,47 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   tip link with no SANC wording, someone following only the artist guide can get
   it working, SANC's own jar is unchanged, and the build and `npm run check`
   pass.
+
+## 21. Guest artists on the SANC street corner
+
+- **Status:** BLOCKED (depends on item 19 going live; decisions below are Abe's)
+- **Idea (Abe, 2026-12-18):** invite Biblical indie rock artists (Sower was the
+  example) to play on the SANC site. The scene's banner changes to the guest
+  artist, the music is that artist's live acoustic or raw audio, listeners can
+  switch between the artists who signed up, and they can tip the artist they
+  are hearing, on the SANC site. Abe expects the artists to welcome the extra
+  promotion, and floated the idea that an artist who is tipped through the SANC
+  site might agree to share a small percentage back, because the tip happened
+  on his site. It could work the other way too when SANC is a guest elsewhere
+  (item 20).
+- **How it would look (not built, not approved):** the tip jar's settings become
+  a list of artists. Each has a name, a banner logo, a tip link and its own
+  sessions. The scene shows the selected artist on the banner, an artist
+  switcher sits under the scene, and the tip button points to the selected
+  artist's own link. SANC is the default artist. The `/admin/` "Home page
+  settings" collection would gain the artist list.
+- **The money question (decision for Abe):** this changes an earlier decision
+  (items 13 and 20: free, no fees, no payments through this site). The options:
+  (a) **No commission.** Tips go straight to each artist's own PayPal, Venmo or
+  other link; nothing passes through SANC. Simplest, and no money is handled.
+  Artists get promotion, SANC gets a richer page. (b) **Voluntary give-back.**
+  Same as (a), with an honour-system agreement between Abe and each artist,
+  settled outside the site. (c) **Automatic split.** Tips pass through a
+  payment service that can split a payment, so a percentage reaches Abe. That
+  means SANC is handling other people's money: it needs a payments account, a
+  written agreement with each artist, and a check on tax and legal duties
+  (ask an accountant or lawyer; I cannot advise on that), and the service's
+  fees must be read from its own current pricing, never assumed. A plain
+  PayPal.me or Venmo link cannot split a tip.
+- **Also needed from Abe:** a written yes from each guest artist to host their
+  audio, name and logo (they own their music); who may sign up (invite only is
+  the safer start); how guest audio gets onto the site (the artist sends files
+  to Abe, or uploads through the admin tools once item 13 gives them access);
+  and what happens when an artist leaves (their files and tips link come down).
+- **Agent work:** after the decision, build the artist list and switcher, make
+  the banner and tip link follow the selected artist, extend the `/admin/`
+  settings, and keep SANC's own jar unchanged when only SANC is listed.
+- **Done when:** with two artists listed, the banner, sessions and tip button
+  switch together, each artist's tip link is only ever shown with that artist,
+  a single-artist setup looks and behaves as today, and the build and
+  `npm run check` pass.
