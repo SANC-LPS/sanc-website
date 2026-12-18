@@ -482,3 +482,38 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 - **Still needed from Abe to switch it on:** the tip URL (`tip.url`), the
   session audio files with titles and dates, and approval or changes to the
   wording and the drawing.
+
+## 20. Offer the tip jar to other Biblical indie rock artists
+
+- **Status:** BLOCKED (depends on item 19 going live and on Abe's decisions)
+- **Decision (Abe, 2026-12-18):** he wants this to be easy to offer to the other
+  artists in the Biblical indie rock network, so they can have their own street
+  corner on their own sites. Free, in the spirit of the network; no fees and no
+  payments through this site (same stance as item 13). It sits with the Studio
+  work: artists who want the tools sign in there (item 13), and each artist's
+  music, tip link and branding stay theirs (item 14).
+- **Why wait:** the tip jar is not live yet. Learn from SANC's own run first
+  (does it play on real phones, do people tap it, does the wording work).
+- **What is SANC-specific today (would need to become settings):** the banner
+  (artist name and logo mark), the poster and brand colours, the guitar-case
+  and trench-coat scene itself (drawn for SANC), the heading and line wording,
+  and the audio and tip link in `site.json`. The scene code is in
+  `lib/tipjar-scene.js`; the page block, playback script and floating bar are
+  in `build-merch.js` (`tipJarBlock`); settings are in `site.json` `tipJar`
+  and the `/admin/` "Home page settings" collection.
+- **Options to put to Abe (none chosen):** (a) a copy-and-paste embed: one
+  small script and snippet an artist adds to any site, pointing at their own
+  audio and tip link; (b) a template repository an artist copies, with the
+  tip jar already wired in; (c) a hosted version on the SANC site with a login
+  (needs item 13 and storage, so it costs money and upkeep). I will list what
+  each costs and needs once he asks, and will not guess.
+- **Needs from Abe:** which option; whether other artists get the same scene
+  or can change the look (name, colours, logo); permission to share the
+  artwork, since the drawings are his and the banner uses his logo; and how an
+  artist's audio is hosted (their own site, or uploaded here).
+- **Agent work:** after the decision, make the scene's banner text, logo and
+  colours settings instead of fixed SANC values, package the chosen option, and
+  write a one-page how-to for an artist.
+- **Done when:** a second artist's page shows their own name, logo, music and
+  tip link with no SANC wording, SANC's own jar is unchanged, and the build and
+  `npm run check` pass.
