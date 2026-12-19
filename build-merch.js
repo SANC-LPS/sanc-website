@@ -883,22 +883,40 @@ function tipBlock(site) {
 function tipJarBlock(site) {
   const j = tipJar(site, ROOT);
   if (!j) return '<!-- tip jar omitted: needs tip.url and at least one tipJar session in site.json -->';
-  const scene = tipJarScene(j.scene, { logo: '/site-img/sanc-mark-on-light.svg', look: j.performer, palette: j.palette });
-  const svg = scene.svg, css = scene.css;
-  const items = j.sessions.map(function (s, i) {
+  const logo = '/site-img/sanc-mark-on-light.svg';
+  // artists[0] is SANC (the host, shown and played first); guests follow in the order written in site.json
+  const artists = [{ name: 'SANC', line: j.line, button: j.button, tipUrl: j.tip.url, sessions: j.sessions,
+    scene: tipJarScene(j.scene, { logo: logo, look: j.performer, palette: j.palette }) }].concat(j.guests.map(function (g) {
+    return { name: g.name, line: g.line, button: g.button, tipUrl: g.tipUrl, sessions: g.sessions,
+      scene: tipJarScene(g.scene, { logo: g.logo, look: g.performer, palette: g.palette, bannerName: g.name }) };
+  }));
+  const multi = artists.length > 1;
+  const first = artists[0].sessions[0];
+  const svg = artists[0].scene.svg, css = artists[0].scene.css;
+  const items = artists[0].sessions.map(function (s, i) {
     return '      <li><button type="button" class="tip-jar-item' + (i === 0 ? ' is-current' : '') +
       '" data-src="' + esc(s.src) + '" data-title="' + esc(s.title) + '"><span class="tip-jar-item-title">' +
       esc(s.title) + '</span> <span class="tip-jar-item-date">' + esc(s.pretty) + '</span></button></li>';
   }).join('\n');
-  const first = j.newest;
+  // data for the switcher: every artist's line, tip link and sessions; each scene sits in an inert <template>
+  const data = JSON.stringify(artists.map(function (a, k) {
+    return { name: a.name, line: a.line, button: a.button, tip: a.tipUrl, tpl: 'tj-scene-' + k,
+      sessions: a.sessions.map(function (s) { return { src: s.src, title: s.title, pretty: s.pretty }; }) };
+  })).replace(/</g, '\\u003c');
+  const templates = multi ? artists.map(function (a, k) {
+    return '  <template id="tj-scene-' + k + '"><style>' + a.scene.css + '</style>' + a.scene.svg + '</template>';
+  }).join('\n') : '';
+  const switcher = multi ? '    <div class="tip-jar-artists" role="group" aria-label="Choose an artist">' + artists.map(function (a, k) {
+    return '<button type="button" class="tip-jar-artist" aria-pressed="' + (k === 0 ? 'true' : 'false') + '" data-k="' + k + '">' + esc(a.name) + '</button>';
+  }).join('') + '</div>' : '';
   const script = "(function(){var r=document.getElementById('tip-jar');if(!r)return;" +
-    "var a=r.querySelector('audio'),c=r.querySelector('.tip-jar-case'),t=r.querySelector('.tip-jar-now-title'),b=r.querySelectorAll('.tip-jar-item'),n=0,i;" +
+    "var a=r.querySelector('audio'),c=r.querySelector('.tip-jar-case'),t=r.querySelector('.tip-jar-now-title'),d=r.querySelector('.tip-jar-date'),ul=r.querySelector('.tip-jar-list'),sty=r.querySelector('#tip-jar-scene-css'),n=0,cur=0,busy=false,i,b=r.querySelectorAll('.tip-jar-item'),D=null;" +
     "function label(){c.setAttribute('aria-label',(a.paused?'Play':'Pause')+' acoustic session: '+t.textContent);}" +
-    "function pick(k,go){n=k;a.src=b[k].getAttribute('data-src');t.textContent=b[k].getAttribute('data-title');" +
-    "for(i=0;i<b.length;i++){b[i].className=i===k?'tip-jar-item is-current':'tip-jar-item';}label();" +
-    "if(go){var p=a.play();if(p&&p.catch){p.catch(function(){});}}}" +
-    "c.addEventListener('click',function(){if(a.paused){var p=a.play();if(p&&p.catch){p.catch(function(){});}}else{a.pause();}});" +
-    "for(i=0;i<b.length;i++){(function(k){b[k].addEventListener('click',function(){pick(k,true);});})(i);}" +
+    "function mark(k){for(i=0;i<b.length;i++){b[i].className=i===k?'tip-jar-item is-current':'tip-jar-item';}}" +
+    "function play(){var p=a.play();if(p&&p.catch){p.catch(function(){});}}" +
+    "function pick(k,go){n=k;a.src=b[k].getAttribute('data-src');t.textContent=b[k].getAttribute('data-title');mark(k);label();if(go){play();}}" +
+    "function wire(){b=r.querySelectorAll('.tip-jar-item');for(i=0;i<b.length;i++){(function(k){b[k].addEventListener('click',function(){pick(k,true);});})(i);}}" +
+    "c.addEventListener('click',function(){if(a.paused){play();}else{a.pause();}});wire();" +
     "a.addEventListener('play',function(){r.classList.add('playing');r.classList.add('played');c.setAttribute('aria-pressed','true');label();});" +
     "a.addEventListener('pause',function(){r.classList.remove('playing');c.setAttribute('aria-pressed','false');label();});" +
     "a.addEventListener('ended',function(){pick((n+1)%b.length,true);});" +
@@ -906,7 +924,22 @@ function tipJarBlock(site) {
     "function mini(){m.hidden=!(away&&!a.paused);mt.textContent=t.textContent;}" +
     "a.addEventListener('play',mini);a.addEventListener('pause',mini);a.addEventListener('loadstart',mini);" +
     "m.querySelector('button').addEventListener('click',function(){a.pause();});" +
-    "if('IntersectionObserver' in window){new IntersectionObserver(function(e){away=!e[0].isIntersecting;mini();},{threshold:0}).observe(r.querySelector('.tip-jar-inner'));}})();";
+    "if('IntersectionObserver' in window){new IntersectionObserver(function(e){away=!e[0].isIntersecting;mini();},{threshold:0}).observe(r.querySelector('.tip-jar-inner'));}" +
+    "var dn=document.getElementById('tip-jar-data'),sw=r.querySelectorAll('.tip-jar-artist');if(!dn||!sw.length||!window.JSON){return;}" +
+    "D=JSON.parse(dn.textContent);" +
+    "function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');}" +
+    "function swap(k){var A=D[k],tp=document.getElementById(A.tpl),old=c.querySelector('svg'),h='',f;cur=k;" +
+    "f=tp.content.cloneNode(true);sty.textContent=f.querySelector('style').textContent;if(old){c.removeChild(old);}c.insertBefore(f.querySelector('svg'),c.firstChild);" +
+    "r.querySelector('.tip-jar-line').textContent=A.line;" +
+    "for(i=0;i<A.sessions.length;i++){h+='<li><button type=\"button\" class=\"tip-jar-item\" data-src=\"'+esc(A.sessions[i].src)+'\" data-title=\"'+esc(A.sessions[i].title)+'\"><span class=\"tip-jar-item-title\">'+esc(A.sessions[i].title)+'</span> <span class=\"tip-jar-item-date\">'+esc(A.sessions[i].pretty)+'</span></button></li>';}" +
+    "ul.innerHTML=h;ul.hidden=A.sessions.length<2;wire();d.textContent='Last uploaded '+A.sessions[0].pretty;" +
+    "var tb=r.querySelector('.tip-jar-tip');tb.href=A.tip;tb.textContent=A.button;" +
+    "for(i=0;i<sw.length;i++){sw[i].setAttribute('aria-pressed',i===k?'true':'false');}pick(0,false);}" +
+    "function change(k){if(busy||k===cur){return;}busy=true;var was=!a.paused,calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,ms=calm?0:380;" +
+    "for(i=0;i<sw.length;i++){sw[i].disabled=true;}r.classList.add('tj-changing');" +
+    "setTimeout(function(){a.pause();swap(k);r.classList.remove('tj-changing');a.volume=1;" +
+    "for(i=0;i<sw.length;i++){sw[i].disabled=false;}busy=false;if(was){play();}},ms);}" +
+    "for(i=0;i<sw.length;i++){(function(k){sw[k].addEventListener('click',function(){change(k);});})(i);}})();";
   return [
     '<section id="tip-jar" aria-labelledby="tip-jar-title">',
     '  <div class="tip-jar-inner">',
@@ -914,17 +947,21 @@ function tipJarBlock(site) {
     '    <h2 class="section-title" id="tip-jar-title">' + esc(j.heading) + '</h2>',
     '    <p class="tip-jar-line">' + esc(j.line) + '</p>',
     '    <button type="button" class="tip-jar-case" aria-pressed="false" aria-label="Play acoustic session: ' + esc(first.title) + '">' + svg + '</button>',
+    switcher,
     '    <p class="tip-jar-now" aria-live="polite">Session: <span class="tip-jar-now-title">' + esc(first.title) + '</span></p>',
     '    <p class="tip-jar-date">Last uploaded ' + esc(first.pretty) + '</p>',
-    j.sessions.length > 1 ? '    <ul class="tip-jar-list">\n' + items + '\n    </ul>' : '    <ul class="tip-jar-list" hidden>\n' + items + '\n    </ul>',
+    artists[0].sessions.length > 1 || multi ? '    <ul class="tip-jar-list"' + (artists[0].sessions.length > 1 ? '' : ' hidden') + '>\n' + items + '\n    </ul>' : '    <ul class="tip-jar-list" hidden>\n' + items + '\n    </ul>',
     '    <audio controls preload="none" src="' + esc(first.src) + '"></audio>',
-    '    <a class="cta-btn cta-gold" href="' + esc(j.tip.url) + '" target="_blank" rel="noopener">' + esc(j.button) + '</a>',
+    '    <a class="cta-btn cta-gold tip-jar-tip" href="' + esc(j.tip.url) + '" target="_blank" rel="noopener">' + esc(j.button) + '</a>',
     '  </div>',
     '  <div class="tip-jar-mini" role="region" aria-label="Acoustic session player" hidden><span class="tip-jar-mini-now">Now playing: <span class="tip-jar-mini-title"></span></span><button type="button">Pause</button></div>',
-    '  <style>' + css + '#tip-jar .tip-jar-mini{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:.8rem;max-width:calc(100% - 2rem);padding:.5rem .6rem .5rem 1rem;background:#0d0d0b;border:2px solid #e8b84b;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.6);color:#e8e0cc;font-family:"Special Elite",monospace;font-size:.8rem}#tip-jar .tip-jar-mini[hidden]{display:none}#tip-jar .tip-jar-mini-now{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tip-jar .tip-jar-mini button{flex:none;cursor:pointer;background:#e8b84b;color:#0d0d0b;border:0;border-radius:999px;padding:.45rem 1rem;font-family:"Bebas Neue",sans-serif;font-size:1rem;letter-spacing:.1em}</style>',
+    '  <style id="tip-jar-scene-css">' + css + '</style>',
+    '  <style>#tip-jar .tip-jar-mini{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:.8rem;max-width:calc(100% - 2rem);padding:.5rem .6rem .5rem 1rem;background:#0d0d0b;border:2px solid #e8b84b;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.6);color:#e8e0cc;font-family:"Special Elite",monospace;font-size:.8rem}#tip-jar .tip-jar-mini[hidden]{display:none}#tip-jar .tip-jar-mini-now{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tip-jar .tip-jar-mini button{flex:none;cursor:pointer;background:#e8b84b;color:#0d0d0b;border:0;border-radius:999px;padding:.45rem 1rem;font-family:"Bebas Neue",sans-serif;font-size:1rem;letter-spacing:.1em}' + (multi ? '#tip-jar .tip-jar-artists{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin:.6rem 0 .4rem}#tip-jar .tip-jar-artist{cursor:pointer;min-height:44px;padding:.4rem 1rem;background:none;color:#e8e0cc;border:1px solid rgba(232,224,204,.35);border-radius:999px;font-family:"Special Elite",monospace;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase}#tip-jar .tip-jar-artist[aria-pressed="true"]{color:#0d0d0b;background:#e8b84b;border-color:#e8b84b}#tip-jar .tip-jar-artist:disabled{opacity:.6;cursor:default}#tip-jar .tip-jar-case svg{transition:opacity .35s}#tip-jar.tj-changing .tip-jar-case svg{opacity:0}@media (prefers-reduced-motion:reduce){#tip-jar .tip-jar-case svg{transition:none}}' : '') + '</style>',
+    multi ? '  <script type="application/json" id="tip-jar-data">' + data + '</script>' : '',
+    templates,
     '  <script>' + script + '</script>',
     '</section>'
-  ].join('\n');
+  ].filter(function (x) { return x !== ''; }).join('\n');
 }
 
 let home = fs.readFileSync(HOME, 'utf8');
