@@ -4,17 +4,19 @@
 // email. A sign-up is a request: status "pending" until Abe approves it on the dashboard, which also adds the artist
 // to the collective list (name and date only). The password is kept only as a salted PBKDF2 hash.
 
-export const TERMS_VERSION = '6';
+export const TERMS_VERSION = '7';
 
 // The words the artist accepts. Plain language, from the "deal in plain words" section of the draft terms.
 // Changing any word means a new version number, so each acceptance says exactly which text was accepted.
 export const TERMS = [
   'Listening is free. Tips are optional.',
-  'Tips go straight to you. You have your own tip link (for example PayPal or Venmo). The SANC site does not collect, hold or split any money.',
-  'Hosting options and sharing: the BIR Open Mic and its embed tool are open only to members of the Biblical indie rock collective, and they are shared by every member, Abe included. Your songs can play (1) on the BIR Open Mic on the SANC site, (2) in an embed on another collective member\'s site, and (3) in an embed on your own site, where your music is front and center and you are the host; anyone else who plays there, including SANC, is a guest artist on your site. The embed tool is planned and is not built yet. Listening is free, and tips go straight to your own tip link.',
-  'Your music stays yours. You give the SANC site permission to publish the audio you upload, your name and your banner or logo on its BIR Open Mic scene, and in embeds of that scene on other sites once the embed tool exists, for as long as you are listed. You can ask for it to be taken down at any time.',
-  'You confirm you own or control what you upload.',
-  'Nothing goes live until Abe approves your sign-up and you have said yes in writing to being hosted.',
+  'Tips go straight to you. You have your own tip link (for example PayPal or Venmo). The SANC site does not collect, hold or split any money. Before your first set goes live, Abe will send you a small amount through your tip link and confirm with you privately that it is yours. Once approved, your tip link is locked; to change it, send Abe a request.',
+  'Hosting options and sharing: the BIR Open Mic and its embed tool are open only to current members of the Biblical indie rock collective who have affirmed the Sower Project\'s confession, and they are shared by every member, Abe included. Your songs can play (1) on the BIR Open Mic on the SANC site, (2) in an embed on another collective member\'s site, and (3) in an embed on your own site, where your music is front and center and you are the host; anyone else who plays there, including SANC, is a guest artist on your site.',
+  'Your music stays yours. You give the SANC site permission to publish the audio you upload, your name and your banner or logo on the BIR Open Mic and in its embeds on other members\' sites, for as long as you are listed. You can ask for it to be taken down at any time.',
+  'You upload only your own original music that has not been released, and you keep all the rights to it. No covers and no samples of other people\'s recordings.',
+  'Nothing goes live until Abe approves it. He approves your sign-up and publishes your first set, and he will email you when you are approved and again when you are live. After that, you can change your room and performer and remove your own songs at any time on your own. New songs, changes to your banner name, line or button text, and any change to your tip link are reviewed by Abe before they go live.',
+  'Abe hosts the BIR Open Mic tool and, for now, is its sole moderator. He decides whether a song, a profile or any other upload is unsuitable or out of line with the collective\'s confession, and he can hide or remove it at any time.',
+  'We count plays and taps on the tip button for each artist and each site, nothing else: no names, no listener details and no tip amounts. The counts are not secret: anyone can ask Abe for them and he will share them.',
   'We keep your name and email only to review your sign-up and contact you about it. You can ask Abe to delete them.'
 ];
 
@@ -96,7 +98,7 @@ export async function listAccounts(store) {
   const out = [];
   for (const k of keys) {
     const a = await store.get(k);
-    if (a) out.push({ key: k, name: a.name, email: a.email, status: a.status, createdAt: a.createdAt, termsVersion: a.terms && a.terms.version, termsAcceptedAt: a.terms && a.terms.acceptedAt, collectiveId: a.collectiveId || '', published: a.published === true, profile: a.profile || null, songs: (a.songs || []).map(function (x) { return { id: x.id, title: x.title, date: x.date, size: x.size, ext: x.ext, seconds: x.seconds || 0 }; }), readyAt: a.readyAt || 0 });
+    if (a) out.push({ key: k, name: a.name, email: a.email, status: a.status, createdAt: a.createdAt, termsVersion: a.terms && a.terms.version, termsAcceptedAt: a.terms && a.terms.acceptedAt, collectiveId: a.collectiveId || '', published: a.published === true, profile: a.profile || null, songs: (a.songs || []).map(function (x) { return { id: x.id, title: x.title, date: x.date, size: x.size, ext: x.ext, seconds: x.seconds || 0, pending: x.pending === true }; }), readyAt: a.readyAt || 0, request: a.request || null, tipVerified: a.tipVerified === true });
   }
   out.sort(function (x, y) { return x.createdAt < y.createdAt ? 1 : -1; });
   return out;
@@ -161,7 +163,8 @@ export function publicAccount(a) {
     name: a.name, status: a.status, published: a.published === true,
     profile: a.profile || { name: a.name, tipUrl: '', tipLabel: '', scene: 'street', performer: 'punk', line: '' },
     ready: !!a.readyAt,
-    songs: (a.songs || []).map(function (x) { return { id: x.id, title: x.title, date: x.date, size: x.size, ext: x.ext, seconds: x.seconds || 0 }; })
+    request: a.request || null,
+    songs: (a.songs || []).map(function (x) { return { id: x.id, title: x.title, date: x.date, size: x.size, ext: x.ext, seconds: x.seconds || 0, pending: x.pending === true }; })
   };
 }
 

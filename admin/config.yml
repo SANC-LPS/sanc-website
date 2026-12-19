@@ -92,7 +92,7 @@ collections:
                   - {label: "Artist name", name: "name", widget: "string", hint: "Shown on the switcher and the banner. Up to 40 characters."}
                   - {label: "Hidden (keep saved, do not show)", name: "hidden", widget: "boolean", required: false, default: false}
                   - {label: "Collective member", name: "collectiveId", widget: "relation", collection: "settings", file: "collective", search_fields: ["members.*.name"], display_fields: ["members.*.name"], value_field: "members.*.id", required: false, hint: "Must already be on the Collective members list. Add them there first."}
-                  - {label: "Date the artist said yes in writing", name: "agreed", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false, hint: "Required before the artist can show."}
+                  - {label: "Date the artist agreed to the terms", name: "agreed", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false, hint: "Required before the artist can show."}
                   - {label: "Tip link (https)", name: "tipUrl", widget: "string", required: false, hint: "The artist's own PayPal.me, Venmo or similar link. Tips go straight to them."}
                   - {label: "Tip button text", name: "tipLabel", widget: "string", required: false, hint: "Empty = Throw an Artist a Tip"}
                   - {label: "Banner logo", name: "logo", widget: "image", required: false, media_folder: "/site-img/guests", public_folder: "/site-img/guests", hint: "Optional. Empty = the name only."}

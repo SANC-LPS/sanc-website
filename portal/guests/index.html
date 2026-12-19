@@ -82,13 +82,16 @@
     <input type="text" id="mname" maxlength="40">
     <label for="mjoined">Date they signed up</label>
     <input type="date" id="mjoined">
+    <label for="msite">Their website (optional)</label>
+    <input type="text" id="msite" maxlength="100" placeholder="example.com">
+    <p class="hint">Only a website listed here can show the BIR Open Mic embed. Type the plain address, like example.com.</p>
     <p class="hint">Names only. This list is public on GitHub, so never put an email or phone number here.</p>
     <button type="submit" class="go" id="gomember">Add to the collective</button>
   </form>
 </div>
 
 <div class="card">
-  <h2>Guest artists on the jar</h2>
+  <h2>Guest artists on the BIR Open Mic</h2>
   <div id="guests">Loading...</div>
 </div>
 
@@ -99,9 +102,9 @@
     <select id="gmember"></select>
     <label for="gname">Name on the banner</label>
     <input type="text" id="gname" maxlength="40">
-    <label for="gagreed">Date they said yes in writing</label>
+    <label for="gagreed">Date they agreed to the terms</label>
     <input type="date" id="gagreed">
-    <p class="hint">Required. Keep their written yes somewhere safe, outside this site.</p>
+    <p class="hint">Required. For an artist who signed up, this is the date they accepted the terms. If you add someone by hand, keep their yes somewhere safe, outside this site.</p>
     <label for="gtip">Their tip link</label>
     <input type="text" id="gtip" placeholder="https://" inputmode="url">
     <p class="hint">Tips go straight to this link. It must start with https://</p>
@@ -122,32 +125,15 @@
   </form>
 </div>
 
-<div class="card">
-  <h2>Add a song for a guest</h2>
-  <form id="songform" autocomplete="off">
-    <label for="sguest">Guest artist</label>
-    <select id="sguest"></select>
-    <label for="stitle">Song title</label>
-    <input type="text" id="stitle" maxlength="100">
-    <label for="sdate">Date it was recorded</label>
-    <input type="date" id="sdate">
-    <label for="sfile">Audio file</label>
-    <input type="file" id="sfile" accept=".mp3,.m4a,.ogg,.wav,audio/*">
-    <p class="hint">mp3, m4a, ogg or wav, up to 4 MB. Only upload with the artist's written yes.</p>
-    <button type="submit" class="go" id="gosong">Publish the song</button>
-  </form>
-</div>
-
 <a class="site" href="/portal/">Back to tools</a><a class="site" href="/">Back to the website</a>
 
 <script>
 (function () {
-  var MAX = 4000000;
   var msg = document.getElementById('msg');
   var busy = false;
   var state = { members: [], guests: [] };
   var editing = '';
-  var buttons = ['gomember', 'goguest', 'gosong', 'sutoggle'];
+  var buttons = ['gomember', 'goguest', 'sutoggle'];
 
   function $(id) { return document.getElementById(id); }
   function say(kind, text) { msg.className = kind; msg.textContent = text; window.scrollTo(0, 0); }
@@ -156,7 +142,7 @@
     return 'mailto:' + encodeURIComponent(a.email) + '?subject=' + encodeURIComponent('You are approved for the BIR Open Mic') + '&body=' + encodeURIComponent(body);
   }
   function liveMail(a) {
-    var body = 'Hi ' + a.name + ',\n\nYour BIR Open Mic page is live: https://secondadamnewcreations.com/open-mic/\n\nFrom here, any change you save at https://secondadamnewcreations.com/artist/ goes live on its own. I moderate the open mic, so I may hide or remove anything outside the collective\'s confession.\n\nAbe';
+    var body = 'Hi ' + a.name + ',\n\nYour BIR Open Mic page is live: https://secondadamnewcreations.com/open-mic/\n\nFrom here, your room and performer change on their own, and you can remove your own songs any time. New songs, and any change to your banner name, line, button text or tip link, come to me first at https://secondadamnewcreations.com/artist/ and I will email you when they are approved. I moderate the open mic, so I may hide or remove anything outside the collective\'s confession.\n\nAbe';
     return 'mailto:' + encodeURIComponent(a.email) + '?subject=' + encodeURIComponent('You are live on the BIR Open Mic') + '&body=' + encodeURIComponent(body);
   }
   function reviewHtml(a) {
@@ -164,7 +150,22 @@
     if (a.published) {
       var mailed = false;
       try { mailed = window.localStorage.getItem('sanc-live-mailed:' + a.key) === '1'; } catch (e) { mailed = false; }
-      return '<div class="d"><b>Published</b> on the site. ' + (mailed ? '<span class="tag on">Told they are live</span> ' : '<span class="tag off">Do not forget: tell them they are live</span> ') +
+      var w = '';
+      var cur = p || {}, rq = a.request;
+      if (rq) {
+        w += '<div class="d"><span class="tag off">Change waiting</span> Name: ' + esc(rq.name) + (rq.name !== cur.name ? ' (was ' + esc(cur.name || '') + ')' : '') +
+          '. Tip link: ' + esc(rq.tipUrl) + (rq.tipUrl !== cur.tipUrl ? ' (was ' + esc(cur.tipUrl || '') + ') <b>New tip link: send a small test amount and confirm with them privately.</b>' : '') +
+          '. Button: ' + esc(rq.tipLabel || '(none)') + '. Line: ' + esc(rq.line || '(none)') + '</div>' +
+          '<div class="btns"><button type="button" class="rm" data-act="rqok" data-at="' + esc(rq.at) + '" data-tipurl="' + esc(rq.tipUrl) + '" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '" data-tip="' + (rq.tipUrl !== cur.tipUrl ? '1' : '0') + '">Approve the change</button>' +
+          '<button type="button" class="rm" data-act="rqno" data-at="' + esc(rq.at) + '" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '">Reject</button></div>';
+      }
+      for (var z = 0; z < sg.length; z++) {
+        if (!sg[z].pending) continue;
+        w += '<div class="d"><span class="tag off">New song waiting</span> ' + esc(sg[z].title) + ' (' + esc(sg[z].date) + ', ' + Math.round(sg[z].size / 100000) / 10 + ' MB)<br><audio controls preload="none" src="/api/tools-guests?audio=' + encodeURIComponent(a.key) + '&amp;id=' + encodeURIComponent(sg[z].id) + '" style="width:100%"></audio></div>' +
+          '<div class="btns"><button type="button" class="rm" data-act="songok" data-key="' + esc(a.key) + '" data-id="' + esc(sg[z].id) + '" data-name="' + esc(sg[z].title) + '">Publish this song</button>' +
+          '<button type="button" class="rm" data-act="songno" data-key="' + esc(a.key) + '" data-id="' + esc(sg[z].id) + '" data-name="' + esc(sg[z].title) + '">Reject</button></div>';
+      }
+      return w + '<div class="d"><b>Published</b> on the site. ' + (mailed ? '<span class="tag on">Told they are live</span> ' : '<span class="tag off">Do not forget: tell them they are live</span> ') +
         '<a class="rm" data-act="livemailed" data-key="' + esc(a.key) + '" href="' + esc(liveMail(a)) + '">' + (mailed ? 'Email again' : 'Email them that it is live') + '</a></div>';
     }
     if (!p && !sg.length) return '<div class="d">Approved. <span class="tag off">Still setting up</span> They have not saved a profile or songs yet.</div>';
@@ -174,7 +175,7 @@
     for (var k = 0; k < sg.length; k++) {
       h += '<div class="d">' + esc(sg[k].title) + ' (' + esc(sg[k].date) + ', ' + Math.round(sg[k].size / 100000) / 10 + ' MB)<br><audio controls preload="none" src="/api/tools-guests?audio=' + encodeURIComponent(a.key) + '&amp;id=' + encodeURIComponent(sg[k].id) + '" style="width:100%"></audio></div>';
     }
-    if (p && p.tipUrl && sg.length) h += '<div class="btns"><button type="button" class="rm" data-act="supub" data-key="' + esc(a.key) + '" data-accepted="' + esc(String(a.termsAcceptedAt || '').slice(0, 10)) + '" data-name="' + esc(a.name) + '">Publish to the site</button></div>';
+    if (p && p.tipUrl && sg.length) h += '<div class="btns"><button type="button" class="rm" data-act="supub" data-tip="' + esc(p.tipUrl) + '" data-key="' + esc(a.key) + '" data-accepted="' + esc(String(a.termsAcceptedAt || '').slice(0, 10)) + '" data-name="' + esc(a.name) + '">Publish to the site</button></div>';
     else h += '<div class="d">Needs a tip link and at least one song before it can be published.</div>';
     return h;
   }
@@ -185,7 +186,6 @@
     return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
   }
   $('mjoined').value = today();
-  $('sdate').value = today();
 
   function call(method, body, cb) {
     var x = new XMLHttpRequest();
@@ -212,7 +212,6 @@
     }
     $('gmember').innerHTML = m || '<option value="">(everyone in the collective is already a guest)</option>';
     if (editing) $('gmember').value = editing;
-    $('sguest').innerHTML = s || '<option value="">(add a guest artist first)</option>';
   }
 
   function render(s) {
@@ -221,7 +220,8 @@
     if (!s.members.length) out = 'No one yet. Add an artist when they sign up.';
     for (i = 0; i < s.members.length; i++) {
       var m = s.members[i];
-      out += '<div class="row"><div class="t">' + esc(m.name) + '<div class="d">Signed up ' + esc(m.joined) + '</div></div>' +
+      out += '<div class="row"><div class="t">' + esc(m.name) + '<div class="d">Signed up ' + esc(m.joined) + '</div><div class="d">Website: ' + (m.site ? esc(m.site) : 'not set (cannot use the embed yet)') + '</div></div>' +
+        '<button type="button" class="rm" data-act="msite" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '" data-site="' + esc(m.site || '') + '">Website</button> ' +
         '<button type="button" class="rm" data-act="mrm" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '">Remove</button></div>';
     }
     $('members').innerHTML = out;
@@ -304,14 +304,36 @@
       setBusy(true); say('wait', 'Approving...');
       call('POST', { action: 'signup-approve', key: t.getAttribute('data-key') }, done('Approved and added to the collective. Press "Email them the sign-in link" to tell them. Their email stays private.'));
     } else if (act === 'supub') {
-      var when = window.prompt('Publish ' + t.getAttribute('data-name') + '? Their song(s) go on the public site and into the repo. The date they accepted the terms is filled in (YYYY-MM-DD). Change it only if you have a different written yes:', t.getAttribute('data-accepted') || '');
+      var when = window.prompt('Publish ' + t.getAttribute('data-name') + '? Their song(s) go on the public site and into the repo. The date they accepted the terms is filled in (YYYY-MM-DD). Change it only if they agreed on a different date:', t.getAttribute('data-accepted') || '');
       if (!when) return;
+      if (!window.confirm('Did you send ' + t.getAttribute('data-name') + ' a small amount through their tip link and confirm with them privately that it is theirs?')) return;
       setBusy(true); say('wait', 'Publishing... this saves the audio to the site.');
-      call('POST', { action: 'signup-publish', key: t.getAttribute('data-key'), agreed: when.replace(/^\s+|\s+$/g, '') }, done('Published. It shows on the site after Netlify rebuilds (a minute or two). Now press "Email them that it is live" on their card so they know.'));
+      call('POST', { action: 'signup-publish', key: t.getAttribute('data-key'), agreed: when.replace(/^\s+|\s+$/g, ''), tipVerified: true, tipUrl: t.getAttribute('data-tip') }, done('Published. It shows on the site after Netlify rebuilds (a minute or two). Now press "Email them that it is live" on their card so they know.'));
+    } else if (act === 'rqok') {
+      var needTip = t.getAttribute('data-tip') === '1';
+      if (needTip && !window.confirm('The tip link changed. Did you send ' + t.getAttribute('data-name') + ' a small amount through the new link and confirm with them privately that it is theirs?')) return;
+      setBusy(true); say('wait', 'Saving the change...');
+      call('POST', { action: 'signup-request', key: t.getAttribute('data-key'), decision: 'approve', tipVerified: needTip, at: Number(t.getAttribute('data-at')), tipUrl: t.getAttribute('data-tipurl') }, done('Change approved. It shows on the site after Netlify rebuilds (a minute or two). Tell them it is done.'));
+    } else if (act === 'rqno') {
+      if (!window.confirm('Reject the change from ' + t.getAttribute('data-name') + '? Their live page stays as it is.')) return;
+      setBusy(true); say('wait', 'Rejecting...');
+      call('POST', { action: 'signup-request', key: t.getAttribute('data-key'), decision: 'reject', at: Number(t.getAttribute('data-at')) }, done('Change rejected. Their live page is unchanged.'));
+    } else if (act === 'songok') {
+      setBusy(true); say('wait', 'Publishing the song... this saves the audio to the site.');
+      call('POST', { action: 'signup-song', key: t.getAttribute('data-key'), id: id, decision: 'publish' }, done('Song published. It plays after Netlify rebuilds (a minute or two).'));
+    } else if (act === 'songno') {
+      if (!window.confirm('Reject "' + t.getAttribute('data-name') + '"? The upload is deleted.')) return;
+      setBusy(true); say('wait', 'Rejecting...');
+      call('POST', { action: 'signup-song', key: t.getAttribute('data-key'), id: id, decision: 'reject' }, done('Song rejected and deleted.'));
     } else if (act === 'sudel') {
       if (!window.confirm('Delete the sign-up from ' + t.getAttribute('data-name') + '? Their name, email and password are removed.')) return;
       setBusy(true); say('wait', 'Deleting...');
       call('POST', { action: 'signup-delete', key: t.getAttribute('data-key') }, done('Sign-up deleted.'));
+    } else if (act === 'msite') {
+      var ns = window.prompt('Website for ' + t.getAttribute('data-name') + ' (plain address like example.com; leave empty to clear it):', t.getAttribute('data-site') || '');
+      if (ns === null) return;
+      setBusy(true); say('wait', 'Saving...');
+      call('POST', { action: 'member-site', id: id, site: ns }, done('Website saved. The embed works on that site after Netlify rebuilds (a minute or two).'));
     } else if (act === 'mrm') {
       if (!window.confirm('Take ' + t.getAttribute('data-name') + ' off the collective list?')) return;
       setBusy(true); say('wait', 'Removing...');
@@ -357,10 +379,10 @@
     if (!name) { say('bad', 'Type the artist name.'); return; }
     if (!$('mjoined').value) { say('bad', 'Pick the date they signed up.'); return; }
     setBusy(true); say('wait', 'Adding...');
-    call('POST', { action: 'member-add', name: name, joined: $('mjoined').value }, function (status, j) {
+    call('POST', { action: 'member-add', name: name, joined: $('mjoined').value, site: $('msite').value }, function (status, j) {
       setBusy(false);
       if (status !== 200) { say('bad', j.error); return; }
-      $('mname').value = '';
+      $('mname').value = ''; $('msite').value = '';
       render(j); resetGuestForm(); say('good', 'Added to the collective.');
     });
   });
@@ -374,34 +396,7 @@
     call('POST', {
       action: 'guest-save', collectiveId: id, name: $('gname').value, agreed: $('gagreed').value, tipUrl: $('gtip').value.replace(/^\s+|\s+$/g, ''),
       tipLabel: $('gbutton').value, scene: $('gscene').value, performer: $('gperformer').value, line: $('gline').value, hidden: $('ghidden').checked
-    }, done('Saved. The site updates in a minute or two. An artist with no song stays hidden until you add one.'));
-  });
-
-  $('songform').addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (busy) return;
-    var id = $('sguest').value;
-    var title = $('stitle').value.replace(/^\s+|\s+$/g, '');
-    var f = $('sfile').files[0];
-    if (!id) { say('bad', 'Add a guest artist first.'); return; }
-    if (!title) { say('bad', 'Type the song title.'); return; }
-    if (!$('sdate').value) { say('bad', 'Pick the date it was recorded.'); return; }
-    if (!f) { say('bad', 'Choose the audio file.'); return; }
-    if (!/\.(mp3|m4a|ogg|wav)$/i.test(f.name)) { say('bad', 'The file must be an mp3, m4a, ogg or wav.'); return; }
-    if (f.size > MAX) { say('bad', 'That file is ' + (f.size / 1000000).toFixed(1) + ' MB. The most this page can send is 4 MB.'); return; }
-    setBusy(true); say('wait', 'Sending the audio...');
-    var r = new FileReader();
-    r.onerror = function () { setBusy(false); say('bad', 'Could not read that file. Pick it again.'); };
-    r.onload = function () {
-      var url = String(r.result);
-      call('POST', { action: 'song-add', collectiveId: id, title: title, date: $('sdate').value, filename: f.name, data: url.slice(url.indexOf(',') + 1) }, function (status, j) {
-        setBusy(false);
-        if (status !== 200) { say('bad', j.error); return; }
-        $('stitle').value = ''; $('sfile').value = '';
-        render(j); say('good', 'Song published. The site updates in a minute or two.');
-      });
-    };
-    r.readAsDataURL(f);
+    }, done('Saved. The site updates in a minute or two. An artist with no song stays hidden until they add one.'));
   });
 
   load();

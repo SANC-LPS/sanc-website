@@ -723,3 +723,58 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 - **Done when:** each listed scene renders with every performer, the choice is
   saved per artist, the default (street corner and today's busker) is
   unchanged when nothing is chosen, and the build and `npm run check` pass.
+
+## 23. Abe's to-do list: tell him in Claude when an artist needs him
+
+- **Status:** READY, **research and report only** (Abe, 2026-12-19). Build
+  nothing until Abe picks an approach from the findings.
+- **What Abe asked for:** a to-do list feature that pings him here, in Claude,
+  from within this roadmap, whenever an artist engages with the site and
+  something is waiting in his court.
+- **What counts as "in Abe's court" today** (all already recorded in the
+  private Netlify Blobs store `artists`, so a list can be built from it):
+  a new sign-up waiting for approval; an approved artist who pressed Send to
+  Abe for review (first set); a new song waiting to be heard (`pending`); a
+  change request for banner text or the tip link (`request`); a new tip link
+  that needs the small test payment first; and the two emails Abe sends by
+  hand (approved, live) that he has not sent yet.
+- **Questions the research must answer** (do not guess; check each in the
+  tools actually available, and say plainly what could not be checked):
+  1. Can a Netlify function (or a scheduled task) reach Abe in Claude, and how
+     (a push to his phone, a message into a session, a scheduled task that
+     reads the waiting list and reports it)? What does each need set up, and
+     does it work when no session is open?
+  2. Where should the list live so it is always current: a "Waiting for you"
+     block at the top of the Guest artists page, a count in the admin menu,
+     a daily summary, or all three?
+  3. What must never be sent: emails, passwords and tip links stay out of any
+     ping. A ping names the artist and the kind of action only.
+- **Done when:** a short written comparison of the options, with what each
+  needs from Abe, is in the final summary, and Abe has chosen one.
+
+## 24. Protect the artists' audio from public download
+
+- **Status:** READY, **research and plan only** (Abe, 2026-12-19: "we need to be
+  able to protect those audio files, they belong to each guest and myself").
+  Build nothing until Abe picks a plan.
+- **Today:** every song is a plain file in `site-audio/` in the public GitHub
+  repo and is served from the public site, so anyone who finds a link, or
+  browses the repo, can download it. The repo also keeps every old copy in its
+  history. Removing a song deletes the file from the site, not from history.
+- **Honest limit to tell Abe:** a song a listener can play can always be
+  captured by someone determined (it has to reach their browser). The goal is
+  to stop casual and bulk downloading, not to make copying impossible.
+- **Plan to research** (verify each against Netlify's current limits before
+  promising it): keep the audio out of the repo, in private Netlify Blobs; play
+  it through a function or edge function at an unlisted address that streams
+  it, supports seeking, only answers requests that come from the open mic page
+  or an approved embed site, and is never listed anywhere; no download button;
+  no file names that can be guessed. Open points: the function size and
+  streaming limits for songs up to 20 MB; how the build and `lib/tipjar.js`
+  (which currently expects the files on disk) change; moving the songs already
+  in `site-audio/` (Abe's own sessions and the test artist); the old copies in
+  git history, which only a history rewrite would remove, so do this before
+  real artists upload; the 4 MB / 20 MB limits and repo size, which this also
+  solves.
+- **Done when:** a short written plan with what it costs and what Abe must
+  decide is in the final summary, and Abe has chosen.

@@ -1,12 +1,14 @@
 // Guest artists dashboard back end (the /portal/guests/ page talks to this).
 //   GET  /api/tools-guests   -> the collective list and every guest artist on the tip jar
-//   POST /api/tools-guests   -> { action: "member-add", name, joined } / { action: "member-remove", id }
+//   POST /api/tools-guests   -> { action: "member-add", name, joined, site? } / { action: "member-site", id, site } (site "" clears it)
+//                               { action: "member-add", name, joined } / { action: "member-remove", id }
 //                               { action: "guest-save", collectiveId, name, agreed, tipUrl, tipLabel, scene, performer, line, hidden }
 //                               { action: "guest-remove", collectiveId } / { action: "guest-hide", collectiveId, hidden }   (moderation)
 //                               { action: "signup-open", open } / { action: "signup-approve", key } / { action: "signup-delete", key }   (artist sign-up requests, kept in Netlify Blobs)
-//                               { action: "signup-publish", key, agreed }   (puts an approved artist's saved profile and songs on the live site)
+//                               { action: "signup-publish", key, agreed, tipVerified: true }   (puts an approved artist's saved profile and songs on the live site; Abe has sent a small test payment to the tip link)
+//                               { action: "signup-request", key, decision: approve|reject, tipVerified? } / { action: "signup-song", key, id, decision: publish|reject }   (after they are live: a banner/tip link change request, and each new song, wait for Abe)
 //   GET  /api/tools-guests?audio=<account key>&id=<song id>  plays a saved song so Abe can listen before publishing
-//                               { action: "song-add", collectiveId, title, date, filename, data } / { action: "song-remove", collectiveId, file }
+//                               { action: "song-remove", collectiveId, file }   ("song-add" is refused: each artist uploads their own songs)
 // Same rules as the tip jar page: signed-in tools session only, one commit on main per change with TOOLS_GITHUB_TOKEN.
 // The rules a guest must meet are the ones lib/tipjar.js enforces at build time, so a change made here cannot break the build:
 // a guest with no song is always saved hidden, shown again when their first song arrives, and cannot be shown with none.
@@ -47,7 +49,7 @@ export function view(site, coll) {
   const j = (site && site.tipJar) || {};
   return {
     tipLinkSet: !!(site && site.tip && String(site.tip.url || '').trim()),
-    members: (coll.members || []).map(function (m) { return { id: String(m.id), name: String(m.name), joined: String(m.joined) }; }),
+    members: (coll.members || []).map(function (m) { return { id: String(m.id), name: String(m.name), joined: String(m.joined), site: String(m.site || '') }; }),
     guests: (Array.isArray(j.guests) ? j.guests : []).map(function (g) {
       return {
         collectiveId: String(g.collectiveId || ''), name: String(g.name || ''), agreed: String(g.agreed || ''),
@@ -63,13 +65,24 @@ export function view(site, coll) {
 
 function isDate(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d)); }
 
+// A member's own website: a plain host name (example.com). Same rule as lib/collective.js. Empty is allowed.
+// People paste whole addresses, so a leading https:// , www. is not stripped silently except the scheme and a trailing slash.
+export function cleanSite(raw) {
+  let v = String(raw || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+  if (!v) return { site: '' };
+  if (!/^(?=.{4,100}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(v)) return { error: 'The website must be a plain address like example.com (no path, no extra parts).' };
+  return { site: v };
+}
+
 export function validateMember(input, today) {
   const name = String((input && input.name) || '').trim();
   const joined = String((input && input.joined) || '').trim();
   if (!name || name.length > 40) return { error: 'Give the artist a name of 1 to 40 characters.' };
   if (!isDate(joined)) return { error: 'The sign-up date must look like 2026-12-19.' };
   if (joined > today) return { error: 'The sign-up date is in the future.' };
-  return { name: name, joined: joined };
+  const st = cleanSite(input && input.site);
+  if (st.error) return { error: st.error };
+  return { name: name, joined: joined, site: st.site };
 }
 
 export function validateGuest(input, today) {
@@ -82,8 +95,8 @@ export function validateGuest(input, today) {
   const performer = String(i.performer || '').trim() || 'punk';
   const line = String(i.line || '').trim();
   if (!name || name.length > 40) return { error: 'Give the guest a banner name of 1 to 40 characters.' };
-  if (!isDate(agreed)) return { error: 'Enter the date the artist said yes in writing, like 2026-12-19.' };
-  if (agreed > today) return { error: 'The "said yes" date is in the future.' };
+  if (!isDate(agreed)) return { error: 'Enter the date the artist agreed, like 2026-12-19.' };
+  if (agreed > today) return { error: 'The agreed date is in the future.' };
   if (!/^https:\/\/[^\s"'<>]+$/.test(tipUrl)) return { error: 'The tip link must start with https://' };
   if (tipLabel.length > 40) return { error: 'The tip button text is over 40 characters.' };
   if (line.length > 200) return { error: 'The line is over 200 characters.' };
@@ -178,9 +191,25 @@ export async function handle(request, env, now, storeIn) {
       if (v.error) return json(400, { error: v.error });
       const res = await change(ghToken, async function (site, coll) {
         if (coll.members.some(function (m) { return String(m.name).toLowerCase() === v.name.toLowerCase(); })) throw fail(400, v.name + ' is already in the collective.');
-        coll.members.push({ id: memberId(v.name, coll.members.map(function (m) { return m.id; })), name: v.name, joined: v.joined });
+        const nm = { id: memberId(v.name, coll.members.map(function (m) { return m.id; })), name: v.name, joined: v.joined };
+        if (v.site) nm.site = v.site;
+        coll.members.push(nm);
         return {};
       }, function () { return 'Collective: add ' + v.name + ' (from the tools dashboard)'; });
+      return reply({ ok: true }, res);
+    }
+
+    if (body.action === 'member-site') {
+      const st = cleanSite(body.site);
+      if (st.error) return json(400, { error: st.error });
+      let who = '';
+      const res = await change(ghToken, async function (site, coll) {
+        const m = coll.members.find(function (x) { return String(x.id) === id; });
+        if (!m) throw fail(404, 'That artist is not on the collective list.');
+        who = String(m.name);
+        if (st.site) m.site = st.site; else delete m.site;
+        return {};
+      }, function () { return 'Collective: ' + (st.site ? 'set website of ' + who + ' to ' + st.site : 'clear website of ' + who) + ' (from the tools dashboard)'; });
       return reply({ ok: true }, res);
     }
 
@@ -246,27 +275,8 @@ export async function handle(request, env, now, storeIn) {
     }
 
     if (body.action === 'song-add') {
-      const bad = validateAdd(body, today);
-      if (bad) return json(400, { error: bad });
-      if (await accountFor(await getStore().catch(function () { return null; }), id)) return json(400, { error: 'This artist adds their own songs at /artist/. You can hide or remove them.' });
-      const title = String(body.title).trim();
-      const date = String(body.date).trim();
-      const ext = String(body.filename).match(AUDIO_EXT)[0].toLowerCase();
-      const res = await change(ghToken, async function (site, coll, head) {
-        const f = findGuest(site, id);
-        if (f.i < 0) throw fail(404, 'Add the artist as a guest first.');
-        const g = f.list[f.i];
-        const list = (g.sessions = Array.isArray(g.sessions) ? g.sessions : []);
-        const base = slug(id + '-' + title);
-        let name = base + '-' + date + ext, n = 2;
-        while (list.some(function (s) { return String(s.file).replace('/' + AUDIO_DIR + '/', '') === name; }) || await exists(ghToken, head, AUDIO_DIR + '/' + name)) {
-          name = base + '-' + date + '-' + n + ext; n++;
-        }
-        if (!list.length) g.hidden = false; // it was hidden only for lack of a song
-        list.push({ title: title, file: '/' + AUDIO_DIR + '/' + name, date: date });
-        return { audio: { path: AUDIO_DIR + '/' + name, data: String(body.data) } };
-      }, function () { return 'Guest artists: add song "' + title + '" for ' + id + ' (from the tools dashboard)'; });
-      return reply({ ok: true }, res);
+      // Abe decided (2026-12-19): each artist uploads their own music. Nobody uploads a song for someone else.
+      return json(400, { error: 'Artists upload their own songs at /artist/. You can hide or remove a song, never add one for them.' });
     }
 
     if (body.action === 'song-remove') {
@@ -335,8 +345,10 @@ export async function handle(request, env, now, storeIn) {
       if (!acct) return json(404, { error: 'That sign-up is already gone.' });
       if (acct.status !== 'approved') return json(400, { error: 'Approve the sign-up first.' });
       if (acct.published) return json(400, { error: 'Already published.' });
-      if (!isDate(agreed)) return json(400, { error: 'Enter the date the artist said yes in writing, like 2026-12-19.' });
-      if (agreed > today) return json(400, { error: 'The "said yes" date is in the future.' });
+      if (!isDate(agreed)) return json(400, { error: 'Enter the date the artist agreed to the terms, like 2026-12-19.' });
+      if (agreed > today) return json(400, { error: 'The agreed date is in the future.' });
+      if (body.tipVerified !== true) return json(400, { error: 'Send the artist a small amount through their tip link and confirm with them privately that it is theirs. Then publish and tick that you did.' });
+      if (String(body.tipUrl || '') !== String((acct.profile && acct.profile.tipUrl) || '')) return json(409, { error: 'Their tip link changed since you looked. Reload the page and check the new link before publishing.' });
       const pr = acct.profile;
       if (!pr || !pr.tipUrl) return json(400, { error: 'They have not saved a profile with a tip link yet.' });
       const songs = acct.songs || [];
@@ -366,12 +378,91 @@ export async function handle(request, env, now, storeIn) {
           scene: v.guest.scene, performer: v.guest.performer, line: v.guest.line, sessions: sessions, hidden: false });
         return { audios: files };
       }, function () { return 'Guest artists: publish ' + pr.name + ' (from the tools dashboard)'; });
-      acct.songs = audios.map(function (x) { return x.song; });
+      const fr3 = (await st.get(key)) || acct; // songs may have been added while the commit ran
+      const filed = {}; audios.forEach(function (x) { filed[x.song.id] = x.song.file; });
+      fr3.songs = (fr3.songs || []).map(function (x) { return filed[x.id] ? Object.assign({}, x, { file: filed[x.id] }) : Object.assign({}, x, { pending: true }); }); // a late upload waits for review
       for (const x of audios) { try { await st.del(audioKey(key, x.song.id)); } catch (e) { /* kept copy is harmless */ } }
-      acct.published = true;
-      acct.publishedAt = new Date(now).toISOString();
-      acct.agreed = agreed;
-      await st.set(key, acct);
+      fr3.tipVerified = true;
+      fr3.published = true;
+      fr3.publishedAt = new Date(now).toISOString();
+      fr3.agreed = agreed;
+      await st.set(key, fr3);
+      return reply({ ok: true }, res);
+    }
+
+    // After an artist is live: Abe decides on a change request (banner name, line, button text, tip link) ...
+    if (body.action === 'signup-request') {
+      const st = await getStore();
+      const key = String(body.key || '');
+      const acct = key.indexOf('account/') === 0 ? await st.get(key) : null;
+      if (!acct || !acct.published) return json(404, { error: 'That artist is not live.' });
+      const rq = acct.request;
+      if (!rq) return json(404, { error: 'There is no change waiting.' });
+      if (body.decision === 'reject') {
+        if (Number(body.at) !== Number(rq.at)) return json(409, { error: 'They changed their request since you looked. Reload the page and check it again.' });
+        delete acct.request;
+        await st.set(key, acct);
+        return reply({ ok: true }, view(await readSiteRaw(ghToken, BRANCH), await readCollective(ghToken, BRANCH)));
+      }
+      if (body.decision !== 'approve') return json(400, { error: 'Approve or reject.' });
+      const cur = acct.profile || {};
+      const tipChanged = String(rq.tipUrl || '') !== String(cur.tipUrl || '');
+      if (Number(body.at) !== Number(rq.at) || String(body.tipUrl || '') !== String(rq.tipUrl || '')) return json(409, { error: 'They changed their request since you looked. Reload the page and check it again.' });
+      if (tipChanged && body.tipVerified !== true) return json(400, { error: 'The tip link changed. Send them a small amount through the new link and confirm privately that it is theirs, then approve and tick that you did.' });
+      const v = validateGuest({ name: rq.name, agreed: acct.agreed || today, tipUrl: rq.tipUrl, tipLabel: rq.tipLabel, scene: cur.scene || 'street', performer: cur.performer || 'punk', line: rq.line, hidden: false }, today);
+      if (v.error) return json(400, { error: v.error });
+      const res = await change(ghToken, async function (site) {
+        const f = findGuest(site, acct.collectiveId);
+        if (f.i < 0) throw fail(404, 'They are not a guest artist any more.');
+        Object.assign(f.list[f.i], { name: v.guest.name, tipUrl: v.guest.tipUrl, tipLabel: v.guest.tipLabel, line: v.guest.line });
+        return {};
+      }, function () { return 'Guest artists: approve a change for ' + rq.name + ' (from the tools dashboard)'; });
+      const fresh = (await st.get(key)) || acct; // the artist may have saved while the commit ran
+      fresh.profile = Object.assign({}, fresh.profile || cur, { name: rq.name, tipUrl: rq.tipUrl, tipLabel: rq.tipLabel, line: rq.line });
+      if (tipChanged) fresh.tipVerified = true;
+      if (fresh.request && Number(fresh.request.at) === Number(rq.at)) delete fresh.request; // a newer request stays
+      await st.set(key, fresh);
+      return reply({ ok: true }, res);
+    }
+
+    // ... and on each new song they add (private until he listens and publishes it)
+    if (body.action === 'signup-song') {
+      const st = await getStore();
+      const key = String(body.key || '');
+      const acct = key.indexOf('account/') === 0 ? await st.get(key) : null;
+      if (!acct || !acct.published) return json(404, { error: 'That artist is not live.' });
+      const sid = String(body.id || '');
+      const sg = (acct.songs || []).find(function (x) { return x.id === sid && x.pending === true; });
+      if (!sg) return json(404, { error: 'That song is not waiting any more.' });
+      if (body.decision === 'reject') {
+        const fr = (await st.get(key)) || acct;
+        fr.songs = (fr.songs || []).filter(function (x) { return x.id !== sid; });
+        try { await st.del(audioKey(key, sid)); } catch (e) { /* nothing left to delete */ }
+        await st.set(key, fr);
+        return reply({ ok: true }, view(await readSiteRaw(ghToken, BRANCH), await readCollective(ghToken, BRANCH)));
+      }
+      if (body.decision !== 'publish') return json(400, { error: 'Publish or reject.' });
+      const raw = await st.getRaw(audioKey(key, sid));
+      if (!raw) return json(400, { error: 'The audio for "' + sg.title + '" is missing. Ask the artist to upload it again.' });
+      let file = '';
+      const res = await change(ghToken, async function (site, coll, head) {
+        const f = findGuest(site, acct.collectiveId);
+        if (f.i < 0) throw fail(404, 'They are not a guest artist any more.');
+        const g = f.list[f.i];
+        g.sessions = Array.isArray(g.sessions) ? g.sessions : [];
+        const base = slug(acct.collectiveId + '-' + sg.title);
+        let name = base + '-' + sg.date + '.' + sg.ext, n = 2;
+        while (g.sessions.some(function (x) { return String(x.file) === '/' + AUDIO_DIR + '/' + name; }) || await exists(ghToken, head, AUDIO_DIR + '/' + name)) { name = base + '-' + sg.date + '-' + n + '.' + sg.ext; n++; }
+        file = '/' + AUDIO_DIR + '/' + name;
+        g.sessions.push({ title: sg.title, file: file, date: sg.date });
+        if (g.hidden === true && body.show === true) g.hidden = false;
+        return { audios: [{ path: AUDIO_DIR + '/' + name, data: raw.toString('base64') }] };
+      }, function () { return 'Guest artists: publish a new song for ' + acct.name + ' (from the tools dashboard)'; });
+      const fr2 = (await st.get(key)) || acct; // new uploads may have arrived during the commit
+      const mine = (fr2.songs || []).find(function (x) { return x.id === sid; });
+      if (mine) { mine.file = file; delete mine.pending; }
+      try { await st.del(audioKey(key, sid)); } catch (e) { /* kept copy is harmless */ }
+      await st.set(key, fr2);
       return reply({ ok: true }, res);
     }
 

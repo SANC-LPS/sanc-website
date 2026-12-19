@@ -5,17 +5,19 @@
 //                     { action: "song-chunk", uploadId, index, data }       one piece (up to 3 MB) of a song
 //                     { action: "song-finish", uploadId, count, title, date } puts the pieces together
 //                     { action: "song-delete", id }
-// Before Abe publishes an artist, everything they save stays private in Netlify Blobs. Once published (Abe approves each
-// artist once), their changes go live on their own: each save is one commit to main that touches only their own guest
-// entry in site.json and their own audio files. Abe moderates from the dashboard (hide, remove). Only an approved artist
-// can save a profile or songs, so an unvetted sign-up cannot fill the store.
+// Before Abe publishes an artist, everything they save stays private in Netlify Blobs. Once published, only these go live on
+// their own, each as one commit to main touching just their own guest entry and audio files: the room and performer, and
+// removing one of their songs. Everything else waits for Abe (Abe's decision, 2026-12-19): a new song stays private until he
+// listens and publishes it, and a change to the banner name, line, button text or tip link is kept as a request (acct.request)
+// while the live values stay as approved; the tip link is checked by a small test payment before the first publish. Abe
+// moderates from the dashboard. Only an approved artist can save a profile or songs, so an unvetted sign-up cannot fill the store.
 
 import {
   verifyPassword, makeArtistToken, readArtistToken, artistCookie, clearArtistCookie, publicAccount, validateProfile, sniffAudio,
   sha256Hex, normEmail, ACCOUNT_PREFIX, MAX_SONGS, SET_MINUTES, MAX_SONG_BYTES, MAX_CHUNK_BYTES, LOCK_AFTER, LOCK_MS, ARTIST_COOKIE, realStore
 } from '../edge-lib/artists.js';
 import { readCookie } from '../edge-lib/session.js';
-import { commitChange, exists, slug } from './tools-tipjar.mjs';
+import { commitChange } from './tools-tipjar.mjs';
 
 const HEAD = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' };
 function json(status, body, extra) { return new Response(JSON.stringify(body), { status: status, headers: Object.assign({}, HEAD, extra || {}) }); }
@@ -29,7 +31,6 @@ export function audioKey(acctKey, id) { return 'audio/' + acctKey.slice('account
 function chunkKey(acctKey, upload, i) { return 'chunk/' + acctKey.slice('account/'.length) + '/' + upload + '/' + i; }
 
 function userErr(status, message) { return Object.assign(new Error(message), { status: status, user: true }); }
-const AUDIO_DIR = 'site-audio';
 
 // One commit that changes only this artist's guest entry (and their own audio). Abe's hide setting is never touched.
 async function liveEdit(env, acct, mutate, message) {
@@ -92,9 +93,19 @@ export async function handle(request, env, now, store, delay) {
       const v = validateProfile(b);
       if (v.error) return json(400, { error: v.error });
       if (acct.published) {
-        if (!v.profile.tipUrl) return json(400, { error: 'Your live page needs a tip link that starts with https://' });
-        const pr = v.profile;
-        await liveEdit(env, acct, function (g) { Object.assign(g, { name: pr.name, tipUrl: pr.tipUrl, tipLabel: pr.tipLabel, scene: pr.scene, performer: pr.performer, line: pr.line }); }, 'Artist update: ' + acct.name + ' changed their banner (from /artist/)');
+        // Once live, only the room and performer change on their own. Any text (banner name, line, button text) and the tip link
+        // wait for Abe: they are kept as a request, and the live values stay as he approved them.
+        const pr = v.profile, cur = acct.profile || {};
+        if (!pr.tipUrl) return json(400, { error: 'Your live page needs a tip link that starts with https://' });
+        if (pr.scene !== cur.scene || pr.performer !== cur.performer) {
+          await liveEdit(env, acct, function (g) { Object.assign(g, { scene: pr.scene, performer: pr.performer }); }, 'Artist update: ' + acct.name + ' changed their room or performer (from /artist/)');
+          acct.profile = Object.assign({}, cur, { scene: pr.scene, performer: pr.performer });
+        }
+        const asked = ['name', 'tipUrl', 'tipLabel', 'line'].some(function (f) { return String(pr[f] || '') !== String(cur[f] || ''); });
+        if (asked) acct.request = { name: pr.name, tipUrl: pr.tipUrl, tipLabel: pr.tipLabel, line: pr.line, at: now };
+        else delete acct.request;
+        await store.set(key, acct);
+        return json(200, Object.assign({ ok: true, signedIn: true, requested: asked }, publicAccount(acct)));
       }
       acct.profile = v.profile;
       await store.set(key, acct);
@@ -140,24 +151,10 @@ export async function handle(request, env, now, store, delay) {
       const id = upload;
       const secs = Math.round(Number(b.seconds));
       const seconds = secs > 0 && secs <= 86400 ? secs : 0; // measured by the artist's browser; a guide only
-      if (acct.published) {
-        let file = '';
-        await liveEdit(env, acct, async function (g, head, token) {
-          if (g.sessions.length >= MAX_SONGS) throw userErr(400, 'You have the most songs allowed (' + MAX_SONGS + ').');
-          const base = slug(acct.collectiveId + '-' + title);
-          let name = base + '-' + date + '.' + ext, n = 2;
-          while (g.sessions.some(function (x) { return String(x.file) === '/' + AUDIO_DIR + '/' + name; }) || await exists(token, head, AUDIO_DIR + '/' + name)) { name = base + '-' + date + '-' + n + '.' + ext; n++; }
-          file = '/' + AUDIO_DIR + '/' + name;
-          g.sessions.push({ title: title, file: file, date: date });
-          return { audio: { path: AUDIO_DIR + '/' + name, data: whole.toString('base64') } };
-        }, 'Artist update: ' + acct.name + ' added "' + title + '" (from /artist/)');
-        acct.songs.push({ id: id, title: title, date: date, size: whole.length, ext: ext, seconds: seconds, file: file });
-        await store.set(key, acct);
-        await clean();
-        return json(200, Object.assign({ ok: true, signedIn: true }, publicAccount(acct)));
-      }
       await store.setRaw(audioKey(key, id), whole);
-      acct.songs.push({ id: id, title: title, date: date, size: whole.length, ext: ext, seconds: seconds });
+      const entry = { id: id, title: title, date: date, size: whole.length, ext: ext, seconds: seconds };
+      if (acct.published) entry.pending = true; // after going live, a new song waits for Abe to listen and publish it
+      acct.songs.push(entry);
       await store.set(key, acct);
       await clean();
       return json(200, Object.assign({ ok: true, signedIn: true }, publicAccount(acct)));
@@ -167,7 +164,7 @@ export async function handle(request, env, now, store, delay) {
       const id = String(b.id || '');
       const i = (acct.songs || []).findIndex(function (x) { return x.id === id; });
       if (i < 0) return json(404, { error: 'That song is already gone.' });
-      if (acct.published) {
+      if (acct.published && !acct.songs[i].pending) {
         const file = String(acct.songs[i].file || '');
         await liveEdit(env, acct, function (g) {
           const k = g.sessions.findIndex(function (x) { return String(x.file) === file; });
