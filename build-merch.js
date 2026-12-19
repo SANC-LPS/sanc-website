@@ -917,7 +917,6 @@ function tipJarBlock(site) {
     "function pick(k,go){n=k;a.src=b[k].getAttribute('data-src');t.textContent=b[k].getAttribute('data-title');mark(k);label();if(go){play();}}" +
     "function wire(){b=r.querySelectorAll('.tip-jar-item');for(i=0;i<b.length;i++){(function(k){b[k].addEventListener('click',function(){pick(k,true);});})(i);}}" +
     "c.addEventListener('click',function(){if(a.paused){play();}else{a.pause();}});wire();" +
-    "function rnd(){var ks=c.querySelectorAll('.tj-kid'),q,p,f;for(q=0;q<ks.length;q++){p=parseFloat(ks[q].getAttribute('data-p'))||20;f=p*(0.8+Math.random()*0.5);ks[q].style.setProperty('--kp',f.toFixed(1)+'s');ks[q].style.setProperty('--kd','-'+(Math.random()*f).toFixed(1)+'s');}}rnd();" +
     "a.addEventListener('play',function(){r.classList.add('playing');r.classList.add('played');c.setAttribute('aria-pressed','true');label();});" +
     "a.addEventListener('pause',function(){r.classList.remove('playing');c.setAttribute('aria-pressed','false');label();});" +
     "a.addEventListener('ended',function(){pick((n+1)%b.length,true);});" +
@@ -930,7 +929,7 @@ function tipJarBlock(site) {
     "D=JSON.parse(dn.textContent);" +
     "function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');}" +
     "function swap(k){var A=D[k],tp=document.getElementById(A.tpl),old=c.querySelector('svg'),h='',f;cur=k;" +
-    "f=tp.content.cloneNode(true);sty.textContent=f.querySelector('style').textContent;if(old){c.removeChild(old);}c.insertBefore(f.querySelector('svg'),c.firstChild);rnd();" +
+    "f=tp.content.cloneNode(true);sty.textContent=f.querySelector('style').textContent;if(old){c.removeChild(old);}c.insertBefore(f.querySelector('svg'),c.firstChild);" +
     "r.querySelector('.tip-jar-line').textContent=A.line;" +
     "for(i=0;i<A.sessions.length;i++){h+='<li><button type=\"button\" class=\"tip-jar-item\" data-src=\"'+esc(A.sessions[i].src)+'\" data-title=\"'+esc(A.sessions[i].title)+'\"><span class=\"tip-jar-item-title\">'+esc(A.sessions[i].title)+'</span> <span class=\"tip-jar-item-date\">'+esc(A.sessions[i].pretty)+'</span></button></li>';}" +
     "ul.innerHTML=h;ul.hidden=A.sessions.length<2;wire();d.textContent='Last uploaded '+A.sessions[0].pretty;" +
