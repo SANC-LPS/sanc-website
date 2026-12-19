@@ -738,7 +738,7 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 23. Abe's to-do list: tell him in Claude when an artist needs him
 
-- **Status:** C built, A waiting on Abe (see the end of this item).
+- **Status:** DONE (see the end of this item).
 - **What Abe asked for:** a to-do list feature that pings him here, in Claude,
   from within this roadmap, whenever an artist engages with the site and
   something is waiting in his court.
@@ -810,7 +810,15 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   the secure credential form for `secondadamnewcreations.com`, and a daily
   scheduled Claude task reads the list and pings his phone only when something
   is waiting. Not verified: that the phone push reaches his phone.
-- **Status:** C DONE (merged). A built; WAITING on Abe: make the token, save it in the secure form, then the daily task is created.
+- **Set up (2026-12-19):** Abe made the token on the Guest artists page and saved
+  it through the secure credential form for `secondadamnewcreations.com`; a live
+  read of `/api/waiting` answered 200 with count 0. The scheduled task "SANC daily
+  waiting-for-Abe ping" runs daily at 12:42 PM New York time (first run
+  2026-12-20), pushes to Abe's phone only when something is waiting, and names
+  the artist and the kind of action only. If Abe presses **Make a new token** the
+  saved one stops working until the new one is saved the same way. Not verified:
+  that the push reaches his phone, and a run with something waiting.
+- **Status:** DONE (2026-12-19).
 
 ## 24. Protect the artists' audio from public download
 
