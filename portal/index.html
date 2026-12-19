@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SANC tools</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0d0d0b; --gold:#e8b84b; --cream:#e8e0cc; --card:#16160f; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--ink); color: var(--cream); font: 16px/1.45 "Special Elite", "Courier New", monospace; padding: 1rem; max-width: 760px; margin: 0 auto; }
+  h1 { font: 2.4rem "Bebas Neue", Impact, sans-serif; letter-spacing: .06em; color: var(--gold); font-weight: 400; margin-top: 1rem; }
+  .note { opacity: .75; font-size: .85rem; margin: .3rem 0 1.2rem; }
+  .tools a { display: block; background: var(--card); border: 1px solid rgba(232,184,75,.5); padding: .9rem; margin-bottom: .6rem; text-decoration: none; color: var(--cream); min-height: 48px; }
+  .tools a b { display: block; font: 1.4rem "Bebas Neue", Impact, sans-serif; letter-spacing: .06em; font-weight: 400; color: var(--gold); }
+  .tools a span { font-size: .85rem; opacity: .85; }
+  form { margin-top: 1.4rem; }
+  button { min-height: 44px; padding: 0 1.2rem; background: none; color: var(--cream); border: 1px solid rgba(232,224,204,.4); cursor: pointer; font: .9rem "Special Elite", monospace; }
+  .site { display: inline-block; margin-top: 1rem; color: var(--gold); font-size: .85rem; }
+</style>
+</head>
+<body>
+<h1>SANC tools</h1>
+<p class="note">Private. You are signed in.</p>
+<nav class="tools">
+  <a href="/admin/"><b>Content editor</b><span>Tip jar settings and audio, guest artists, collective list, blog posts. Saves go straight to the live site.</span></a>
+  <a href="/studio/"><b>Studio</b><span>Cards and captions for Instagram, LinkedIn and Facebook.</span></a>
+  <a href="/lyric-video/"><b>Lyric video maker</b><span>Time the lyrics to a song on your phone and make the video.</span></a>
+</nav>
+<form method="post" action="/api/tools-logout"><button type="submit">Sign out</button></form>
+<a class="site" href="/">Back to the website</a>
+</body>
+</html>

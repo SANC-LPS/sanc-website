@@ -30,6 +30,18 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
+# The tools login page and the signed-in tools home page (the login itself is the edge
+# functions in netlify/edge-functions; see ROADMAP item 13).
+[[headers]]
+  for = "/login/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/portal/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
 [[headers]]
   for = "/blog/images/*"
   [headers.values]
@@ -113,6 +125,13 @@
 
 [[redirects]]
   from = "/tools/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# The edge function source is not a page.
+[[redirects]]
+  from = "/netlify/*"
   to = "/404.html"
   status = 404
   force = true

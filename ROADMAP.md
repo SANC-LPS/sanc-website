@@ -198,6 +198,19 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   need `publish_mode: editorial_workflow` (changes arrive as pull requests Abe
   merges) or a different sign-in; and the hamburger "Tools" menu for signed-in
   users (links to `/admin/`, `/studio/`, `/lyric-video/`) is still to build.
+- **Decisions (Abe, 2026-12-19):** only Abe signs in for now; `/admin/`,
+  `/studio/`, `/lyric-video/` and a new Tools home page (`/portal/`) go behind
+  the login; Netlify plan is Personal (credit-based). Built: a one-password
+  login in Netlify Edge Functions (`netlify/edge-functions/`), a `/login/` page
+  and a `/portal/` home with buttons to each tool and Sign out. The password and
+  signing secret are Netlify environment variables that **Abe must set before
+  merging**, or the tools show a 503 notice (fails closed). Tested with Node
+  (14 logic checks: no cookie, wrong/right password, tampered/expired/forged
+  cookies, open-redirect, cross-origin POST). **Not tested in the real Netlify
+  edge runtime** (it could not be downloaded here). Still to do: other artists'
+  sign-in (needs a per-person login), `publish_mode: editorial_workflow` before
+  anyone else edits, a Tools link in the site menu, and a rate limit beyond the
+  1-second delay on a wrong password.
 - **Agent work:** Set up the chosen sign-in and put `/studio/*` and
   `/lyric-video/*` behind it. Never store a password or key in the repo.
 - **Done when:** the pages ask for a login before showing anything, a signed-out

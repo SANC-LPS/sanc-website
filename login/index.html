@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0d0d0b; --gold:#e8b84b; --cream:#e8e0cc; --card:#16160f; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--ink); color: var(--cream); font: 16px/1.45 "Special Elite", "Courier New", monospace; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+  main { width: 100%; max-width: 380px; background: var(--card); border: 1px solid rgba(232,184,75,.35); padding: 1.6rem; }
+  h1 { font: 2.2rem "Bebas Neue", Impact, sans-serif; letter-spacing: .06em; color: var(--gold); font-weight: 400; }
+  p { opacity: .8; font-size: .85rem; margin: .3rem 0 1rem; }
+  label { display: block; font-size: .85rem; margin-bottom: .3rem; }
+  input[type=password] { width: 100%; background: var(--ink); color: var(--cream); border: 1px solid rgba(232,184,75,.5); padding: .7rem; font: inherit; min-height: 48px; }
+  button { width: 100%; margin-top: 1rem; min-height: 48px; background: var(--gold); color: var(--ink); border: 0; cursor: pointer; font: 1.3rem "Bebas Neue", Impact, sans-serif; letter-spacing: .1em; }
+  .err { display: none; color: #ff8a7a; margin-bottom: 1rem; font-size: .9rem; }
+  .show .err { display: block; }
+</style>
+</head>
+<body>
+<main id="box">
+  <h1>Sign in</h1>
+  <p>Second Adam &amp; the New Creations tools.</p>
+  <div class="err" role="alert">That password did not work. Try again.</div>
+  <form method="post" action="/api/tools-login">
+    <input type="hidden" name="next" id="next" value="/portal/">
+    <label for="pw">Password</label>
+    <input type="password" id="pw" name="password" autocomplete="current-password" required autofocus>
+    <button type="submit">Sign in</button>
+  </form>
+</main>
+<script>
+(function () {
+  var q = window.location.search, m = /[?&]next=([^&]*)/.exec(q), n;
+  if (m) { try { n = decodeURIComponent(m[1]); } catch (e) { n = ''; } if (n && n.charAt(0) === '/' && n.indexOf('//') !== 0) { document.getElementById('next').value = n; } }
+  if (/[?&]error=1/.test(q)) { document.getElementById('box').className = 'show'; }
+})();
+</script>
+</body>
+</html>
