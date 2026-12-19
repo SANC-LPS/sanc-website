@@ -95,7 +95,7 @@ export function validateLook(input) {
   return { look: { scene: scene, performer: performer, heading: heading, line: line, button: button, palette: pal } };
 }
 
-async function gh(token, method, path, body) {
+export async function gh(token, method, path, body) {
   const res = await fetch(API + path, {
     method: method,
     headers: {
@@ -117,13 +117,13 @@ async function gh(token, method, path, body) {
   return out;
 }
 
-async function readSite(token, ref) {
+export async function readSite(token, ref) {
   const f = await gh(token, 'GET', '/contents/site.json?ref=' + encodeURIComponent(ref));
   const text = Buffer.from(f.content, 'base64').toString('utf8');
   return JSON.parse(text);
 }
 
-async function exists(token, ref, path) {
+export async function exists(token, ref, path) {
   try {
     await gh(token, 'GET', '/contents/' + path + '?ref=' + encodeURIComponent(ref));
     return true;
@@ -169,6 +169,10 @@ export async function commitChange(token, build, message) {
     }
     const siteBlob = await gh(token, 'POST', '/git/blobs', { content: JSON.stringify(plan.site, null, 2) + '\n', encoding: 'utf-8' });
     tree.push({ path: 'site.json', mode: '100644', type: 'blob', sha: siteBlob.sha });
+    for (const x of (plan.extra || [])) { // more text files in the same commit, e.g. collective.json
+      const b = await gh(token, 'POST', '/git/blobs', { content: x.text, encoding: 'utf-8' });
+      tree.push({ path: x.path, mode: '100644', type: 'blob', sha: b.sha });
+    }
     const newTree = await gh(token, 'POST', '/git/trees', { base_tree: baseCommit.tree.sha, tree: tree });
     const commit = await gh(token, 'POST', '/git/commits', { message: message(plan), tree: newTree.sha, parents: [head] });
     try {

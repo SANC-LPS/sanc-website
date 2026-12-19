@@ -1,0 +1,252 @@
+// Guest artists dashboard back end (the /portal/guests/ page talks to this).
+//   GET  /api/tools-guests   -> the collective list and every guest artist on the tip jar
+//   POST /api/tools-guests   -> { action: "member-add", name, joined } / { action: "member-remove", id }
+//                               { action: "guest-save", collectiveId, name, agreed, tipUrl, tipLabel, scene, performer, line, hidden }
+//                               { action: "guest-remove", collectiveId }
+//                               { action: "song-add", collectiveId, title, date, filename, data } / { action: "song-remove", collectiveId, file }
+// Same rules as the tip jar page: signed-in tools session only, one commit on main per change with TOOLS_GITHUB_TOKEN.
+// The rules a guest must meet are the ones lib/tipjar.js enforces at build time, so a change made here cannot break the build:
+// a guest with no song is always saved hidden, shown again when their first song arrives, and cannot be shown with none.
+
+import { readConfig, checkToken, readCookie } from '../edge-lib/session.js';
+import { commitChange, gh, exists, validateAdd, slug, SCENES, PERFORMERS } from './tools-tipjar.mjs';
+
+const AUDIO_DIR = 'site-audio';
+const AUDIO_EXT = /\.(mp3|m4a|ogg|wav)$/i;
+const HEAD = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' };
+const BRANCH = 'main';
+
+function json(status, body) { return new Response(JSON.stringify(body), { status: status, headers: HEAD }); }
+function fail(status, message) { return Object.assign(new Error(message), { status: status, user: true }); }
+function sameOrigin(request) {
+  const origin = request.headers.get('origin');
+  if (!origin) return true;
+  return origin === new URL(request.url).origin;
+}
+
+async function readCollective(token, ref) {
+  try {
+    const f = await gh(token, 'GET', '/contents/collective.json?ref=' + encodeURIComponent(ref));
+    return JSON.parse(Buffer.from(f.content, 'base64').toString('utf8'));
+  } catch (e) {
+    if (e.status === 404) return { members: [] };
+    throw e;
+  }
+}
+async function readSiteRaw(token, ref) {
+  const f = await gh(token, 'GET', '/contents/site.json?ref=' + encodeURIComponent(ref));
+  return JSON.parse(Buffer.from(f.content, 'base64').toString('utf8'));
+}
+
+export function view(site, coll) {
+  const j = (site && site.tipJar) || {};
+  return {
+    tipLinkSet: !!(site && site.tip && String(site.tip.url || '').trim()),
+    members: (coll.members || []).map(function (m) { return { id: String(m.id), name: String(m.name), joined: String(m.joined) }; }),
+    guests: (Array.isArray(j.guests) ? j.guests : []).map(function (g) {
+      return {
+        collectiveId: String(g.collectiveId || ''), name: String(g.name || ''), agreed: String(g.agreed || ''),
+        tipUrl: String(g.tipUrl || ''), tipLabel: String(g.tipLabel || ''), scene: String(g.scene || '') || 'street',
+        performer: String(g.performer || '') || 'punk', line: String(g.line || ''), hidden: g.hidden === true,
+        sessions: (Array.isArray(g.sessions) ? g.sessions : []).map(function (s) {
+          return { title: String(s.title || ''), date: String(s.date || ''), file: String(s.file || '') };
+        })
+      };
+    })
+  };
+}
+
+function isDate(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d)); }
+
+export function validateMember(input, today) {
+  const name = String((input && input.name) || '').trim();
+  const joined = String((input && input.joined) || '').trim();
+  if (!name || name.length > 40) return { error: 'Give the artist a name of 1 to 40 characters.' };
+  if (!isDate(joined)) return { error: 'The sign-up date must look like 2026-12-19.' };
+  if (joined > today) return { error: 'The sign-up date is in the future.' };
+  return { name: name, joined: joined };
+}
+
+export function validateGuest(input, today) {
+  const i = input || {};
+  const name = String(i.name || '').trim();
+  const agreed = String(i.agreed || '').trim();
+  const tipUrl = String(i.tipUrl || '').trim();
+  const tipLabel = String(i.tipLabel || '').trim();
+  const scene = String(i.scene || '').trim() || 'street';
+  const performer = String(i.performer || '').trim() || 'punk';
+  const line = String(i.line || '').trim();
+  if (!name || name.length > 40) return { error: 'Give the guest a banner name of 1 to 40 characters.' };
+  if (!isDate(agreed)) return { error: 'Enter the date the artist said yes in writing, like 2026-12-19.' };
+  if (agreed > today) return { error: 'The "said yes" date is in the future.' };
+  if (!/^https:\/\/[^\s"'<>]+$/.test(tipUrl)) return { error: 'The tip link must start with https://' };
+  if (tipLabel.length > 40) return { error: 'The tip button text is over 40 characters.' };
+  if (line.length > 200) return { error: 'The line is over 200 characters.' };
+  if (SCENES.indexOf(scene) < 0) return { error: 'Pick a room from the list.' };
+  if (PERFORMERS.indexOf(performer) < 0) return { error: 'Pick a performer from the list.' };
+  return { guest: { name: name, agreed: agreed, tipUrl: tipUrl, tipLabel: tipLabel, scene: scene, performer: performer, line: line, hidden: i.hidden === true } };
+}
+
+function memberId(name, taken) {
+  const base = String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'artist';
+  let id = base, n = 2;
+  while (taken.indexOf(id) >= 0) { id = base + '-' + n; n++; }
+  return id;
+}
+
+function collText(coll) { return JSON.stringify(coll, null, 2) + '\n'; }
+
+// one commit; build(site, coll, head) mutates and returns { audio?, note }
+async function change(token, build, message) {
+  let coll = null;
+  const out = await commitChange(token, async function (site, head) {
+    coll = await readCollective(token, head);
+    coll.members = Array.isArray(coll.members) ? coll.members : [];
+    const plan = await build(site, coll, head);
+    plan.site = site;
+    plan.extra = [{ path: 'collective.json', text: collText(coll) }];
+    return plan;
+  }, message);
+  return view(out.site, coll);
+}
+
+function findGuest(site, id) {
+  const j = (site.tipJar = site.tipJar || {});
+  const list = (j.guests = Array.isArray(j.guests) ? j.guests : []);
+  return { list: list, i: list.findIndex(function (g) { return String(g.collectiveId) === id; }) };
+}
+
+export async function handle(request, env, now) {
+  if (!sameOrigin(request)) return json(403, { error: 'Not allowed.' });
+  const cfg = readConfig(function (k) { return env[k]; });
+  if (!cfg) return json(503, { error: 'The tools login is not set up.' });
+  const token = readCookie(request.headers.get('cookie'), 'sanc_tools');
+  if (!(await checkToken(cfg.secret, token, now))) return json(401, { error: 'Signed out. Sign in again.' });
+  const ghToken = String(env.TOOLS_GITHUB_TOKEN || '').trim();
+  if (!ghToken) return json(503, { error: 'Saving is not set up yet. Add TOOLS_GITHUB_TOKEN in the Netlify environment variables.', needsToken: true });
+
+  try {
+    if (request.method === 'GET') {
+      return json(200, view(await readSiteRaw(ghToken, BRANCH), await readCollective(ghToken, BRANCH)));
+    }
+    if (request.method !== 'POST') return json(405, { error: 'Not allowed.' });
+    if (!/^application\/json/i.test(request.headers.get('content-type') || '')) return json(415, { error: 'Send JSON.' });
+    let body;
+    try { body = await request.json(); } catch (e) { return json(400, { error: 'That did not arrive in one piece. Try again.' }); }
+    const today = new Date(now).toISOString().slice(0, 10);
+    const id = String(body.collectiveId || body.id || '').trim();
+
+    if (body.action === 'member-add') {
+      const v = validateMember(body, today);
+      if (v.error) return json(400, { error: v.error });
+      const res = await change(ghToken, async function (site, coll) {
+        if (coll.members.some(function (m) { return String(m.name).toLowerCase() === v.name.toLowerCase(); })) throw fail(400, v.name + ' is already in the collective.');
+        coll.members.push({ id: memberId(v.name, coll.members.map(function (m) { return m.id; })), name: v.name, joined: v.joined });
+        return {};
+      }, function () { return 'Collective: add ' + v.name + ' (from the tools dashboard)'; });
+      return json(200, Object.assign({ ok: true }, res));
+    }
+
+    if (body.action === 'member-remove') {
+      let who = '';
+      const res = await change(ghToken, async function (site, coll) {
+        const k = coll.members.findIndex(function (m) { return String(m.id) === id; });
+        if (k < 0) throw fail(404, 'That artist is already off the list.');
+        if (findGuest(site, id).i >= 0) throw fail(400, 'Remove them as a guest artist first, then take them off the collective.');
+        who = String(coll.members[k].name);
+        coll.members.splice(k, 1);
+        return {};
+      }, function () { return 'Collective: remove ' + who + ' (from the tools dashboard)'; });
+      return json(200, Object.assign({ ok: true }, res));
+    }
+
+    if (body.action === 'guest-save') {
+      const v = validateGuest(body, today);
+      if (v.error) return json(400, { error: v.error });
+      let created = false;
+      const res = await change(ghToken, async function (site, coll) {
+        if (!coll.members.some(function (m) { return String(m.id) === id; })) throw fail(400, 'Pick an artist who is on the collective list.');
+        const f = findGuest(site, id);
+        let g;
+        if (f.i >= 0) g = f.list[f.i];
+        else { g = { name: '', collectiveId: id }; f.list.push(g); created = true; }
+        const sessions = Array.isArray(g.sessions) ? g.sessions : [];
+        Object.assign(g, { name: v.guest.name, collectiveId: id, agreed: v.guest.agreed, tipUrl: v.guest.tipUrl, tipLabel: v.guest.tipLabel,
+          scene: v.guest.scene, performer: v.guest.performer, line: v.guest.line });
+        g.sessions = sessions;
+        g.hidden = v.guest.hidden || !sessions.length; // never show a guest with no song: the build would stop
+        return {};
+      }, function () { return 'Guest artists: ' + (created ? 'add' : 'update') + ' ' + v.guest.name + ' (from the tools dashboard)'; });
+      return json(200, Object.assign({ ok: true }, res));
+    }
+
+    if (body.action === 'guest-remove') {
+      let who = '';
+      const res = await change(ghToken, async function (site) {
+        const f = findGuest(site, id);
+        if (f.i < 0) throw fail(404, 'That guest is already gone.');
+        who = String(f.list[f.i].name || '');
+        f.list.splice(f.i, 1);
+        return {};
+      }, function () { return 'Guest artists: remove ' + who + ' (from the tools dashboard)'; });
+      return json(200, Object.assign({ ok: true }, res));
+    }
+
+    if (body.action === 'song-add') {
+      const bad = validateAdd(body, today);
+      if (bad) return json(400, { error: bad });
+      const title = String(body.title).trim();
+      const date = String(body.date).trim();
+      const ext = String(body.filename).match(AUDIO_EXT)[0].toLowerCase();
+      const res = await change(ghToken, async function (site, coll, head) {
+        const f = findGuest(site, id);
+        if (f.i < 0) throw fail(404, 'Add the artist as a guest first.');
+        const g = f.list[f.i];
+        const list = (g.sessions = Array.isArray(g.sessions) ? g.sessions : []);
+        const base = slug(id + '-' + title);
+        let name = base + '-' + date + ext, n = 2;
+        while (list.some(function (s) { return String(s.file).replace('/' + AUDIO_DIR + '/', '') === name; }) || await exists(ghToken, head, AUDIO_DIR + '/' + name)) {
+          name = base + '-' + date + '-' + n + ext; n++;
+        }
+        if (!list.length) g.hidden = false; // it was hidden only for lack of a song
+        list.push({ title: title, file: '/' + AUDIO_DIR + '/' + name, date: date });
+        return { audio: { path: AUDIO_DIR + '/' + name, data: String(body.data) } };
+      }, function () { return 'Guest artists: add song "' + title + '" for ' + id + ' (from the tools dashboard)'; });
+      return json(200, Object.assign({ ok: true }, res));
+    }
+
+    if (body.action === 'song-remove') {
+      const file = String(body.file || '');
+      const res = await change(ghToken, async function (site) {
+        const f = findGuest(site, id);
+        if (f.i < 0) throw fail(404, 'That guest is already gone.');
+        const g = f.list[f.i];
+        const list = Array.isArray(g.sessions) ? g.sessions : [];
+        const k = list.findIndex(function (s) { return String(s.file) === file; });
+        if (k < 0) throw fail(404, 'That song is already gone.');
+        list.splice(k, 1);
+        g.sessions = list;
+        if (!list.length) g.hidden = true; // no song left: hide, or the build would stop
+        return {};
+      }, function () { return 'Guest artists: remove a song for ' + id + ' (from the tools dashboard)'; });
+      return json(200, Object.assign({ ok: true }, res));
+    }
+
+    return json(400, { error: 'Unknown action.' });
+  } catch (e) {
+    if (e.user) return json(e.status || 400, { error: e.message });
+    if (e.status === 401 || e.status === 403) return json(502, { error: 'GitHub refused the saved token. Check TOOLS_GITHUB_TOKEN in Netlify (it may be expired or missing permission).' });
+    return json(502, { error: String(e.message || 'Could not save.') });
+  }
+}
+
+export default async (request) => {
+  const env = {
+    TOOLS_PASSWORD: Netlify.env.get('TOOLS_PASSWORD'),
+    TOOLS_SESSION_SECRET: Netlify.env.get('TOOLS_SESSION_SECRET'),
+    TOOLS_GITHUB_TOKEN: Netlify.env.get('TOOLS_GITHUB_TOKEN')
+  };
+  return handle(request, env, Date.now());
+};
+
+export const config = { path: '/api/tools-guests' };
