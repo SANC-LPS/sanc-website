@@ -5,14 +5,17 @@
 //                     { action: "song-chunk", uploadId, index, data }       one piece (up to 3 MB) of a song
 //                     { action: "song-finish", uploadId, count, title, date } puts the pieces together
 //                     { action: "song-delete", id }
-// Everything an artist saves stays private in Netlify Blobs until Abe publishes it from the dashboard. Only an
-// approved artist can save a profile or songs, so an unvetted sign-up cannot fill the store.
+// Before Abe publishes an artist, everything they save stays private in Netlify Blobs. Once published (Abe approves each
+// artist once), their changes go live on their own: each save is one commit to main that touches only their own guest
+// entry in site.json and their own audio files. Abe moderates from the dashboard (hide, remove). Only an approved artist
+// can save a profile or songs, so an unvetted sign-up cannot fill the store.
 
 import {
   verifyPassword, makeArtistToken, readArtistToken, artistCookie, clearArtistCookie, publicAccount, validateProfile, sniffAudio,
   sha256Hex, normEmail, ACCOUNT_PREFIX, MAX_SONGS, MAX_SONG_BYTES, MAX_CHUNK_BYTES, LOCK_AFTER, LOCK_MS, ARTIST_COOKIE, realStore
 } from '../edge-lib/artists.js';
 import { readCookie } from '../edge-lib/session.js';
+import { commitChange, exists, slug } from './tools-tipjar.mjs';
 
 const HEAD = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' };
 function json(status, body, extra) { return new Response(JSON.stringify(body), { status: status, headers: Object.assign({}, HEAD, extra || {}) }); }
@@ -24,6 +27,24 @@ function sameOrigin(request) {
 function isDate(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d)); }
 export function audioKey(acctKey, id) { return 'audio/' + acctKey.slice('account/'.length) + '/' + id; }
 function chunkKey(acctKey, upload, i) { return 'chunk/' + acctKey.slice('account/'.length) + '/' + upload + '/' + i; }
+
+function userErr(status, message) { return Object.assign(new Error(message), { status: status, user: true }); }
+const AUDIO_DIR = 'site-audio';
+
+// One commit that changes only this artist's guest entry (and their own audio). Abe's hide setting is never touched.
+async function liveEdit(env, acct, mutate, message) {
+  const token = String(env.TOOLS_GITHUB_TOKEN || '').trim();
+  if (!token) throw userErr(503, 'Saving to the live site is not set up yet. Tell Abe.');
+  return commitChange(token, async function (site, head) {
+    const list = (site.tipJar && Array.isArray(site.tipJar.guests)) ? site.tipJar.guests : [];
+    const g = list.find(function (x) { return String(x.collectiveId) === acct.collectiveId; });
+    if (!g) throw userErr(409, 'You are not on the BIR Open Mic any more. Ask Abe.');
+    g.sessions = Array.isArray(g.sessions) ? g.sessions : [];
+    const plan = (await mutate(g, head, token)) || {};
+    plan.site = site;
+    return plan;
+  }, function () { return message; });
+}
 
 export async function handle(request, env, now, store, delay) {
   if (!sameOrigin(request)) return json(403, { error: 'Not allowed.' });
@@ -66,11 +87,15 @@ export async function handle(request, env, now, store, delay) {
 
     if (!acct) return json(401, { error: 'Signed out. Sign in again.', signedOut: true });
     if (acct.status !== 'approved') return json(403, { error: 'Abe has not approved your sign-up yet. You can save your profile and songs once he has.' });
-    if (acct.published) return json(403, { error: 'Your page is live. Changes after publishing are not built yet; tell Abe what you want changed.' });
 
     if (b.action === 'profile') {
       const v = validateProfile(b);
       if (v.error) return json(400, { error: v.error });
+      if (acct.published) {
+        if (!v.profile.tipUrl) return json(400, { error: 'Your live page needs a tip link that starts with https://' });
+        const pr = v.profile;
+        await liveEdit(env, acct, function (g) { Object.assign(g, { name: pr.name, tipUrl: pr.tipUrl, tipLabel: pr.tipLabel, scene: pr.scene, performer: pr.performer, line: pr.line }); }, 'Artist update: ' + acct.name + ' changed their banner (from /artist/)');
+      }
       acct.profile = v.profile;
       await store.set(key, acct);
       return json(200, Object.assign({ ok: true, signedIn: true }, publicAccount(acct)));
@@ -113,6 +138,22 @@ export async function handle(request, env, now, store, delay) {
       const ext = sniffAudio(whole);
       if (!ext) { await clean(); return json(400, { error: 'That does not look like an mp3, m4a, ogg or wav audio file.' }); }
       const id = upload;
+      if (acct.published) {
+        let file = '';
+        await liveEdit(env, acct, async function (g, head, token) {
+          if (g.sessions.length >= MAX_SONGS) throw userErr(400, 'You have the most songs allowed (' + MAX_SONGS + ').');
+          const base = slug(acct.collectiveId + '-' + title);
+          let name = base + '-' + date + '.' + ext, n = 2;
+          while (g.sessions.some(function (x) { return String(x.file) === '/' + AUDIO_DIR + '/' + name; }) || await exists(token, head, AUDIO_DIR + '/' + name)) { name = base + '-' + date + '-' + n + '.' + ext; n++; }
+          file = '/' + AUDIO_DIR + '/' + name;
+          g.sessions.push({ title: title, file: file, date: date });
+          return { audio: { path: AUDIO_DIR + '/' + name, data: whole.toString('base64') } };
+        }, 'Artist update: ' + acct.name + ' added "' + title + '" (from /artist/)');
+        acct.songs.push({ id: id, title: title, date: date, size: whole.length, ext: ext, file: file });
+        await store.set(key, acct);
+        await clean();
+        return json(200, Object.assign({ ok: true, signedIn: true }, publicAccount(acct)));
+      }
       await store.setRaw(audioKey(key, id), whole);
       acct.songs.push({ id: id, title: title, date: date, size: whole.length, ext: ext });
       await store.set(key, acct);
@@ -124,6 +165,16 @@ export async function handle(request, env, now, store, delay) {
       const id = String(b.id || '');
       const i = (acct.songs || []).findIndex(function (x) { return x.id === id; });
       if (i < 0) return json(404, { error: 'That song is already gone.' });
+      if (acct.published) {
+        const file = String(acct.songs[i].file || '');
+        await liveEdit(env, acct, function (g) {
+          const k = g.sessions.findIndex(function (x) { return String(x.file) === file; });
+          if (k < 0) return {}; // Abe already removed it
+          if (g.sessions.length < 2) throw userErr(400, 'Keep at least one song on your page. Add another before deleting this one.');
+          g.sessions.splice(k, 1);
+          return { remove: [file.slice(1)] };
+        }, 'Artist update: ' + acct.name + ' removed a song (from /artist/)');
+      }
       acct.songs.splice(i, 1);
       await store.del(audioKey(key, id));
       await store.set(key, acct);
@@ -132,12 +183,13 @@ export async function handle(request, env, now, store, delay) {
 
     return json(400, { error: 'Unknown action.' });
   } catch (e) {
+    if (e.user) return json(e.status || 400, { error: e.message });
     return json(500, { error: 'Something went wrong on our side. Please try again in a minute.' });
   }
 }
 
 export default async (request) => {
-  const env = { TOOLS_SESSION_SECRET: Netlify.env.get('TOOLS_SESSION_SECRET') };
+  const env = { TOOLS_SESSION_SECRET: Netlify.env.get('TOOLS_SESSION_SECRET'), TOOLS_GITHUB_TOKEN: Netlify.env.get('TOOLS_GITHUB_TOKEN') };
   return handle(request, env, Date.now(), await realStore());
 };
 

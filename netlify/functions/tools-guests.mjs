@@ -2,7 +2,7 @@
 //   GET  /api/tools-guests   -> the collective list and every guest artist on the tip jar
 //   POST /api/tools-guests   -> { action: "member-add", name, joined } / { action: "member-remove", id }
 //                               { action: "guest-save", collectiveId, name, agreed, tipUrl, tipLabel, scene, performer, line, hidden }
-//                               { action: "guest-remove", collectiveId }
+//                               { action: "guest-remove", collectiveId } / { action: "guest-hide", collectiveId, hidden }   (moderation)
 //                               { action: "signup-open", open } / { action: "signup-approve", key } / { action: "signup-delete", key }   (artist sign-up requests, kept in Netlify Blobs)
 //                               { action: "signup-publish", key, agreed }   (puts an approved artist's saved profile and songs on the live site)
 //   GET  /api/tools-guests?audio=<account key>&id=<song id>  plays a saved song so Abe can listen before publishing
@@ -121,6 +121,13 @@ function findGuest(site, id) {
   return { list: list, i: list.findIndex(function (g) { return String(g.collectiveId) === id; }) };
 }
 
+// The sign-up account (if any) that owns this collective member's page. Artists who signed up edit their own page.
+async function accountFor(st, id) {
+  if (!st || !id) return null;
+  const all = await listAccounts(st);
+  return all.find(function (x) { return x.collectiveId === id && x.published; }) || null;
+}
+
 export async function handle(request, env, now, storeIn) {
   if (!sameOrigin(request)) return json(403, { error: 'Not allowed.' });
   const cfg = readConfig(function (k) { return env[k]; });
@@ -193,6 +200,7 @@ export async function handle(request, env, now, storeIn) {
     if (body.action === 'guest-save') {
       const v = validateGuest(body, today);
       if (v.error) return json(400, { error: v.error });
+      if (await accountFor(await getStore().catch(function () { return null; }), id)) return json(400, { error: 'This artist changes their own banner and songs at /artist/. You can hide or remove them.' });
       let created = false;
       const res = await change(ghToken, async function (site, coll) {
         if (!coll.members.some(function (m) { return String(m.id) === id; })) throw fail(400, 'Pick an artist who is on the collective list.');
@@ -222,9 +230,25 @@ export async function handle(request, env, now, storeIn) {
       return reply({ ok: true }, res);
     }
 
+    if (body.action === 'guest-hide') {
+      const hide = body.hidden === true;
+      let who = '';
+      const res = await change(ghToken, async function (site) {
+        const f = findGuest(site, id);
+        if (f.i < 0) throw fail(404, 'That guest is already gone.');
+        const g = f.list[f.i];
+        if (!hide && !(Array.isArray(g.sessions) && g.sessions.length)) throw fail(400, 'They have no song to show yet.');
+        who = String(g.name || '');
+        g.hidden = hide;
+        return {};
+      }, function () { return 'Moderation: ' + (hide ? 'hide ' : 'show ') + who + ' (from the tools dashboard)'; });
+      return reply({ ok: true }, res);
+    }
+
     if (body.action === 'song-add') {
       const bad = validateAdd(body, today);
       if (bad) return json(400, { error: bad });
+      if (await accountFor(await getStore().catch(function () { return null; }), id)) return json(400, { error: 'This artist adds their own songs at /artist/. You can hide or remove them.' });
       const title = String(body.title).trim();
       const date = String(body.date).trim();
       const ext = String(body.filename).match(AUDIO_EXT)[0].toLowerCase();
@@ -257,8 +281,12 @@ export async function handle(request, env, now, storeIn) {
         list.splice(k, 1);
         g.sessions = list;
         if (!list.length) g.hidden = true; // no song left: hide, or the build would stop
-        return {};
-      }, function () { return 'Guest artists: remove a song for ' + id + ' (from the tools dashboard)'; });
+        return { remove: [file.replace(/^\//, '')] };
+      }, function () { return 'Moderation: remove a song for ' + id + ' (from the tools dashboard)'; });
+      try { // keep the artist's own list in step
+        const st = await getStore(), ac = await accountFor(st, id);
+        if (ac) { const acct = await st.get(ac.key); acct.songs = (acct.songs || []).filter(function (x) { return String(x.file) !== file; }); await st.set(ac.key, acct); }
+      } catch (e) { /* the page change is done; the artist's list is tidied next time */ }
       return reply({ ok: true }, res);
     }
 
@@ -331,12 +359,15 @@ export async function handle(request, env, now, storeIn) {
           let name = base + '-' + a.song.date + '.' + a.song.ext, n = 2;
           while (files.some(function (x) { return x.path === AUDIO_DIR + '/' + name; }) || await exists(ghToken, head, AUDIO_DIR + '/' + name)) { name = base + '-' + a.song.date + '-' + n + '.' + a.song.ext; n++; }
           files.push({ path: AUDIO_DIR + '/' + name, data: a.data });
-          sessions.push({ title: a.song.title, file: '/' + AUDIO_DIR + '/' + name, date: a.song.date });
+          a.song.file = '/' + AUDIO_DIR + '/' + name;
+        sessions.push({ title: a.song.title, file: '/' + AUDIO_DIR + '/' + name, date: a.song.date });
         }
         f.list.push({ name: v.guest.name, collectiveId: acct.collectiveId, agreed: v.guest.agreed, tipUrl: v.guest.tipUrl, tipLabel: v.guest.tipLabel,
           scene: v.guest.scene, performer: v.guest.performer, line: v.guest.line, sessions: sessions, hidden: false });
         return { audios: files };
       }, function () { return 'Guest artists: publish ' + pr.name + ' (from the tools dashboard)'; });
+      acct.songs = audios.map(function (x) { return x.song; });
+      for (const x of audios) { try { await st.del(audioKey(key, x.song.id)); } catch (e) { /* kept copy is harmless */ } }
       acct.published = true;
       acct.publishedAt = new Date(now).toISOString();
       acct.agreed = agreed;
