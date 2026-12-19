@@ -10,11 +10,11 @@ export const TERMS_VERSION = '7';
 // Changing any word means a new version number, so each acceptance says exactly which text was accepted.
 export const TERMS = [
   'Listening is free. Tips are optional.',
-  'Tips go straight to you. You have your own tip link (for example PayPal or Venmo). The SANC site does not collect, hold or split any money.',
+  'Tips go straight to you. You have your own tip link (for example PayPal or Venmo). The SANC site does not collect, hold or split any money. Before your first set goes live, Abe will send you a small amount through your tip link and confirm with you privately that it is yours. Once approved, your tip link is locked; to change it, send Abe a request.',
   'Hosting options and sharing: the BIR Open Mic and its embed tool are open only to current members of the Biblical indie rock collective who have affirmed the Sower Project\'s confession, and they are shared by every member, Abe included. Your songs can play (1) on the BIR Open Mic on the SANC site, (2) in an embed on another collective member\'s site, and (3) in an embed on your own site, where your music is front and center and you are the host; anyone else who plays there, including SANC, is a guest artist on your site.',
   'Your music stays yours. You give the SANC site permission to publish the audio you upload, your name and your banner or logo on the BIR Open Mic and in its embeds on other members\' sites, for as long as you are listed. You can ask for it to be taken down at any time.',
   'You confirm you own or control what you upload.',
-  'Nothing goes live until Abe approves your sign-up. After that one approval, the changes you save to your profile and songs go live on their own.',
+  'Nothing goes live until Abe approves it. He approves your sign-up and publishes your first set, and he will email you when you are approved and again when you are live. After that, you can change your profile (except the tip link) and remove your own songs at any time on your own; new songs are reviewed by Abe before they go live.',
   'Abe hosts the BIR Open Mic tool and, for now, is its sole moderator. He decides whether a song, a profile or any other upload is unsuitable or out of line with the collective\'s confession, and he can hide or remove it at any time.',
   'We count plays and taps on the tip button for each artist and each site, nothing else: no names, no listener details and no tip amounts. Abe may share those counts with the collective.',
   'We keep your name and email only to review your sign-up and contact you about it. You can ask Abe to delete them.'
