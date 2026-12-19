@@ -5,7 +5,8 @@
 //                               { action: "guest-save", collectiveId, name, agreed, tipUrl, tipLabel, scene, performer, line, hidden }
 //                               { action: "guest-remove", collectiveId } / { action: "guest-hide", collectiveId, hidden }   (moderation)
 //                               { action: "signup-open", open } / { action: "signup-approve", key } / { action: "signup-delete", key }   (artist sign-up requests, kept in Netlify Blobs)
-//                               { action: "signup-publish", key, agreed }   (puts an approved artist's saved profile and songs on the live site)
+//                               { action: "signup-publish", key, agreed, tipVerified: true }   (puts an approved artist's saved profile and songs on the live site; Abe has sent a small test payment to the tip link)
+//                               { action: "signup-request", key, decision: approve|reject, tipVerified? } / { action: "signup-song", key, id, decision: publish|reject }   (after they are live: a banner/tip link change request, and each new song, wait for Abe)
 //   GET  /api/tools-guests?audio=<account key>&id=<song id>  plays a saved song so Abe can listen before publishing
 //                               { action: "song-add", collectiveId, title, date, filename, data } / { action: "song-remove", collectiveId, file }
 // Same rules as the tip jar page: signed-in tools session only, one commit on main per change with TOOLS_GITHUB_TOKEN.
@@ -363,8 +364,9 @@ export async function handle(request, env, now, storeIn) {
       if (!acct) return json(404, { error: 'That sign-up is already gone.' });
       if (acct.status !== 'approved') return json(400, { error: 'Approve the sign-up first.' });
       if (acct.published) return json(400, { error: 'Already published.' });
-      if (!isDate(agreed)) return json(400, { error: 'Enter the date the artist said yes in writing, like 2026-12-19.' });
-      if (agreed > today) return json(400, { error: 'The "said yes" date is in the future.' });
+      if (!isDate(agreed)) return json(400, { error: 'Enter the date the artist agreed to the terms, like 2026-12-19.' });
+      if (agreed > today) return json(400, { error: 'The agreed date is in the future.' });
+      if (body.tipVerified !== true) return json(400, { error: 'Send the artist a small amount through their tip link and confirm with them privately that it is theirs. Then publish and tick that you did.' });
       const pr = acct.profile;
       if (!pr || !pr.tipUrl) return json(400, { error: 'They have not saved a profile with a tip link yet.' });
       const songs = acct.songs || [];
@@ -396,9 +398,81 @@ export async function handle(request, env, now, storeIn) {
       }, function () { return 'Guest artists: publish ' + pr.name + ' (from the tools dashboard)'; });
       acct.songs = audios.map(function (x) { return x.song; });
       for (const x of audios) { try { await st.del(audioKey(key, x.song.id)); } catch (e) { /* kept copy is harmless */ } }
+      acct.tipVerified = true;
       acct.published = true;
       acct.publishedAt = new Date(now).toISOString();
       acct.agreed = agreed;
+      await st.set(key, acct);
+      return reply({ ok: true }, res);
+    }
+
+    // After an artist is live: Abe decides on a change request (banner name, line, button text, tip link) ...
+    if (body.action === 'signup-request') {
+      const st = await getStore();
+      const key = String(body.key || '');
+      const acct = key.indexOf('account/') === 0 ? await st.get(key) : null;
+      if (!acct || !acct.published) return json(404, { error: 'That artist is not live.' });
+      const rq = acct.request;
+      if (!rq) return json(404, { error: 'There is no change waiting.' });
+      if (body.decision === 'reject') {
+        delete acct.request;
+        await st.set(key, acct);
+        return reply({ ok: true }, view(await readSiteRaw(ghToken, BRANCH), await readCollective(ghToken, BRANCH)));
+      }
+      if (body.decision !== 'approve') return json(400, { error: 'Approve or reject.' });
+      const cur = acct.profile || {};
+      const tipChanged = String(rq.tipUrl || '') !== String(cur.tipUrl || '');
+      if (tipChanged && body.tipVerified !== true) return json(400, { error: 'The tip link changed. Send them a small amount through the new link and confirm privately that it is theirs, then approve and tick that you did.' });
+      const v = validateGuest({ name: rq.name, agreed: acct.agreed || today, tipUrl: rq.tipUrl, tipLabel: rq.tipLabel, scene: cur.scene || 'street', performer: cur.performer || 'punk', line: rq.line, hidden: false }, today);
+      if (v.error) return json(400, { error: v.error });
+      const res = await change(ghToken, async function (site) {
+        const f = findGuest(site, acct.collectiveId);
+        if (f.i < 0) throw fail(404, 'They are not a guest artist any more.');
+        Object.assign(f.list[f.i], { name: v.guest.name, tipUrl: v.guest.tipUrl, tipLabel: v.guest.tipLabel, line: v.guest.line });
+        return {};
+      }, function () { return 'Guest artists: approve a change for ' + rq.name + ' (from the tools dashboard)'; });
+      acct.profile = Object.assign({}, cur, { name: rq.name, tipUrl: rq.tipUrl, tipLabel: rq.tipLabel, line: rq.line });
+      if (tipChanged) acct.tipVerified = true;
+      delete acct.request;
+      await st.set(key, acct);
+      return reply({ ok: true }, res);
+    }
+
+    // ... and on each new song they add (private until he listens and publishes it)
+    if (body.action === 'signup-song') {
+      const st = await getStore();
+      const key = String(body.key || '');
+      const acct = key.indexOf('account/') === 0 ? await st.get(key) : null;
+      if (!acct || !acct.published) return json(404, { error: 'That artist is not live.' });
+      const sid = String(body.id || '');
+      const sg = (acct.songs || []).find(function (x) { return x.id === sid && x.pending === true; });
+      if (!sg) return json(404, { error: 'That song is not waiting any more.' });
+      if (body.decision === 'reject') {
+        acct.songs = acct.songs.filter(function (x) { return x !== sg; });
+        try { await st.del(audioKey(key, sid)); } catch (e) { /* nothing left to delete */ }
+        await st.set(key, acct);
+        return reply({ ok: true }, view(await readSiteRaw(ghToken, BRANCH), await readCollective(ghToken, BRANCH)));
+      }
+      if (body.decision !== 'publish') return json(400, { error: 'Publish or reject.' });
+      const raw = await st.getRaw(audioKey(key, sid));
+      if (!raw) return json(400, { error: 'The audio for "' + sg.title + '" is missing. Ask the artist to upload it again.' });
+      let file = '';
+      const res = await change(ghToken, async function (site, coll, head) {
+        const f = findGuest(site, acct.collectiveId);
+        if (f.i < 0) throw fail(404, 'They are not a guest artist any more.');
+        const g = f.list[f.i];
+        g.sessions = Array.isArray(g.sessions) ? g.sessions : [];
+        const base = slug(acct.collectiveId + '-' + sg.title);
+        let name = base + '-' + sg.date + '.' + sg.ext, n = 2;
+        while (g.sessions.some(function (x) { return String(x.file) === '/' + AUDIO_DIR + '/' + name; }) || await exists(ghToken, head, AUDIO_DIR + '/' + name)) { name = base + '-' + sg.date + '-' + n + '.' + sg.ext; n++; }
+        file = '/' + AUDIO_DIR + '/' + name;
+        g.sessions.push({ title: sg.title, file: file, date: sg.date });
+        if (g.hidden === true && body.show === true) g.hidden = false;
+        return { audios: [{ path: AUDIO_DIR + '/' + name, data: raw.toString('base64') }] };
+      }, function () { return 'Guest artists: publish a new song for ' + acct.name + ' (from the tools dashboard)'; });
+      sg.file = file;
+      delete sg.pending;
+      try { await st.del(audioKey(key, sid)); } catch (e) { /* kept copy is harmless */ }
       await st.set(key, acct);
       return reply({ ok: true }, res);
     }

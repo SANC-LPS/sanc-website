@@ -159,7 +159,7 @@
     return 'mailto:' + encodeURIComponent(a.email) + '?subject=' + encodeURIComponent('You are approved for the BIR Open Mic') + '&body=' + encodeURIComponent(body);
   }
   function liveMail(a) {
-    var body = 'Hi ' + a.name + ',\n\nYour BIR Open Mic page is live: https://secondadamnewcreations.com/open-mic/\n\nFrom here, any change you save at https://secondadamnewcreations.com/artist/ goes live on its own. I moderate the open mic, so I may hide or remove anything outside the collective\'s confession.\n\nAbe';
+    var body = 'Hi ' + a.name + ',\n\nYour BIR Open Mic page is live: https://secondadamnewcreations.com/open-mic/\n\nFrom here, your room and performer change on their own, and you can remove your own songs any time. New songs, and any change to your banner name, line, button text or tip link, come to me first at https://secondadamnewcreations.com/artist/ and I will email you when they are approved. I moderate the open mic, so I may hide or remove anything outside the collective\'s confession.\n\nAbe';
     return 'mailto:' + encodeURIComponent(a.email) + '?subject=' + encodeURIComponent('You are live on the BIR Open Mic') + '&body=' + encodeURIComponent(body);
   }
   function reviewHtml(a) {
@@ -167,7 +167,22 @@
     if (a.published) {
       var mailed = false;
       try { mailed = window.localStorage.getItem('sanc-live-mailed:' + a.key) === '1'; } catch (e) { mailed = false; }
-      return '<div class="d"><b>Published</b> on the site. ' + (mailed ? '<span class="tag on">Told they are live</span> ' : '<span class="tag off">Do not forget: tell them they are live</span> ') +
+      var w = '';
+      var cur = p || {}, rq = a.request;
+      if (rq) {
+        w += '<div class="d"><span class="tag off">Change waiting</span> Name: ' + esc(rq.name) + (rq.name !== cur.name ? ' (was ' + esc(cur.name || '') + ')' : '') +
+          '. Tip link: ' + esc(rq.tipUrl) + (rq.tipUrl !== cur.tipUrl ? ' (was ' + esc(cur.tipUrl || '') + ') <b>New tip link: send a small test amount and confirm with them privately.</b>' : '') +
+          '. Button: ' + esc(rq.tipLabel || '(none)') + '. Line: ' + esc(rq.line || '(none)') + '</div>' +
+          '<div class="btns"><button type="button" class="rm" data-act="rqok" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '" data-tip="' + (rq.tipUrl !== cur.tipUrl ? '1' : '0') + '">Approve the change</button>' +
+          '<button type="button" class="rm" data-act="rqno" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '">Reject</button></div>';
+      }
+      for (var z = 0; z < sg.length; z++) {
+        if (!sg[z].pending) continue;
+        w += '<div class="d"><span class="tag off">New song waiting</span> ' + esc(sg[z].title) + ' (' + esc(sg[z].date) + ', ' + Math.round(sg[z].size / 100000) / 10 + ' MB)<br><audio controls preload="none" src="/api/tools-guests?audio=' + encodeURIComponent(a.key) + '&amp;id=' + encodeURIComponent(sg[z].id) + '" style="width:100%"></audio></div>' +
+          '<div class="btns"><button type="button" class="rm" data-act="songok" data-key="' + esc(a.key) + '" data-id="' + esc(sg[z].id) + '" data-name="' + esc(sg[z].title) + '">Publish this song</button>' +
+          '<button type="button" class="rm" data-act="songno" data-key="' + esc(a.key) + '" data-id="' + esc(sg[z].id) + '" data-name="' + esc(sg[z].title) + '">Reject</button></div>';
+      }
+      return w + '<div class="d"><b>Published</b> on the site. ' + (mailed ? '<span class="tag on">Told they are live</span> ' : '<span class="tag off">Do not forget: tell them they are live</span> ') +
         '<a class="rm" data-act="livemailed" data-key="' + esc(a.key) + '" href="' + esc(liveMail(a)) + '">' + (mailed ? 'Email again' : 'Email them that it is live') + '</a></div>';
     }
     if (!p && !sg.length) return '<div class="d">Approved. <span class="tag off">Still setting up</span> They have not saved a profile or songs yet.</div>';
@@ -310,8 +325,25 @@
     } else if (act === 'supub') {
       var when = window.prompt('Publish ' + t.getAttribute('data-name') + '? Their song(s) go on the public site and into the repo. The date they accepted the terms is filled in (YYYY-MM-DD). Change it only if they agreed on a different date:', t.getAttribute('data-accepted') || '');
       if (!when) return;
+      if (!window.confirm('Did you send ' + t.getAttribute('data-name') + ' a small amount through their tip link and confirm with them privately that it is theirs?')) return;
       setBusy(true); say('wait', 'Publishing... this saves the audio to the site.');
-      call('POST', { action: 'signup-publish', key: t.getAttribute('data-key'), agreed: when.replace(/^\s+|\s+$/g, '') }, done('Published. It shows on the site after Netlify rebuilds (a minute or two). Now press "Email them that it is live" on their card so they know.'));
+      call('POST', { action: 'signup-publish', key: t.getAttribute('data-key'), agreed: when.replace(/^\s+|\s+$/g, ''), tipVerified: true }, done('Published. It shows on the site after Netlify rebuilds (a minute or two). Now press "Email them that it is live" on their card so they know.'));
+    } else if (act === 'rqok') {
+      var needTip = t.getAttribute('data-tip') === '1';
+      if (needTip && !window.confirm('The tip link changed. Did you send ' + t.getAttribute('data-name') + ' a small amount through the new link and confirm with them privately that it is theirs?')) return;
+      setBusy(true); say('wait', 'Saving the change...');
+      call('POST', { action: 'signup-request', key: t.getAttribute('data-key'), decision: 'approve', tipVerified: needTip }, done('Change approved. It shows on the site after Netlify rebuilds (a minute or two). Tell them it is done.'));
+    } else if (act === 'rqno') {
+      if (!window.confirm('Reject the change from ' + t.getAttribute('data-name') + '? Their live page stays as it is.')) return;
+      setBusy(true); say('wait', 'Rejecting...');
+      call('POST', { action: 'signup-request', key: t.getAttribute('data-key'), decision: 'reject' }, done('Change rejected. Their live page is unchanged.'));
+    } else if (act === 'songok') {
+      setBusy(true); say('wait', 'Publishing the song... this saves the audio to the site.');
+      call('POST', { action: 'signup-song', key: t.getAttribute('data-key'), id: id, decision: 'publish' }, done('Song published. It plays after Netlify rebuilds (a minute or two).'));
+    } else if (act === 'songno') {
+      if (!window.confirm('Reject "' + t.getAttribute('data-name') + '"? The upload is deleted.')) return;
+      setBusy(true); say('wait', 'Rejecting...');
+      call('POST', { action: 'signup-song', key: t.getAttribute('data-key'), id: id, decision: 'reject' }, done('Song rejected and deleted.'));
     } else if (act === 'sudel') {
       if (!window.confirm('Delete the sign-up from ' + t.getAttribute('data-name') + '? Their name, email and password are removed.')) return;
       setBusy(true); say('wait', 'Deleting...');

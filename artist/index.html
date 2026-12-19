@@ -164,16 +164,19 @@
     $('pending').hidden = j.status === 'approved';
     $('live').hidden = !(j.status === 'approved' && j.published);
     $('work').hidden = j.status !== 'approved';
-    $('bannernote').textContent = j.published ? 'Changes here go live on their own.' : 'Nothing here goes public until Abe has approved and published your page.';
-    $('nextnote').textContent = j.published ? 'You are live. Save changes whenever you like and they go live on their own. Abe moderates the open mic.' : 'Abe listens to your songs and checks your tip link. When he is happy with them, he publishes your banner and songs on the BIR Open Mic. After that, your changes go live on their own. You will be notified by email when it is live.';
+    $('bannernote').textContent = j.published ? 'Room and performer change on their own. A new banner name, line, button text or tip link goes to Abe first; your live page stays as he approved it until then.' : 'Nothing here goes public until Abe has approved and published your page.';
+    $('nextnote').textContent = j.published ? 'You are live. You can remove your songs any time and change your room and performer on your own. New songs and changes to your banner text or tip link go to Abe first, and he will email you when they are approved. Abe moderates the open mic.' : 'Abe listens to your songs and sends you a small amount through your tip link to check it is yours. When he is happy, he publishes your banner and songs on the BIR Open Mic and emails you. After that, you can remove songs and change your room and performer on your own; new songs and banner text or tip link changes are approved by Abe first.';
     var p = j.profile || {};
+    var rq = j.request || null;
     if (!busy && document.activeElement.form !== $('pform')) {
-      $('pname').value = p.name || ''; $('ptip').value = p.tipUrl || ''; $('plabel').value = p.tipLabel || '';
-      $('pscene').value = p.scene || 'street'; $('pperf').value = p.performer || 'punk'; $('pline').value = p.line || '';
+      var q = rq || p;
+      $('pname').value = q.name || ''; $('ptip').value = q.tipUrl || ''; $('plabel').value = q.tipLabel || '';
+      $('pscene').value = p.scene || 'street'; $('pperf').value = p.performer || 'punk'; $('pline').value = q.line || '';
     }
+    if (j.published && rq) note('pnote', 'Waiting for Abe: your changes to the banner text or tip link. Your live page still shows what he approved.');
     var h = '', s = j.songs || [];
     if (!s.length) h = '<p>No songs yet.</p>';
-    for (var i = 0; i < s.length; i++) h += '<div class="song"><div>' + esc(s[i].title) + '<div class="hint">' + esc(s[i].date) + ', ' + (s[i].seconds ? fmt(s[i].seconds) + ', ' : '') + Math.round(s[i].size / 100000) / 10 + ' MB</div></div><button type="button" data-del="' + esc(s[i].id) + '" data-title="' + esc(s[i].title) + '">Delete</button></div>';
+    for (var i = 0; i < s.length; i++) h += '<div class="song"><div>' + esc(s[i].title) + (s[i].pending ? ' <b>(waiting for Abe to listen)</b>' : '') + '<div class="hint">' + esc(s[i].date) + ', ' + (s[i].seconds ? fmt(s[i].seconds) + ', ' : '') + Math.round(s[i].size / 100000) / 10 + ' MB</div></div><button type="button" data-del="' + esc(s[i].id) + '" data-title="' + esc(s[i].title) + '">Delete</button></div>';
     $('songs').innerHTML = h;
     var tot = 0, unk = 0; for (i = 0; i < s.length; i++) { if (s[i].seconds) tot += s[i].seconds; else unk++; }
     var mins = Math.round(tot / 60);
@@ -205,7 +208,7 @@
     e.preventDefault(); if (busy) return;
     busy = true; $('psave').disabled = true; ok(''); note('pnote', '');
     call('POST', { action: 'profile', name: $('pname').value, tipUrl: $('ptip').value, tipLabel: $('plabel').value, scene: $('pscene').value, performer: $('pperf').value, line: $('pline').value }, function (st, j) {
-      if (after(st, j, 'pnote')) note('pnote', 'Saved. Your banner is updated.');
+      if (after(st, j, 'pnote')) note('pnote', j.requested ? 'Saved. Your room and performer are live. Your other changes are waiting for Abe to approve them.' : 'Saved. Your banner is updated.');
     });
   });
 
