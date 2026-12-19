@@ -781,8 +781,8 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   `/api/audio-token` for a short-lived signed link (about 10 minutes, made
   with `TOOLS_SESSION_SECRET`), then plays `/api/audio/<token>`, which streams
   the song in slices. The token endpoint only answers requests from this site
-  and approved embed sites (`collective.json` hosts) and is rate limited per
-  visitor. No download button, no guessable file names, no listing. The
+  and approved embed sites (`collective.json` hosts). No limit on how much a
+  visitor may listen (Abe, 2026-12-19). No download button, no guessable file names, no listing. The
   artist page and dashboards write songs to Blobs instead of committing
   files; the repo then holds only the song list (title, date, id) in
   `site.json`. Until a song is moved, the old public file keeps playing.
@@ -799,8 +799,10 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   the terms never promise something not yet true.
 - **Hosting decision (Abe, 2026-12-19, typed):** keep everything in Netlify.
   No site-wide pause: Abe will pay for the streaming and wants a budget
-  figure. Safeties are per-visitor play limits and a usage alarm, not a
-  switch-off. Playback stops when the page is hidden (shipped).
+  figure. **No limits on how much anyone listens**, on the site or in an
+  embed, and no pause or per-visitor cap. The one safety Abe wants designed:
+  playback stops when the visitor leaves the page or the embed (shipped in
+  #107). Still to decide: whether to keep a usage alarm that only tells Abe.
 - **Cost estimate (unverified rates: 20 credits per GB, 58 MB per hour at
   128 kbps; add-on is $5.49 per 500 credits, about $10.98 per 1,000 credits;
   Personal plan, 1,000 credits a month, already topped up two or three
