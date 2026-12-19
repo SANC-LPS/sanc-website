@@ -432,9 +432,9 @@ const html = `<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${TITLE}</title>
-<link rel="icon" href="/site-img/favicon.ico?v=2" sizes="48x48">
-<link rel="icon" href="/site-img/favicon.svg?v=2" type="image/svg+xml">
-<link rel="apple-touch-icon" sizes="180x180" href="/site-img/apple-touch-icon.png?v=2">
+<link rel="icon" href="/site-img/favicon.ico?v=3" sizes="48x48">
+<link rel="icon" href="/site-img/favicon.svg?v=3" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="/site-img/apple-touch-icon.png?v=3">
 <link rel="manifest" href="/site-img/site.webmanifest">
 <meta name="description" content="${DESC}">
 <link rel="canonical" href="https://secondadamnewcreations.com/merch/">
@@ -1038,7 +1038,7 @@ fs.writeFileSync(HOME, home);
   const title = 'BIR Open Mic | Second Adam & the New Creations';
   const desc = 'BIR Open Mic: live acoustic sessions from Second Adam & the New Creations. Tap the scene to listen.';
   const url = 'https://secondadamnewcreations.com/open-mic/';
-  const img = 'https://secondadamnewcreations.com/site-img/og-sanc-logo.jpg';
+  const img = 'https://secondadamnewcreations.com/site-img/og-sanc-cream.jpg';
   const ld = { '@context': 'https://schema.org', '@type': 'WebPage', '@id': url + '#page', url: url, name: 'BIR Open Mic', description: desc };
   const page = [
     '<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="UTF-8">',
