@@ -11,7 +11,8 @@ export const TERMS_VERSION = '2';
 export const TERMS = [
   'Listening is free. Tips are optional.',
   'Tips go straight to you. You have your own tip link (for example PayPal or Venmo). The SANC site does not collect, hold or split any money.',
-  'If you are tipped through the SANC site, or through an embed of the BIR Open Mic on someone else\'s site, please consider giving up to, and no more than, 10% of the value of those tips to the SANC site at the end of each month, as thanks for hosting. Nothing is taken automatically, and nobody is penalised for not giving.',
+  'If you are tipped through the SANC site, please consider giving up to, and no more than, 10% of the value of those tips to the SANC site at the end of each month, as thanks for hosting. Nothing is taken automatically, and nobody is penalised for not giving.',
+  'Hosting options: your songs can play (1) on the BIR Open Mic on the SANC site, (2) in an embed on someone else\'s site, and (3) in an embed on your own site, so you can use this tool for yourself. The embed tool is planned and is not built yet. The same rules apply everywhere: listening is free, tips go straight to your own tip link, and if you are tipped through an embed on anyone else\'s site, please consider giving up to, and no more than, 10% of the value of those tips to the SANC site at the end of each month, as thanks for hosting. Nobody is penalised for not giving.',
   'Your music stays yours. You give the SANC site permission to publish the audio you upload, your name and your banner or logo on its BIR Open Mic scene, for as long as you are listed. You can ask for it to be taken down at any time.',
   'You confirm you own or control what you upload.',
   'Nothing goes live until Abe approves your sign-up and you have said yes in writing to being hosted.',
