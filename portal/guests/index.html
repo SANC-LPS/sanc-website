@@ -67,7 +67,7 @@
 </head>
 <body>
 <h1>Guest artists</h1>
-<p class="note">Private. Artists from the Biblical indie rock collective who play on your BIR Open Mic scene. Everything saves straight to the live site.</p>
+<p class="note">Private. Collective members who play on your BIR Open Mic. Everything saves straight to the live site.</p>
 
 <div id="msg" role="status" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -87,14 +87,14 @@
 
 <div class="card">
   <h2>Sign-up requests</h2>
-  <p class="hint" style="margin-top:0">Artists join at <b>/join/</b> (a page nothing links to yet). They accept the terms, give a name and email, and appear here. Approving adds their name to the collective list.</p>
+  <p class="hint" style="margin-top:0">Artists join at <b>/join/</b> (a page nothing links to yet). They accept the terms, give a name and email, and appear here. Approving adds them to the BIR Open Mic artists below. They are already collective members; this does not add anyone to the collective.</p>
   <div class="row" style="border-top:0"><div class="t">Sign-up is <b id="sustate">...</b></div><button type="button" class="rm" id="sutoggle">Loading</button></div>
   <div id="signups"></div>
 </div>
 
 <div class="card">
   <h2>Artists</h2>
-  <p class="hint" style="margin-top:0">Everyone in the collective, one card each. Artists join the collective when you approve their sign-up request. An artist who plays on the BIR Open Mic also shows their room, songs and Hide button here.</p>
+  <p class="hint" style="margin-top:0">Everyone signed up for the BIR Open Mic, one card each. They are already members of the Biblical indie rock collective; approving a sign-up request only adds them here. An artist who plays on the BIR Open Mic also shows their room, songs and Hide button here.</p>
   <div id="members">Loading...</div>
 </div>
 
@@ -218,9 +218,9 @@
         }
         out += (own[g.collectiveId] ? '<div class="d">Runs their own page at /artist/. You moderate: hide or remove.</div>' : '') +
           '<div class="btns"><button type="button" class="rm" data-act="ghide" data-id="' + esc(g.collectiveId) + '" data-hidden="' + (g.hidden ? '0' : '1') + '" data-name="' + esc(g.name) + '">' + (g.hidden ? 'Show on the open mic again' : 'Hide from the open mic (keeps everything)') + '</button>' +
-          '<button type="button" class="rm" data-act="grm" data-id="' + esc(g.collectiveId) + '" data-name="' + esc(g.name) + '">Take off the open mic (stays in the collective)</button></div>';
+          '<button type="button" class="rm" data-act="grm" data-id="' + esc(g.collectiveId) + '" data-name="' + esc(g.name) + '">Take songs off the open mic (they stay signed up)</button></div>';
       }
-      out += '<div class="d" style="margin-top:.7rem"><b>Leave the collective</b>: removes them completely' + (g ? ', including their open mic spot' : '') + '. Sign-up details are deleted separately under Sign-up requests.</div><div class="btns"><button type="button" class="rm" data-act="mrm" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '" data-guest="' + (g ? '1' : '') + '">Remove from the collective and the open mic</button></div></div>';
+      out += '<div class="d" style="margin-top:.7rem"><b>Remove completely</b>: takes them out of the app' + (g ? ', including their open mic spot' : '') + '. Sign-up details are deleted separately under Sign-up requests.</div><div class="btns"><button type="button" class="rm" data-act="mrm" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '" data-guest="' + (g ? '1' : '') + '">Remove from the BIR Open Mic app</button></div></div>';
     }
     $('members').innerHTML = out;
 
@@ -268,9 +268,9 @@
     anchor = t.getBoundingClientRect();
     var id = t.getAttribute('data-id');
     if (act === 'suok') {
-      if (!window.confirm('Approve ' + t.getAttribute('data-name') + '? Their name goes on the collective list. Only do this once you have checked they are a Biblical indie rock artist.')) return;
+      if (!window.confirm('Approve ' + t.getAttribute('data-name') + '? They are added to the BIR Open Mic app. Only do this once you have checked they are a member of the Biblical indie rock collective.')) return;
       setBusy(true); say('wait', 'Approving...');
-      call('POST', { action: 'signup-approve', key: t.getAttribute('data-key') }, done('Approved and added to the collective. Press "Email them the sign-in link" to tell them. Their email stays private.'));
+      call('POST', { action: 'signup-approve', key: t.getAttribute('data-key') }, done('Approved. They are on the BIR Open Mic now. Press "Email them the sign-in link" to tell them. Their email stays private.'));
     } else if (act === 'supub') {
       var when = window.prompt('Publish ' + t.getAttribute('data-name') + '? Their song(s) go on the public site and into the repo. The date they accepted the terms is filled in (YYYY-MM-DD). Change it only if they agreed on a different date:', t.getAttribute('data-accepted') || '');
       if (!when) return;
@@ -322,13 +322,13 @@
       });
     } else if (act === 'mrm') {
       var gone = t.getAttribute('data-guest') === '1';
-      if (!window.confirm('Remove ' + t.getAttribute('data-name') + ' from the collective' + (gone ? ' and from the open mic (their songs stop playing; the audio files stay saved)' : '') + '?')) return;
+      if (!window.confirm('Remove ' + t.getAttribute('data-name') + ' from the BIR Open Mic app' + (gone ? ' (their songs stop playing; the audio files stay saved)' : '') + '? They stay members of the collective.')) return;
       setBusy(true); say('wait', 'Removing...');
-      call('POST', { action: 'artist-remove', id: id }, done('Removed ' + t.getAttribute('data-name') + '. The site updates in a minute or two.'));
+      call('POST', { action: 'artist-remove', id: id }, done('Removed ' + t.getAttribute('data-name') + ' from the app. The site updates in a minute or two.'));
     } else if (act === 'grm') {
-      if (!window.confirm('Take ' + t.getAttribute('data-name') + ' off the open mic? Their songs stop playing and the audio files stay saved. They stay in the collective.')) return;
+      if (!window.confirm('Take ' + t.getAttribute('data-name') + ' off the open mic? Their songs stop playing and the audio files stay saved. They stay signed up for the app.')) return;
       setBusy(true); say('wait', 'Removing...');
-      call('POST', { action: 'guest-remove', collectiveId: id }, done('Taken off the open mic. They are still in the collective. The site updates in a minute or two.'));
+      call('POST', { action: 'guest-remove', collectiveId: id }, done('Taken off the open mic. They are still signed up for the app. The site updates in a minute or two.'));
     } else if (act === 'ghide') {
       var hideIt = t.getAttribute('data-hidden') === '1';
       if (hideIt && !window.confirm('Hide ' + t.getAttribute('data-name') + '? They stop showing on the open mic until you show them again.')) return;
