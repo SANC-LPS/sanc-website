@@ -6,6 +6,7 @@
 //                               { action: "signup-open", open } / { action: "signup-approve", key } / { action: "signup-delete", key }   (artist sign-up requests, kept in Netlify Blobs)
 //                               { action: "signup-publish", key, agreed, tipVerified: true }   (puts an approved artist's saved profile and songs on the live site; Abe has sent a small test payment to the tip link)
 //                               { action: "signup-request", key, decision: approve|reject, tipVerified? } / { action: "signup-site", key, decision: approve|reject, at } / { action: "signup-song", key, id, decision: publish|reject }   (after they are live: a banner/tip link change request, and each new song, wait for Abe)
+//   GET  /api/tools-guests?waiting=1  -> { count, items: [{ name, kind, text }] }: what waits for Abe (names and kinds only)
 //   GET  /api/tools-guests?audio=<account key>&id=<song id>  plays a saved song so Abe can listen before publishing
 //                               { action: "song-remove", collectiveId, file }   ("song-add" is refused: each artist uploads their own songs)
 // Same rules as the tip jar page: signed-in tools session only, one commit on main per change with TOOLS_GITHUB_TOKEN.
@@ -14,7 +15,7 @@
 
 import { readConfig, checkToken, readCookie } from '../edge-lib/session.js';
 import { commitChange, gh, exists, validateAdd, slug, SCENES, PERFORMERS } from './tools-tipjar.mjs';
-import { realStore, SETTINGS_KEY, listAccounts } from '../edge-lib/artists.js';
+import { realStore, SETTINGS_KEY, listAccounts, waitingList } from '../edge-lib/artists.js';
 import { audioKey } from './artist.mjs';
 import { putAudio, delAudio, setLive, readSlice, parseRange, realAudioStore, AUDIO_TYPES, sessionKey, setListAdd, setListDrop } from '../edge-lib/audio.js';
 
@@ -158,7 +159,8 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
   const token = readCookie(request.headers.get('cookie'), 'sanc_tools');
   if (!(await checkToken(cfg.secret, token, now))) return json(401, { error: 'Signed out. Sign in again.' });
   const ghToken = String(env.TOOLS_GITHUB_TOKEN || '').trim();
-  if (!ghToken) return json(503, { error: 'Saving is not set up yet. Add TOOLS_GITHUB_TOKEN in the Netlify environment variables.', needsToken: true });
+  const onlyWaiting = request.method === 'GET' && new URL(request.url).searchParams.get('waiting') === '1';
+  if (!ghToken && !onlyWaiting) return json(503, { error: 'Saving is not set up yet. Add TOOLS_GITHUB_TOKEN in the Netlify environment variables.', needsToken: true });
 
   let audioCache = audioStoreIn || null;
   const audioStore = async function () { if (!audioCache) audioCache = await realAudioStore(); return audioCache; };
@@ -169,14 +171,19 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
     try {
       const st = await getStore();
       const set = await st.get(SETTINGS_KEY);
-      return Object.assign(v, { signupOpen: !!(set && set.signupOpen === true), signups: await listAccounts(st), signupsError: '' });
+      const su = await listAccounts(st);
+      return Object.assign(v, { signupOpen: !!(set && set.signupOpen === true), signups: su, waiting: waitingList(su), signupsError: '' });
     } catch (e) {
-      return Object.assign(v, { signupOpen: false, signups: [], signupsError: 'Sign-up requests are not available (' + String(e.message || e).slice(0, 80) + ').' });
+      return Object.assign(v, { signupOpen: false, signups: [], waiting: [], signupsError: 'Sign-up requests are not available (' + String(e.message || e).slice(0, 80) + ').' });
     }
   };
   const reply = async function (extra, v) { return json(200, await withSignups(Object.assign(extra, v))); };
 
   try {
+    if (onlyWaiting) { // the count for the admin menu and the Waiting for you block: names and kinds only
+      const w = waitingList(await listAccounts(await getStore()));
+      return json(200, { count: w.length, items: w });
+    }
     if (request.method === 'GET' && new URL(request.url).searchParams.get('audio')) {
       const q = new URL(request.url).searchParams;
       const ak = q.get('audio'), sid = String(q.get('id') || '');
