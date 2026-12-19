@@ -83,6 +83,16 @@ export function sessionCookie(token) {
   return COOKIE + '=' + token + '; Path=/; Max-Age=' + MAX_AGE + '; HttpOnly; Secure; SameSite=Lax';
 }
 
+// A harmless marker (no secret, no session in it) the public pages read to show the admin menu.
+// The real session cookie stays HttpOnly; this one only says "someone signed in here".
+export function hintCookie() {
+  return 'sanc_in=1; Path=/; Max-Age=' + MAX_AGE + '; Secure; SameSite=Lax';
+}
+
+export function clearHintCookie() {
+  return 'sanc_in=; Path=/; Max-Age=0; Secure; SameSite=Lax';
+}
+
 export function clearCookie() {
   return COOKIE + '=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax';
 }

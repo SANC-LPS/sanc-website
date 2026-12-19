@@ -1,12 +1,14 @@
 // POST /api/tools-login  checks the password and sets the session cookie.
 // POST /api/tools-logout clears it. Secrets come from Netlify environment variables only.
 
-import { readConfig, makeToken, sameSecret, safeNext, sessionCookie, clearCookie } from '../edge-lib/session.js';
+import { readConfig, makeToken, sameSecret, safeNext, sessionCookie, clearCookie, hintCookie, clearHintCookie } from '../edge-lib/session.js';
 
 const NO_STORE = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' };
 
 function redirect(to, extra) {
-  return new Response(null, { status: 303, headers: Object.assign({ Location: to }, NO_STORE, extra || {}) });
+  const headers = new Headers(Object.assign({ Location: to }, NO_STORE));
+  (extra || []).forEach(function (c) { headers.append('Set-Cookie', c); });
+  return new Response(null, { status: 303, headers: headers });
 }
 
 function sameOrigin(request) {
@@ -21,7 +23,7 @@ export default async (request) => {
     return new Response('Not allowed', { status: 405, headers: Object.assign({ Allow: 'POST' }, NO_STORE) });
   }
   if (url.pathname === '/api/tools-logout') {
-    return redirect('/login/', { 'Set-Cookie': clearCookie() });
+    return redirect('/login/', [clearCookie(), clearHintCookie()]);
   }
   const cfg = readConfig(function (k) { return Netlify.env.get(k); });
   if (!cfg) {
@@ -34,7 +36,7 @@ export default async (request) => {
   try { form = await request.formData(); } catch (e) { return redirect('/login/?error=1'); }
   const next = safeNext(String(form.get('next') || ''));
   if (await sameSecret(String(form.get('password') || ''), cfg.password)) {
-    return redirect(next, { 'Set-Cookie': sessionCookie(await makeToken(cfg.secret, Date.now())) });
+    return redirect(next, [sessionCookie(await makeToken(cfg.secret, Date.now())), hintCookie()]);
   }
   await new Promise(function (r) { setTimeout(r, 1000); }); // slows guessing down
   return redirect('/login/?error=1&next=' + encodeURIComponent(next));
