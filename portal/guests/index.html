@@ -226,6 +226,8 @@
     }
     $('signups').innerHTML = out;
 
+    var own = {};
+    for (i = 0; i < su.length; i++) if (su[i].published && su[i].collectiveId) own[su[i].collectiveId] = true;
     out = '';
     if (!s.guests.length) out = 'No guests yet. Add an artist to the collective, then make them a guest below.';
     for (i = 0; i < s.guests.length; i++) {
@@ -237,7 +239,9 @@
         out += '<div class="song"><span>' + esc(g.sessions[j].title) + ' <span class="d">' + esc(g.sessions[j].date) + '</span></span>' +
           '<button type="button" class="rm" data-act="srm" data-id="' + esc(g.collectiveId) + '" data-file="' + esc(g.sessions[j].file) + '" data-title="' + esc(g.sessions[j].title) + '">Remove</button></div>';
       }
-      out += '<div class="btns"><button type="button" class="rm" data-act="edit" data-id="' + esc(g.collectiveId) + '">Edit</button>' +
+      out += (own[g.collectiveId] ? '<div class="d">Runs their own page at /artist/. You moderate: hide or remove.</div>' : '') +
+        '<div class="btns">' + (own[g.collectiveId] ? '' : '<button type="button" class="rm" data-act="edit" data-id="' + esc(g.collectiveId) + '">Edit</button>') +
+        '<button type="button" class="rm" data-act="ghide" data-id="' + esc(g.collectiveId) + '" data-hidden="' + (g.hidden ? '0' : '1') + '" data-name="' + esc(g.name) + '">' + (g.hidden ? 'Show again' : 'Hide') + '</button>' +
         '<button type="button" class="rm" data-act="grm" data-id="' + esc(g.collectiveId) + '" data-name="' + esc(g.name) + '">Remove guest</button></div></div>';
     }
     $('guests').innerHTML = out;
@@ -295,8 +299,13 @@
       if (!window.confirm('Remove ' + t.getAttribute('data-name') + ' as a guest artist? Their songs stop playing. The audio files stay saved.')) return;
       setBusy(true); say('wait', 'Removing...');
       call('POST', { action: 'guest-remove', collectiveId: id }, done('Guest removed. The site updates in a minute or two.'));
+    } else if (act === 'ghide') {
+      var hideIt = t.getAttribute('data-hidden') === '1';
+      if (hideIt && !window.confirm('Hide ' + t.getAttribute('data-name') + '? They stop showing on the open mic until you show them again.')) return;
+      setBusy(true); say('wait', hideIt ? 'Hiding...' : 'Showing...');
+      call('POST', { action: 'guest-hide', collectiveId: id, hidden: hideIt }, done(hideIt ? 'Hidden. The site updates in a minute or two.' : 'Showing again. The site updates in a minute or two.'));
     } else if (act === 'srm') {
-      if (!window.confirm('Take "' + t.getAttribute('data-title') + '" off the jar? The audio file stays saved.')) return;
+      if (!window.confirm('Remove "' + t.getAttribute('data-title') + '" from the open mic? The audio file is deleted from the site.')) return;
       setBusy(true); say('wait', 'Removing...');
       call('POST', { action: 'song-remove', collectiveId: id, file: t.getAttribute('data-file') }, done('Song removed. The site updates in a minute or two.'));
     } else if (act === 'edit') {

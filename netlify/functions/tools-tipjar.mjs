@@ -171,6 +171,7 @@ export async function commitChange(token, build, message) {
       const blob = await gh(token, 'POST', '/git/blobs', { content: x.data, encoding: 'base64' });
       tree.push({ path: x.path, mode: '100644', type: 'blob', sha: blob.sha });
     }
+    for (const path of (plan.remove || [])) tree.push({ path: path, mode: '100644', type: 'blob', sha: null }); // delete a file
     const siteBlob = await gh(token, 'POST', '/git/blobs', { content: JSON.stringify(plan.site, null, 2) + '\n', encoding: 'utf-8' });
     tree.push({ path: 'site.json', mode: '100644', type: 'blob', sha: siteBlob.sha });
     for (const x of (plan.extra || [])) { // more text files in the same commit, e.g. collective.json

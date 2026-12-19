@@ -70,14 +70,14 @@
 
   <section class="card" id="live" hidden>
     <h2>You are on the BIR Open Mic</h2>
-    <p>Your banner and songs are published. To change them, ask Abe for now.</p>
+    <p>Your page is live. Anything you save below goes live on its own within a minute or two. Abe moderates the open mic and may hide or remove anything outside the collective's confession.</p>
     <p><a href="/open-mic/">See the BIR Open Mic</a></p>
   </section>
 
   <div id="work" hidden>
     <section class="card">
       <h2>1. Your banner</h2>
-      <p class="hint" style="margin:0 0 .5rem">Nothing here goes public until Abe has your written yes and publishes it.</p>
+      <p class="hint" style="margin:0 0 .5rem" id="bannernote">Nothing here goes public until Abe has your written yes and publishes it.</p>
       <form id="pform" novalidate>
         <label for="pname">Banner name</label>
         <input type="text" id="pname" maxlength="40">
@@ -114,7 +114,7 @@
 
     <section class="card">
       <h2>3. What happens next</h2>
-      <p>Abe listens to your songs and checks your tip link. When he has your written yes, he publishes your banner and songs on the BIR Open Mic.</p>
+      <p id="nextnote">Abe listens to your songs and checks your tip link. When he has your written yes, he publishes your banner and songs on the BIR Open Mic.</p>
     </section>
   </div>
   <div class="row"><button type="button" id="out">Sign out</button></div>
@@ -149,7 +149,9 @@
     $('login').hidden = true; $('home').hidden = false;
     $('pending').hidden = j.status === 'approved';
     $('live').hidden = !(j.status === 'approved' && j.published);
-    $('work').hidden = !(j.status === 'approved' && !j.published);
+    $('work').hidden = j.status !== 'approved';
+    $('bannernote').textContent = j.published ? 'Changes here go live on their own.' : 'Nothing here goes public until Abe has your written yes and publishes it.';
+    $('nextnote').textContent = j.published ? 'You are live. Save changes whenever you like and they go live on their own. Abe moderates the open mic.' : 'Abe listens to your songs and checks your tip link. When he has your written yes, he publishes your banner and songs on the BIR Open Mic. After that, your changes go live on their own.';
     var p = j.profile || {};
     if (!busy && document.activeElement.form !== $('pform')) {
       $('pname').value = p.name || ''; $('ptip').value = p.tipUrl || ''; $('plabel').value = p.tipLabel || '';
