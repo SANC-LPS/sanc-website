@@ -764,17 +764,37 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 - **Honest limit to tell Abe:** a song a listener can play can always be
   captured by someone determined (it has to reach their browser). The goal is
   to stop casual and bulk downloading, not to make copying impossible.
-- **Plan to research** (verify each against Netlify's current limits before
-  promising it): keep the audio out of the repo, in private Netlify Blobs; play
-  it through a function or edge function at an unlisted address that streams
-  it, supports seeking, only answers requests that come from the open mic page
-  or an approved embed site, and is never listed anywhere; no download button;
-  no file names that can be guessed. Open points: the function size and
-  streaming limits for songs up to 20 MB; how the build and `lib/tipjar.js`
-  (which currently expects the files on disk) change; moving the songs already
-  in `site-audio/` (Abe's own sessions and the test artist); the old copies in
-  git history, which only a history rewrite would remove, so do this before
-  real artists upload; the 4 MB / 20 MB limits and repo size, which this also
-  solves.
+- **Findings (2026-12-19, from Netlify's own published guidance and a web
+  search; nothing here has been tried on a real deploy):**
+  - Netlify Blobs holds one object up to 5 GB, is private (there are no public
+    blob links), and can be read from functions and edge functions, which can
+    return a blob as a stream. Netlify's own example does exactly that.
+  - A buffered function response is capped at about 6 MB. Whether a streamed
+    response of 20 MB is allowed on Netlify is **not confirmed**. Safe design
+    that does not depend on it: answer with small slices (about 2 MB, HTTP
+    206) so each reply stays far under 6 MB. Safari needs range support to
+    play audio at all, so slices are required either way.
+  - The audio files now in `site-audio/` total 8.8 MB (five songs: Abe's test
+    song and four SANC sessions). `lib/tipjar.js` fails the build when a file
+    is not on disk, so private songs need a flag that skips that check.
+- **Plan:** audio lives in a private Blobs store (`audio`). The player asks
+  `/api/audio-token` for a short-lived signed link (about 10 minutes, made
+  with `TOOLS_SESSION_SECRET`), then plays `/api/audio/<token>`, which streams
+  the song in slices. The token endpoint only answers requests from this site
+  and approved embed sites (`collective.json` hosts) and is rate limited per
+  visitor. No download button, no guessable file names, no listing. The
+  artist page and dashboards write songs to Blobs instead of committing
+  files; the repo then holds only the song list (title, date, id) in
+  `site.json`. Until a song is moved, the old public file keeps playing.
+- **What this does not do:** it stops casual downloading, link sharing,
+  hotlinking and bulk scraping of the repo. Someone determined can still
+  record or script the same requests the player makes. It cannot remove
+  copies already in git history or forks.
+- **Decisions for Abe:** (1) move SANC's own sessions as well as artists'
+  songs? (2) rewrite git history to drop the five public files? Only Abe can
+  do that (force-push to `main`), and forks keep copies, so the honest choice
+  is to leave them or accept the rewrite; (3) go ahead with the build, which
+  needs real-deploy testing that a cloud session cannot do, so Abe tries it on
+  the deploy preview before merge.
 - **Done when:** a short written plan with what it costs and what Abe must
   decide is in the final summary, and Abe has chosen.
