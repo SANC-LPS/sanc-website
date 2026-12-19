@@ -85,7 +85,8 @@
 </div>
 
 <div class="card">
-  <h2>The collective</h2>
+  <h2>Artists</h2>
+  <p class="hint" style="margin-top:0">Everyone in the collective, one card each. An artist who plays on the BIR Open Mic also shows their room, songs and Hide button here.</p>
   <div id="members">Loading...</div>
   <form id="memberform" autocomplete="off">
     <label for="mname">Artist name</label>
@@ -98,11 +99,6 @@
     <p class="hint">Names only. This list is public on GitHub, so never put an email or phone number here.</p>
     <button type="submit" class="go" id="gomember">Add to the collective</button>
   </form>
-</div>
-
-<div class="card">
-  <h2>Guest artists on the BIR Open Mic</h2>
-  <div id="guests">Loading...</div>
 </div>
 
 <a class="site" href="/portal/">Back to tools</a><a class="site" href="/">Back to the website</a>
@@ -207,12 +203,28 @@
     state = s;
     var i, j, out = '';
     if (!s.members.length) out = 'No one yet. Add an artist when they sign up.';
+    var su = s.signups || [];
+    var own = {};
+    for (i = 0; i < su.length; i++) if (su[i].published && su[i].collectiveId) own[su[i].collectiveId] = true;
     for (i = 0; i < s.members.length; i++) {
       var m = s.members[i];
-      out += '<div class="row"><div class="t">' + esc(m.name) + '<div class="d">Signed up ' + esc(m.joined) + '</div><div class="d">Website: ' + (m.site ? esc(m.site) : 'not set (cannot use the embed yet)') + '</div>' +
+      var g = find(s.guests, 'collectiveId', m.id);
+      var showing = g && !g.hidden && g.sessions.length;
+      out += '<div class="g"><div class="nm">' + esc(m.name) + '<span class="tag ' + (showing ? 'on' : 'off') + '">' + (g ? (showing ? 'Showing' : (g.sessions.length ? 'Hidden' : 'Hidden: needs a song')) : 'Not on the open mic yet') + '</span></div>' +
+        '<div class="d">Signed up ' + esc(m.joined) + '</div><div class="d">Website: ' + (m.site ? esc(m.site) : 'not set (cannot use the embed yet)') + '</div>' +
         '<div class="d"><input type="text" class="msin" maxlength="100" placeholder="example.com" value="' + esc(m.site || '') + '" aria-label="Website for ' + esc(m.name) + '"> ' +
-        '<button type="button" class="rm" data-act="msite" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '">Save website</button></div></div> ' +
-        '<button type="button" class="rm" data-act="mrm" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '">Remove</button></div>';
+        '<button type="button" class="rm" data-act="msite" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '">Save website</button></div>';
+      if (g) {
+        out += '<div class="d">' + esc(g.scene) + ', ' + esc(g.performer) + '. Agreed ' + esc(g.agreed) + '</div>';
+        for (j = 0; j < g.sessions.length; j++) {
+          out += '<div class="song"><span>' + esc(g.sessions[j].title) + ' <span class="d">' + esc(g.sessions[j].date) + '</span></span>' +
+            '<button type="button" class="rm" data-act="srm" data-id="' + esc(g.collectiveId) + '" data-file="' + esc(g.sessions[j].file) + '" data-title="' + esc(g.sessions[j].title) + '">Remove</button></div>';
+        }
+        out += (own[g.collectiveId] ? '<div class="d">Runs their own page at /artist/. You moderate: hide or remove.</div>' : '') +
+          '<div class="btns"><button type="button" class="rm" data-act="ghide" data-id="' + esc(g.collectiveId) + '" data-hidden="' + (g.hidden ? '0' : '1') + '" data-name="' + esc(g.name) + '">' + (g.hidden ? 'Show again' : 'Hide') + '</button>' +
+          '<button type="button" class="rm" data-act="grm" data-id="' + esc(g.collectiveId) + '" data-name="' + esc(g.name) + '">Remove from open mic</button></div>';
+      }
+      out += '<div class="btns"><button type="button" class="rm" data-act="mrm" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '" data-guest="' + (g ? '1' : '') + '">Remove artist</button></div></div>';
     }
     $('members').innerHTML = out;
 
@@ -236,29 +248,11 @@
     }
     $('signups').innerHTML = out;
 
-    var own = {};
-    for (i = 0; i < su.length; i++) if (su[i].published && su[i].collectiveId) own[su[i].collectiveId] = true;
-    out = '';
-    if (!s.guests.length) out = 'No guests yet. An artist appears here once you publish their first set.';
-    for (i = 0; i < s.guests.length; i++) {
-      var g = s.guests[i];
-      var showing = !g.hidden && g.sessions.length;
-      out += '<div class="g"><div class="nm">' + esc(g.name) + '<span class="tag ' + (showing ? 'on' : 'off') + '">' + (showing ? 'Showing' : (g.sessions.length ? 'Hidden' : 'Hidden: needs a song')) + '</span></div>' +
-        '<div class="d">' + esc(g.scene) + ', ' + esc(g.performer) + '. Agreed ' + esc(g.agreed) + '</div>';
-      for (j = 0; j < g.sessions.length; j++) {
-        out += '<div class="song"><span>' + esc(g.sessions[j].title) + ' <span class="d">' + esc(g.sessions[j].date) + '</span></span>' +
-          '<button type="button" class="rm" data-act="srm" data-id="' + esc(g.collectiveId) + '" data-file="' + esc(g.sessions[j].file) + '" data-title="' + esc(g.sessions[j].title) + '">Remove</button></div>';
-      }
-      out += (own[g.collectiveId] ? '<div class="d">Runs their own page at /artist/. You moderate: hide or remove.</div>' : '') +
-        '<div class="btns">' + '<button type="button" class="rm" data-act="ghide" data-id="' + esc(g.collectiveId) + '" data-hidden="' + (g.hidden ? '0' : '1') + '" data-name="' + esc(g.name) + '">' + (g.hidden ? 'Show again' : 'Hide') + '</button>' +
-        '<button type="button" class="rm" data-act="grm" data-id="' + esc(g.collectiveId) + '" data-name="' + esc(g.name) + '">Remove guest</button></div></div>';
-    }
-    $('guests').innerHTML = out;
   }
 
   function load() {
     call('GET', null, function (status, j) {
-      if (status !== 200) { $('members').textContent = 'Could not load.'; $('guests').textContent = ''; say('bad', j.error); return; }
+      if (status !== 200) { $('members').textContent = 'Could not load.'; say('bad', j.error); return; }
       render(j);
     });
   }
@@ -320,9 +314,10 @@
       setBusy(true); say('wait', 'Saving...');
       call('POST', { action: 'member-site', id: id, site: ns }, done(ns ? 'Website saved for ' + t.getAttribute('data-name') + '. The embed works on that site after Netlify rebuilds (a minute or two).' : 'Website cleared.'));
     } else if (act === 'mrm') {
-      if (!window.confirm('Take ' + t.getAttribute('data-name') + ' off the collective list?')) return;
+      var gone = t.getAttribute('data-guest') === '1';
+      if (!window.confirm('Remove ' + t.getAttribute('data-name') + ' from the collective' + (gone ? ' and from the open mic (their songs stop playing; the audio files stay saved)' : '') + '?')) return;
       setBusy(true); say('wait', 'Removing...');
-      call('POST', { action: 'member-remove', id: id }, done('Removed from the collective.'));
+      call('POST', { action: 'artist-remove', id: id }, done('Removed ' + t.getAttribute('data-name') + '. The site updates in a minute or two.'));
     } else if (act === 'grm') {
       if (!window.confirm('Remove ' + t.getAttribute('data-name') + ' as a guest artist? Their songs stop playing. The audio files stay saved.')) return;
       setBusy(true); say('wait', 'Removing...');
