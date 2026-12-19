@@ -885,9 +885,9 @@ function tipJarBlock(site) {
   if (!j) return '<!-- tip jar omitted: needs tip.url and at least one tipJar session in site.json -->';
   const logo = '/site-img/sanc-mark-on-light.svg';
   // artists[0] is SANC (the host, shown and played first); guests follow in the order written in site.json
-  const artists = [{ name: 'SANC', line: j.line, button: j.button, tipUrl: j.tip.url, sessions: j.sessions,
+  const artists = [{ id: 'sanc', name: 'SANC', line: j.line, button: j.button, tipUrl: j.tip.url, sessions: j.sessions,
     scene: tipJarScene(j.scene, { logo: logo, look: j.performer, palette: j.palette }) }].concat(j.guests.map(function (g) {
-    return { name: g.name, line: g.line, button: g.button, tipUrl: g.tipUrl, sessions: g.sessions,
+    return { id: g.collectiveId, name: g.name, line: g.line, button: g.button, tipUrl: g.tipUrl, sessions: g.sessions,
       scene: tipJarScene(g.scene, { logo: g.logo, look: g.performer, palette: g.palette, bannerName: g.name }) };
   }));
   const multi = artists.length > 1;
@@ -900,7 +900,7 @@ function tipJarBlock(site) {
   }).join('\n');
   // data for the switcher: every artist's line, tip link and sessions; each scene sits in an inert <template>
   const data = JSON.stringify(artists.map(function (a, k) {
-    return { name: a.name, line: a.line, button: a.button, tip: a.tipUrl, tpl: 'tj-scene-' + k,
+    return { id: a.id, name: a.name, line: a.line, button: a.button, tip: a.tipUrl, tpl: 'tj-scene-' + k,
       sessions: a.sessions.map(function (s) { return { src: s.src, title: s.title, pretty: s.pretty }; }) };
   })).replace(/</g, '\\u003c');
   const templates = multi ? artists.map(function (a, k) {
@@ -950,6 +950,7 @@ function tipJarBlock(site) {
     "ul.innerHTML=h;ul.hidden=A.sessions.length<2;if(sb){sb.hidden=A.sessions.length<2;}wire();d.textContent='Last uploaded '+A.sessions[0].pretty;" +
     "var tb=r.querySelector('.tip-jar-tip');tb.href=A.tip;tb.textContent=A.button;" +
     "stage(k);pick(0,false);refill(0);}" +
+    "r.tjStart=function(k){if(k>0&&k<D.length){swap(k);}};" +
     "function has(){return !!c.querySelector('.tj-person');}" +
     "function fade(ms,done){var v=a.volume,st=ms/20,j=0,h;if(a.paused||!ms){done();return;}h=setInterval(function(){j++;a.volume=Math.max(0,v*(1-j/st));if(j>=st){clearInterval(h);done();}},20);}" +
     "function change(k){if(busy||k===cur){return;}busy=true;var was=!a.paused,calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,walk=!calm&&has();" +
@@ -1058,6 +1059,36 @@ fs.writeFileSync(HOME, home);
   ].filter(function (l) { return l !== ''; }).join('\n');
   fs.mkdirSync(path.join(ROOT, 'open-mic'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'open-mic', 'index.html'), page);
+})();
+
+// The embed (/embed/): the same tip jar on a bare page that members of the collective put on their own sites in an
+// iframe. ?host=<member id> puts that member first. Only sites listed in collective.json (members[].site) may frame it:
+// the page carries them in a <meta name="embed-hosts"> and netlify/edge-functions/embed-frame.js turns that into the
+// frame-ancestors rule (and removes the site-wide SAMEORIGIN). Build output, gitignored, noindex, not in the sitemap.
+(function () {
+  const jar = tipJarBlock(site);
+  const hosts = require('./lib/collective.js').members(ROOT).map(function (m) { return m.site; }).filter(Boolean);
+  const headFrom = home.indexOf('<link rel="icon"');
+  const headTo = home.indexOf('</style>') + '</style>'.length;
+  if (headFrom < 0 || headTo < 10) { console.error('[embed] cannot find the home page head'); process.exit(1); }
+  const live = jar.indexOf('id="tip-jar"') >= 0;
+  const start = "(function(){var r=document.getElementById('tip-jar'),d=document.getElementById('tip-jar-data'),m=/[?&]host=([a-z0-9-]+)/.exec(location.search),D,i;" +
+    "if(!r||!d||!m||!r.tjStart||!window.JSON){return;}D=JSON.parse(d.textContent);for(i=1;i<D.length;i++){if(D[i].id===m[1]){r.tjStart(i);return;}}})();";
+  const page = [
+    '<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="UTF-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
+    '<title>BIR Open Mic</title>',
+    '<meta name="robots" content="noindex, nofollow">',
+    '<meta name="embed-hosts" content="' + esc(hosts.join(' ')) + '">',
+    home.slice(headFrom, headTo),
+    '<style>body{background:#0d0d0b}#tip-jar{padding:1.2rem 1rem 2rem}</style>',
+    '</head>', '<body>',
+    live ? jar : '<p style="padding:2rem;text-align:center">The BIR Open Mic is not open yet.</p>',
+    live ? '<script>' + start + '</script>' : '',
+    '</body>', '</html>', ''
+  ].filter(function (l) { return l !== ''; }).join('\n');
+  fs.mkdirSync(path.join(ROOT, 'embed'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, 'embed', 'index.html'), page);
 })();
 
 // Previews for the tip jar look page (/portal/tip-jar/): every room with every performer, drawn with a stand-in
