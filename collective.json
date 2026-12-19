@@ -1,0 +1,10 @@
+{
+  "_README": [
+    "The collective: Biblical indie rock artists who have signed up. Abe keeps this list alone (decided 2026-12-19).",
+    "members[]  { id, name, joined }. id is a short lowercase code (letters, digits, hyphens) that a guest entry points to;",
+    "           joined is the date (YYYY-MM-DD) the artist signed up to the collective.",
+    "A guest artist on the tip jar (site.json tipJar.guests[].collectiveId) must be on this list or the build stops.",
+    "Names only: no emails, phone numbers or other private details, because the repo is public."
+  ],
+  "members": []
+}
