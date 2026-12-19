@@ -62,9 +62,16 @@
 </head>
 <body>
 <h1>Guest artists</h1>
-<p class="note">Private. Artists from the Biblical indie rock collective who play on your Open Mic scene. Everything saves straight to the live site.</p>
+<p class="note">Private. Artists from the Biblical indie rock collective who play on your BIR Open Mic scene. Everything saves straight to the live site.</p>
 
 <div id="msg" role="status" aria-live="polite"></div>
+
+<div class="card">
+  <h2>Sign-up requests</h2>
+  <p class="hint" style="margin-top:0">Artists join at <b>/join/</b> (a page nothing links to yet). They accept the terms, give a name and email, and appear here. Approving adds their name to the collective list.</p>
+  <div class="row" style="border-top:0"><div class="t">Sign-up is <b id="sustate">...</b></div><button type="button" class="rm" id="sutoggle">Loading</button></div>
+  <div id="signups"></div>
+</div>
 
 <div class="card">
   <h2>The collective</h2>
@@ -139,7 +146,7 @@
   var busy = false;
   var state = { members: [], guests: [] };
   var editing = '';
-  var buttons = ['gomember', 'goguest', 'gosong'];
+  var buttons = ['gomember', 'goguest', 'gosong', 'sutoggle'];
 
   function $(id) { return document.getElementById(id); }
   function say(kind, text) { msg.className = kind; msg.textContent = text; window.scrollTo(0, 0); }
@@ -191,6 +198,21 @@
     }
     $('members').innerHTML = out;
 
+    $('sustate').textContent = s.signupOpen ? 'OPEN' : 'closed';
+    $('sutoggle').textContent = s.signupOpen ? 'Close sign-up' : 'Open sign-up';
+    $('sutoggle').setAttribute('data-open', s.signupOpen ? '1' : '0');
+    out = s.signupsError ? esc(s.signupsError) : '';
+    if (!s.signupsError && !(s.signups || []).length) out = 'No sign-up requests.';
+    var su = s.signups || [];
+    for (i = 0; i < su.length; i++) {
+      var a = su[i];
+      out += '<div class="g"><div class="nm">' + esc(a.name) + '<span class="tag ' + (a.status === 'approved' ? 'on' : 'off') + '">' + (a.status === 'approved' ? 'Approved' : 'Waiting') + '</span></div>' +
+        '<div class="d">' + esc(a.email) + '</div><div class="d">Signed up ' + esc(String(a.createdAt).slice(0, 10)) + '. Accepted terms version ' + esc(a.termsVersion || '?') + ' on ' + esc(String(a.termsAcceptedAt || '').slice(0, 10)) + '</div>' +
+        '<div class="btns">' + (a.status === 'approved' ? '' : '<button type="button" class="rm" data-act="suok" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '">Approve</button>') +
+        '<button type="button" class="rm" data-act="sudel" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '">Delete</button></div></div>';
+    }
+    $('signups').innerHTML = out;
+
     out = '';
     if (!s.guests.length) out = 'No guests yet. Add an artist to the collective, then make them a guest below.';
     for (i = 0; i < s.guests.length; i++) {
@@ -239,7 +261,15 @@
     var act = t && t.getAttribute && t.getAttribute('data-act');
     if (!act || busy) return;
     var id = t.getAttribute('data-id');
-    if (act === 'mrm') {
+    if (act === 'suok') {
+      if (!window.confirm('Approve ' + t.getAttribute('data-name') + '? Their name goes on the collective list. Only do this once you have checked they are a Biblical indie rock artist.')) return;
+      setBusy(true); say('wait', 'Approving...');
+      call('POST', { action: 'signup-approve', key: t.getAttribute('data-key') }, done('Approved and added to the collective. Their email stays private.'));
+    } else if (act === 'sudel') {
+      if (!window.confirm('Delete the sign-up from ' + t.getAttribute('data-name') + '? Their name, email and password are removed.')) return;
+      setBusy(true); say('wait', 'Deleting...');
+      call('POST', { action: 'signup-delete', key: t.getAttribute('data-key') }, done('Sign-up deleted.'));
+    } else if (act === 'mrm') {
       if (!window.confirm('Take ' + t.getAttribute('data-name') + ' off the collective list?')) return;
       setBusy(true); say('wait', 'Removing...');
       call('POST', { action: 'member-remove', id: id }, done('Removed from the collective.'));
@@ -262,6 +292,14 @@
       $('gscene').value = g.scene; $('gperformer').value = g.performer; $('ghidden').checked = g.hidden;
       $('guestform').scrollIntoView();
     }
+  });
+
+  $('sutoggle').addEventListener('click', function () {
+    if (busy) return;
+    var open = $('sutoggle').getAttribute('data-open') !== '1';
+    if (open && !window.confirm('Open sign-up? Anyone with the /join/ link can then send a request. The terms are a draft that has not had a legal review.')) return;
+    setBusy(true); say('wait', 'Saving...');
+    call('POST', { action: 'signup-open', open: open }, done(open ? 'Sign-up is open at /join/.' : 'Sign-up is closed.'));
   });
 
   $('memberform').addEventListener('submit', function (e) {
