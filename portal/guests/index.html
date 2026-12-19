@@ -315,7 +315,7 @@
   $('sutoggle').addEventListener('click', function () {
     if (busy) return;
     var open = $('sutoggle').getAttribute('data-open') !== '1';
-    if (open && !window.confirm('Open sign-up? Anyone with the /join/ link can then send a request. The terms are a draft that has not had a legal review.')) return;
+    if (open && !window.confirm('Open sign-up? Anyone with the /join/ link can then send a request.')) return;
     setBusy(true); say('wait', 'Saving...');
     call('POST', { action: 'signup-open', open: open }, done(open ? 'Sign-up is open at /join/.' : 'Sign-up is closed.'));
   });
