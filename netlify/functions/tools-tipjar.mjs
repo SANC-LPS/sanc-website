@@ -8,6 +8,7 @@
 // The repo is public and publish="." serves it, so this function is the only place the token is ever used.
 
 import { readConfig, checkToken, readCookie } from '../edge-lib/session.js';
+import { newAudioId, putAudio, delAudio, realAudioStore, AUDIO_TYPES, sessionKey } from '../edge-lib/audio.js';
 
 const OWNER = 'SANC-LPS';
 const REPO = 'sanc-website';
@@ -136,7 +137,7 @@ export async function exists(token, ref, path) {
 function summary(site) {
   const j = (site && site.tipJar) || {};
   const sessions = (Array.isArray(j.sessions) ? j.sessions : []).map(function (s) {
-    return { title: String(s.title || ''), date: String(s.date || ''), file: String(s.file || '') };
+    return { title: String(s.title || ''), date: String(s.date || ''), file: sessionKey(s) };
   });
   return {
     tipLinkSet: !!(site && site.tip && String(site.tip.url || '').trim()),
@@ -191,7 +192,7 @@ export async function commitChange(token, build, message) {
   throw new Error('The site changed while saving. Try again.');
 }
 
-export async function handle(request, env, now) {
+export async function handle(request, env, now, audioStore) {
   if (!sameOrigin(request)) return json(403, { error: 'Not allowed.' });
   const cfg = readConfig(function (k) { return env[k]; });
   if (!cfg) return json(503, { error: 'The tools login is not set up.' });
@@ -218,20 +219,20 @@ export async function handle(request, env, now) {
       if (bad) return json(400, { error: bad });
       const title = String(body.title).trim();
       const date = String(body.date).trim();
-      const ext = String(body.filename).match(AUDIO_EXT)[0].toLowerCase();
-      const out = await commitChange(ghToken, async function (site, head) {
-        const j = (site.tipJar = site.tipJar || {});
-        const list = (j.sessions = Array.isArray(j.sessions) ? j.sessions : []);
-        let name = slug(title) + '-' + date + ext;
-        let n = 2;
-        while (list.some(function (s) { return String(s.file).replace('/' + AUDIO_DIR + '/', '') === name; }) ||
-               await exists(ghToken, head, AUDIO_DIR + '/' + name)) {
-          name = slug(title) + '-' + date + '-' + n + ext;
-          n++;
-        }
-        list.push({ title: title, file: '/' + AUDIO_DIR + '/' + name, date: date });
-        return { site: site, audio: { path: AUDIO_DIR + '/' + name, data: String(body.data) }, title: title };
-      }, function (plan) { return 'Tip jar: add session "' + plan.title + '" (from the tools dashboard)'; });
+      const ext = String(body.filename).match(AUDIO_EXT)[0].toLowerCase().slice(1);
+      // the song goes into private storage, never into the public repo; the site only records its id
+      const id = newAudioId();
+      const astore = audioStore || await realAudioStore();
+      await putAudio(astore, id, Buffer.from(String(body.data), 'base64'), AUDIO_TYPES[ext]);
+      let out;
+      try {
+        out = await commitChange(ghToken, async function (site) {
+          const j = (site.tipJar = site.tipJar || {});
+          const list = (j.sessions = Array.isArray(j.sessions) ? j.sessions : []);
+          list.push({ title: title, id: id, date: date });
+          return { site: site, title: title };
+        }, function (plan) { return 'Tip jar: add session "' + plan.title + '" (from the tools dashboard)'; });
+      } catch (e) { try { await delAudio(astore, id); } catch (e2) { /* nothing to tidy */ } throw e; }
       return json(200, Object.assign({ ok: true, commit: out.commit }, summary(out.site)));
     }
 
@@ -241,13 +242,14 @@ export async function handle(request, env, now) {
       const out = await commitChange(ghToken, async function (site) {
         const j = (site.tipJar = site.tipJar || {});
         const list = Array.isArray(j.sessions) ? j.sessions : [];
-        const i = list.findIndex(function (s) { return String(s.file) === file; });
+        const i = list.findIndex(function (s) { return sessionKey(s) === file; });
         if (i < 0) throw Object.assign(new Error('That session is already gone.'), { status: 404 });
         removed = String(list[i].title || '');
         list.splice(i, 1);
         j.sessions = list;
         return { site: site };
       }, function () { return 'Tip jar: remove session "' + removed + '" (from the tools dashboard)'; });
+      if (file.indexOf('private:') === 0) { try { await delAudio(audioStore || await realAudioStore(), file.slice(8)); } catch (e) { /* the page change is done */ } }
       return json(200, Object.assign({ ok: true, commit: out.commit }, summary(out.site)));
     }
 
