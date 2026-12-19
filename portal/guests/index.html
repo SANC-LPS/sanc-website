@@ -155,9 +155,18 @@
     var body = 'Hi ' + a.name + ',\n\nYour sign-up for the BIR Open Mic is approved. Sign in here with the email and password you chose:\n\nhttps://secondadamnewcreations.com/artist/\n\nYou accepted the terms when you signed up. Set up your banner and add your songs there, and I will publish your page once I have looked it over.\n\nAbe';
     return 'mailto:' + encodeURIComponent(a.email) + '?subject=' + encodeURIComponent('You are approved for the BIR Open Mic') + '&body=' + encodeURIComponent(body);
   }
+  function liveMail(a) {
+    var body = 'Hi ' + a.name + ',\n\nYour BIR Open Mic page is live: https://secondadamnewcreations.com/open-mic/\n\nFrom here, any change you save at https://secondadamnewcreations.com/artist/ goes live on its own. I moderate the open mic, so I may hide or remove anything outside the collective\'s confession.\n\nAbe';
+    return 'mailto:' + encodeURIComponent(a.email) + '?subject=' + encodeURIComponent('You are live on the BIR Open Mic') + '&body=' + encodeURIComponent(body);
+  }
   function reviewHtml(a) {
     var p = a.profile, sg = a.songs || [], h = '';
-    if (a.published) return '<div class="d"><b>Published</b> on the site.</div>';
+    if (a.published) {
+      var mailed = false;
+      try { mailed = window.localStorage.getItem('sanc-live-mailed:' + a.key) === '1'; } catch (e) { mailed = false; }
+      return '<div class="d"><b>Published</b> on the site. ' + (mailed ? '<span class="tag on">Told they are live</span> ' : '<span class="tag off">Do not forget: tell them they are live</span> ') +
+        '<a class="rm" data-act="livemailed" data-key="' + esc(a.key) + '" href="' + esc(liveMail(a)) + '">' + (mailed ? 'Email again' : 'Email them that it is live') + '</a></div>';
+    }
     if (!p && !sg.length) return '<div class="d">Approved. They have not saved a profile or songs yet.</div>';
     if (p) h += '<div class="d">Banner: ' + esc(p.name) + '. Room: ' + esc(p.scene) + ', performer: ' + esc(p.performer) + '. Tip link: ' + esc(p.tipUrl || '(none)') + (p.tipLabel ? ' (button: ' + esc(p.tipLabel) + ')' : '') + (p.line ? '. Line: ' + esc(p.line) : '') + '</div>';
     for (var k = 0; k < sg.length; k++) {
@@ -281,6 +290,11 @@
   document.addEventListener('click', function (e) {
     var t = e.target;
     var act = t && t.getAttribute && t.getAttribute('data-act');
+    if (act === 'livemailed') { // the mail link opens as normal; remember it was used
+      try { window.localStorage.setItem('sanc-live-mailed:' + t.getAttribute('data-key'), '1'); } catch (e2) { /* private mode: the reminder just stays */ }
+      window.setTimeout(function () { render(state); }, 300);
+      return;
+    }
     if (!act || busy) return;
     var id = t.getAttribute('data-id');
     if (act === 'suok') {
@@ -291,7 +305,7 @@
       var when = window.prompt('Publish ' + t.getAttribute('data-name') + '? Their song(s) go on the public site and into the repo. The date they accepted the terms is filled in (YYYY-MM-DD). Change it only if you have a different written yes:', t.getAttribute('data-accepted') || '');
       if (!when) return;
       setBusy(true); say('wait', 'Publishing... this saves the audio to the site.');
-      call('POST', { action: 'signup-publish', key: t.getAttribute('data-key'), agreed: when.replace(/^\s+|\s+$/g, '') }, done('Published. It shows on the site after Netlify rebuilds (a minute or two).'));
+      call('POST', { action: 'signup-publish', key: t.getAttribute('data-key'), agreed: when.replace(/^\s+|\s+$/g, '') }, done('Published. It shows on the site after Netlify rebuilds (a minute or two). Now press "Email them that it is live" on their card so they know.'));
     } else if (act === 'sudel') {
       if (!window.confirm('Delete the sign-up from ' + t.getAttribute('data-name') + '? Their name, email and password are removed.')) return;
       setBusy(true); say('wait', 'Deleting...');
