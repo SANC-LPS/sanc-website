@@ -219,20 +219,20 @@
       var g = find(s.guests, 'collectiveId', m.id);
       var showing = g && !g.hidden && g.sessions.length;
       out += '<div class="g"><div class="nm">' + esc(m.name) + '<span class="tag ' + (showing ? 'on' : 'off') + '">' + (g ? (showing ? 'Showing' : (g.sessions.length ? 'Hidden' : 'Hidden: needs a song')) : 'Not on the open mic yet') + '</span></div>' +
-        '<div class="d">Signed up ' + esc(m.joined) + '</div><div class="d">Website: ' + (m.site ? esc(m.site) : 'not set (cannot use the embed yet)') + '</div>' +
+        '<div class="d">Signed up ' + esc(m.joined) + '</div><div class="d"><b>Their website</b> (lets them host the open mic on it): ' + (m.site ? esc(m.site) : 'not set yet') + '</div>' +
         '<div class="d"><input type="text" class="msin" maxlength="100" placeholder="example.com" value="' + esc(m.site || '') + '" aria-label="Website for ' + esc(m.name) + '"> ' +
         '<button type="button" class="rm" data-act="msite" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '">Save website</button></div>';
       if (g) {
-        out += '<div class="d">' + esc(g.scene) + ', ' + esc(g.performer) + '. Agreed ' + esc(g.agreed) + '</div>';
+        out += '<div class="d" style="margin-top:.7rem"><b>On the open mic</b>: ' + esc(g.scene) + ', ' + esc(g.performer) + '. Agreed ' + esc(g.agreed) + '. Their songs:</div>';
         for (j = 0; j < g.sessions.length; j++) {
           out += '<div class="song"><span>' + esc(g.sessions[j].title) + ' <span class="d">' + esc(g.sessions[j].date) + '</span></span>' +
-            '<button type="button" class="rm" data-act="srm" data-id="' + esc(g.collectiveId) + '" data-file="' + esc(g.sessions[j].file) + '" data-title="' + esc(g.sessions[j].title) + '">Remove</button></div>';
+            '<button type="button" class="rm" data-act="srm" data-id="' + esc(g.collectiveId) + '" data-file="' + esc(g.sessions[j].file) + '" data-title="' + esc(g.sessions[j].title) + '">Delete this song</button></div>';
         }
         out += (own[g.collectiveId] ? '<div class="d">Runs their own page at /artist/. You moderate: hide or remove.</div>' : '') +
-          '<div class="btns"><button type="button" class="rm" data-act="ghide" data-id="' + esc(g.collectiveId) + '" data-hidden="' + (g.hidden ? '0' : '1') + '" data-name="' + esc(g.name) + '">' + (g.hidden ? 'Show again' : 'Hide') + '</button>' +
-          '<button type="button" class="rm" data-act="grm" data-id="' + esc(g.collectiveId) + '" data-name="' + esc(g.name) + '">Remove from open mic</button></div>';
+          '<div class="btns"><button type="button" class="rm" data-act="ghide" data-id="' + esc(g.collectiveId) + '" data-hidden="' + (g.hidden ? '0' : '1') + '" data-name="' + esc(g.name) + '">' + (g.hidden ? 'Show on the open mic again' : 'Hide from the open mic (keeps everything)') + '</button>' +
+          '<button type="button" class="rm" data-act="grm" data-id="' + esc(g.collectiveId) + '" data-name="' + esc(g.name) + '">Take off the open mic (stays in the collective)</button></div>';
       }
-      out += '<div class="btns"><button type="button" class="rm" data-act="mrm" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '" data-guest="' + (g ? '1' : '') + '">Remove artist</button></div></div>';
+      out += '<div class="d" style="margin-top:.7rem"><b>Leave the collective</b>: removes them completely' + (g ? ', including their open mic spot' : '') + '. Sign-up details are deleted separately under Sign-up requests.</div><div class="btns"><button type="button" class="rm" data-act="mrm" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '" data-guest="' + (g ? '1' : '') + '">Remove from the collective and the open mic</button></div></div>';
     }
     $('members').innerHTML = out;
 
@@ -338,16 +338,16 @@
       setBusy(true); say('wait', 'Removing...');
       call('POST', { action: 'artist-remove', id: id }, done('Removed ' + t.getAttribute('data-name') + '. The site updates in a minute or two.'));
     } else if (act === 'grm') {
-      if (!window.confirm('Remove ' + t.getAttribute('data-name') + ' as a guest artist? Their songs stop playing. The audio files stay saved.')) return;
+      if (!window.confirm('Take ' + t.getAttribute('data-name') + ' off the open mic? Their songs stop playing and the audio files stay saved. They stay in the collective.')) return;
       setBusy(true); say('wait', 'Removing...');
-      call('POST', { action: 'guest-remove', collectiveId: id }, done('Guest removed. The site updates in a minute or two.'));
+      call('POST', { action: 'guest-remove', collectiveId: id }, done('Taken off the open mic. They are still in the collective. The site updates in a minute or two.'));
     } else if (act === 'ghide') {
       var hideIt = t.getAttribute('data-hidden') === '1';
       if (hideIt && !window.confirm('Hide ' + t.getAttribute('data-name') + '? They stop showing on the open mic until you show them again.')) return;
       setBusy(true); say('wait', hideIt ? 'Hiding...' : 'Showing...');
       call('POST', { action: 'guest-hide', collectiveId: id, hidden: hideIt }, done(hideIt ? 'Hidden. The site updates in a minute or two.' : 'Showing again. The site updates in a minute or two.'));
     } else if (act === 'srm') {
-      if (!window.confirm('Remove "' + t.getAttribute('data-title') + '" from the open mic? The audio file is deleted from the site.')) return;
+      if (!window.confirm('Delete the song "' + t.getAttribute('data-title') + '"? The audio file is deleted from the site.')) return;
       setBusy(true); say('wait', 'Removing...');
       call('POST', { action: 'song-remove', collectiveId: id, file: t.getAttribute('data-file') }, done('Song removed. The site updates in a minute or two.'));
     }
