@@ -790,8 +790,15 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   hotlinking and bulk scraping of the repo. Someone determined can still
   record or script the same requests the player makes. It cannot remove
   copies already in git history or forks.
-- **Decisions for Abe:** (1) move SANC's own sessions as well as artists'
-  songs? (2) rewrite git history to drop the five public files? Only Abe can
+- **Abe decided (2026-12-19, typed):** everything goes into protected
+  storage, SANC's own sessions included. He also wants the terms to say so,
+  so artists feel comfortable sharing audio: add a plain line to `TERMS` in
+  `artists.js` (songs are kept private and played only through the BIR Open
+  Mic and its embeds, with no download button, and what this cannot stop)
+  and bump `TERMS_VERSION`, **in the same PR that builds the protection**, so
+  the terms never promise something not yet true.
+- **Decisions for Abe:** (1) ~~move SANC's own sessions too?~~ decided: yes.
+  Still open: (2) rewrite git history to drop the five public files? Only Abe can
   do that (force-push to `main`), and forks keep copies, so the honest choice
   is to leave them or accept the rewrite; (3) go ahead with the build, which
   needs real-deploy testing that a cloud session cannot do, so Abe tries it on
