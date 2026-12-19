@@ -440,6 +440,11 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 - **Status:** BLOCKED (SITE SIDE DONE: the tip jar is built and renders nothing
   until Abe supplies the tip URL and at least one session; see "Built" below)
+- **Dashboard (2026-12-19):** Abe asked for a branded dashboard instead of the
+  `/admin/` form editor. `/portal/tip-jar/` adds and removes sessions (title, date,
+  audio file, one Publish tap) straight to the live site; see CLAUDE.md "Tip jar
+  dashboard". It needs `TOOLS_GITHUB_TOKEN` in Netlify. Later screens: scene,
+  performer, wording, colours, guest artists, collective, blog.
 - **Idea (Abe, 2026-12-18):** a custom tip jar for the site: a picture of an
   acoustic guitar with its case open on the street. In that area, a live
   acoustic session plays, with a call to action that jokes about tipping the

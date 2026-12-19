@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tip jar - SANC tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0d0d0b; --gold:#e8b84b; --cream:#e8e0cc; --card:#16160f; --bad:#ff9b8a; --good:#9ad69a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--ink); color: var(--cream); font: 16px/1.45 "Special Elite", "Courier New", monospace; padding: 1rem; max-width: 760px; margin: 0 auto; }
+  h1 { font: 2.4rem "Bebas Neue", Impact, sans-serif; letter-spacing: .06em; color: var(--gold); font-weight: 400; margin-top: 1rem; }
+  h2 { font: 1.5rem "Bebas Neue", Impact, sans-serif; letter-spacing: .06em; color: var(--gold); font-weight: 400; margin-bottom: .5rem; }
+  .note { opacity: .8; font-size: .85rem; margin: .3rem 0 1.2rem; }
+  .card { background: var(--card); border: 1px solid rgba(232,184,75,.5); padding: .9rem; margin-bottom: .8rem; }
+  .status { font-size: .95rem; }
+  .status b { color: var(--gold); font-weight: 400; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .55rem 0; border-top: 1px solid rgba(232,224,204,.15); }
+  .row:first-of-type { border-top: 0; }
+  .row .t { min-width: 0; overflow-wrap: anywhere; }
+  .row .d { font-size: .8rem; opacity: .7; }
+  label { display: block; margin: .8rem 0 .25rem; font-size: .9rem; }
+  input[type=text], input[type=date] { width: 100%; min-height: 48px; padding: 0 .7rem; background: #000; color: var(--cream); border: 1px solid rgba(232,184,75,.5); font: 1rem "Special Elite", monospace; }
+  input[type=file] { width: 100%; min-height: 48px; padding: .7rem 0; color: var(--cream); font: .9rem "Special Elite", monospace; }
+  button { min-height: 48px; padding: 0 1.2rem; background: none; color: var(--cream); border: 1px solid rgba(232,224,204,.4); cursor: pointer; font: .9rem "Special Elite", monospace; }
+  button.go { width: 100%; margin-top: 1.1rem; background: var(--gold); color: var(--ink); border-color: var(--gold); font: 1.3rem "Bebas Neue", Impact, sans-serif; letter-spacing: .08em; }
+  button.go[disabled] { opacity: .5; cursor: default; }
+  button.rm { min-height: 40px; padding: 0 .8rem; flex: none; }
+  .hint { font-size: .8rem; opacity: .75; margin-top: .3rem; }
+  #msg { margin: .9rem 0; padding: .8rem; border: 1px solid rgba(232,224,204,.3); display: none; }
+  #msg.bad { display: block; border-color: var(--bad); color: var(--bad); }
+  #msg.good { display: block; border-color: var(--good); color: var(--good); }
+  #msg.wait { display: block; }
+  .site { display: inline-block; margin: 1rem 1rem 0 0; color: var(--gold); font-size: .85rem; }
+</style>
+</head>
+<body>
+<h1>Tip jar</h1>
+<p class="note">Private. Add the acoustic sessions that play in the tip jar on your home page.</p>
+
+<div id="msg" role="status" aria-live="polite"></div>
+
+<div class="card status" id="status">Loading...</div>
+
+<div class="card">
+  <h2>Sessions on the jar</h2>
+  <div id="list">Loading...</div>
+</div>
+
+<div class="card">
+  <h2>Add a session</h2>
+  <form id="add" autocomplete="off">
+    <label for="title">Song title</label>
+    <input type="text" id="title" maxlength="100">
+    <label for="date">Date you recorded it</label>
+    <input type="date" id="date">
+    <label for="file">Audio file</label>
+    <input type="file" id="file" accept=".mp3,.m4a,.ogg,.wav,audio/*">
+    <p class="hint">mp3, m4a, ogg or wav, up to 4 MB. A 3 to 4 minute mp3 or m4a fits.</p>
+    <button type="submit" class="go" id="go">Publish to the jar</button>
+  </form>
+</div>
+
+<a class="site" href="/portal/">Back to tools</a><a class="site" href="/">Back to the website</a>
+
+<script>
+(function () {
+  var MAX = 4000000;
+  var statusEl = document.getElementById('status');
+  var listEl = document.getElementById('list');
+  var msg = document.getElementById('msg');
+  var go = document.getElementById('go');
+  var busy = false;
+
+  function say(kind, text) { msg.className = kind; msg.textContent = text; }
+  function esc(s) { var d = document.createElement('div'); d.appendChild(document.createTextNode(s)); return d.innerHTML; }
+
+  function today() {
+    var d = new Date();
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
+  }
+  document.getElementById('date').value = today();
+
+  function render(s) {
+    var n = s.sessions.length;
+    var live = s.tipLinkSet && n > 0;
+    var html = 'Tip link: <b>' + (s.tipLinkSet ? 'set' : 'NOT set') + '</b><br>' +
+      'Sessions: <b>' + n + '</b><br>' +
+      'Jar on the home page: <b>' + (live ? 'showing' : 'hidden') + '</b>';
+    if (!s.tipLinkSet) html += '<div class="hint">The jar needs the tip link. Set it in Site settings.</div>';
+    else if (!n) html += '<div class="hint">Add your first session below and the jar appears.</div>';
+    html += '<div class="hint">Room: ' + esc(s.scene) + ', performer: ' + esc(s.performer) + '. Change those in Site settings for now.</div>';
+    statusEl.innerHTML = html;
+
+    if (!n) { listEl.textContent = 'None yet.'; return; }
+    var sorted = s.sessions.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    var out = '';
+    for (var i = 0; i < sorted.length; i++) {
+      out += '<div class="row"><div class="t">' + esc(sorted[i].title) + '<div class="d">' + esc(sorted[i].date) + '</div></div>' +
+        '<button type="button" class="rm" data-file="' + esc(sorted[i].file) + '" data-title="' + esc(sorted[i].title) + '">Remove</button></div>';
+    }
+    listEl.innerHTML = out;
+  }
+
+  function call(method, body, cb) {
+    var x = new XMLHttpRequest();
+    x.open(method, '/api/tools-tipjar');
+    x.setRequestHeader('Content-Type', 'application/json');
+    x.onload = function () {
+      var j = null;
+      try { j = JSON.parse(x.responseText); } catch (e) { j = null; }
+      if (x.status === 401) { window.location.href = '/login/?next=%2Fportal%2Ftip-jar%2F'; return; }
+      cb(x.status, j || { error: 'The server sent something unexpected (' + x.status + ').' });
+    };
+    x.onerror = function () { cb(0, { error: 'No connection. Check your signal and try again.' }); };
+    x.send(body ? JSON.stringify(body) : null);
+  }
+
+  function load() {
+    call('GET', null, function (status, j) {
+      if (status !== 200) {
+        statusEl.textContent = 'Could not load.';
+        listEl.textContent = '';
+        say('bad', j.error);
+        return;
+      }
+      render(j);
+    });
+  }
+
+  function setBusy(b) { busy = b; go.disabled = b; }
+
+  listEl.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || t.className.indexOf('rm') < 0 || busy) return;
+    if (!window.confirm('Take "' + t.getAttribute('data-title') + '" off the jar? The audio file stays saved; it just stops playing.')) return;
+    setBusy(true);
+    say('wait', 'Removing...');
+    call('POST', { action: 'remove', file: t.getAttribute('data-file') }, function (status, j) {
+      setBusy(false);
+      if (status !== 200) { say('bad', j.error); return; }
+      render(j);
+      say('good', 'Removed. The home page updates in a minute or two.');
+    });
+  });
+
+  document.getElementById('add').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (busy) return;
+    var title = document.getElementById('title').value.replace(/^\s+|\s+$/g, '');
+    var date = document.getElementById('date').value;
+    var f = document.getElementById('file').files[0];
+    if (!title) { say('bad', 'Type the song title.'); return; }
+    if (!date) { say('bad', 'Pick the date you recorded it.'); return; }
+    if (!f) { say('bad', 'Choose the audio file.'); return; }
+    if (!/\.(mp3|m4a|ogg|wav)$/i.test(f.name)) { say('bad', 'The file must be an mp3, m4a, ogg or wav.'); return; }
+    if (f.size > MAX) { say('bad', 'That file is ' + (f.size / 1000000).toFixed(1) + ' MB. The most this page can send is 4 MB. Export it as an mp3 or m4a at a lower quality and try again.'); return; }
+    setBusy(true);
+    say('wait', 'Sending the audio...');
+    var r = new FileReader();
+    r.onerror = function () { setBusy(false); say('bad', 'Could not read that file. Pick it again.'); };
+    r.onload = function () {
+      var url = String(r.result);
+      var data = url.slice(url.indexOf(',') + 1);
+      say('wait', 'Publishing... this takes a few seconds.');
+      call('POST', { action: 'add', title: title, date: date, filename: f.name, data: data }, function (status, j) {
+        setBusy(false);
+        if (status !== 200) { say('bad', j.error); return; }
+        render(j);
+        document.getElementById('title').value = '';
+        document.getElementById('file').value = '';
+        say('good', 'Published. The jar updates on the home page in a minute or two.');
+      });
+    };
+    r.readAsDataURL(f);
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
