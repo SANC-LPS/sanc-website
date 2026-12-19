@@ -126,6 +126,21 @@
       <div class="note" id="rnote" role="status"></div>
     </section>
 
+    <section class="card" id="embedcard" hidden>
+      <h2>Put it on your own site</h2>
+      <p>Once you are live you can show the BIR Open Mic, with you on stage first, on your own website. Copy the code below into a page on your site (most site builders have a block called "Custom HTML" or "Embed"). <a href="/embed-guide/">Step by step guide</a></p>
+      <label for="esnip">Your code</label>
+      <textarea id="esnip" rows="8" readonly spellcheck="false" style="font-size:.8rem"></textarea>
+      <div class="row"><button type="button" id="ecopy">Copy the code</button></div>
+      <div class="note" id="cnote" role="status"></div>
+      <label for="esite" style="margin-top:1.2rem">Your website address</label>
+      <input type="text" id="esite" maxlength="100" placeholder="example.com" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="hint">Only the plain address, like example.com. Abe has to allow your site before the code works there, so he checks it is yours.</p>
+      <div class="row"><button type="button" id="ereq">Ask Abe to allow my site</button></div>
+      <div class="note" id="enote" role="status"></div>
+      <p class="hint" id="estate"></p>
+    </section>
+
     <section class="card">
       <h2>4. What happens next</h2>
       <p id="nextnote">Abe listens to your songs and checks your tip link. When he is happy with them, he publishes your banner and songs on the BIR Open Mic. After that, your changes go live on their own. You will be notified by email when it is live.</p>
@@ -198,12 +213,31 @@
     var mins = Math.round(tot / 60);
     $('minutes').textContent = s.length ? 'Your set so far: ' + mins + ' of ' + limits.minutes + ' minutes' + (unk ? ' (' + unk + ' song' + (unk > 1 ? 's' : '') + ' with no length recorded not counted)' : '') + '.' : '';
     if (tot > limits.minutes * 60) note('mnote', 'A set is about an hour, like a coffee-shop show. You are over that. If you would like to play more, ask Abe.', true); else note('mnote', '');
+    $('embedcard').hidden = !(j.published && j.collectiveId);
+    if (j.published && j.collectiveId) {
+      $('esnip').value = embedCode(j.collectiveId);
+      $('estate').textContent = j.siteRequest ? 'Waiting for Abe to allow ' + j.siteRequest.site + '.' : (j.site ? 'Abe has allowed ' + j.site + '. The code works there (www. too).' : 'No site allowed yet. The code only works on a site Abe has allowed.');
+    }
     $('reviewcard').hidden = !!j.published;
     $('rgo').disabled = !!j.ready || !s.length;
     $('rgo').textContent = j.ready ? 'Sent to Abe' : 'Send to Abe for review';
     $('reviewnote').textContent = j.ready ? 'Sent. Abe will listen and publish your page. You can still change things until then.' : 'When your banner and all your songs are in, press the button. Abe then listens once and publishes your page.';
     $('sdate').value = $('sdate').value || today();
   }
+  function embedCode(id) {
+    return '<iframe id="bir-open-mic" src="https://secondadamnewcreations.com/embed/?host=' + id + '" width="100%" height="700" style="border:0" title="BIR Open Mic"></iframe>\n' +
+      '<script>window.addEventListener("message",function(e){if(e.origin!=="https://secondadamnewcreations.com"||!e.data||e.data.type!=="bir-open-mic"){return;}var f=document.getElementById("bir-open-mic");if(f&&e.source===f.contentWindow){f.style.height=e.data.height+"px";}});<\/script>';
+  }
+  $('ecopy').addEventListener('click', function () {
+    var t = $('esnip'); t.focus(); t.select();
+    var done = false; try { done = document.execCommand('copy'); } catch (e) { done = false; }
+    note('cnote', done ? 'Copied. Paste it into your page.' : 'Press and hold the box, choose Select all, then Copy.', !done);
+  });
+  $('ereq').addEventListener('click', function () {
+    if (busy) return;
+    busy = true; ok(''); note('enote', '');
+    call('POST', { action: 'site-request', site: $('esite').value }, function (st, j) { if (after(st, j, 'enote')) note('enote', 'Sent to Abe. Once he allows your site, the code works there.'); });
+  });
   var sitems = [], sdirty = false;
   function songRow(x, extra) {
     return '<div class="song"><div>' + esc(x.title) + (x.pending ? ' <b>(waiting for Abe to listen)</b>' : '') + '<div class="hint">' + esc(x.date) + ', ' + (x.seconds ? fmt(x.seconds) + ', ' : '') + Math.round(x.size / 100000) / 10 + ' MB</div></div>' + extra + '<button type="button" data-del="' + esc(x.id) + '" data-title="' + esc(x.title) + '">Delete</button></div>';

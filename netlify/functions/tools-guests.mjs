@@ -5,7 +5,7 @@
 //                               { action: "guest-remove", collectiveId } / { action: "guest-hide", collectiveId, hidden }   (moderation)
 //                               { action: "signup-open", open } / { action: "signup-approve", key } / { action: "signup-delete", key }   (artist sign-up requests, kept in Netlify Blobs)
 //                               { action: "signup-publish", key, agreed, tipVerified: true }   (puts an approved artist's saved profile and songs on the live site; Abe has sent a small test payment to the tip link)
-//                               { action: "signup-request", key, decision: approve|reject, tipVerified? } / { action: "signup-song", key, id, decision: publish|reject }   (after they are live: a banner/tip link change request, and each new song, wait for Abe)
+//                               { action: "signup-request", key, decision: approve|reject, tipVerified? } / { action: "signup-site", key, decision: approve|reject, at } / { action: "signup-song", key, id, decision: publish|reject }   (after they are live: a banner/tip link change request, and each new song, wait for Abe)
 //   GET  /api/tools-guests?audio=<account key>&id=<song id>  plays a saved song so Abe can listen before publishing
 //                               { action: "song-remove", collectiveId, file }   ("song-add" is refused: each artist uploads their own songs)
 // Same rules as the tip jar page: signed-in tools session only, one commit on main per change with TOOLS_GITHUB_TOKEN.
@@ -437,6 +437,37 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
       fresh.profile = Object.assign({}, fresh.profile || cur, { name: rq.name, tipUrl: rq.tipUrl, tipLabel: rq.tipLabel, line: rq.line });
       if (tipChanged) fresh.tipVerified = true;
       if (fresh.request && Number(fresh.request.at) === Number(rq.at)) delete fresh.request; // a newer request stays
+      await st.set(key, fresh);
+      return reply({ ok: true }, res);
+    }
+
+    // An artist asks for the embed to be allowed on their own site (acct.siteRequest); approving sets members[].site, which is
+    // what lets that site frame /embed/ (netlify/edge-functions/embed-frame.js).
+    if (body.action === 'signup-site') {
+      const st = await getStore();
+      const key = String(body.key || '');
+      const acct = key.indexOf('account/') === 0 ? await st.get(key) : null;
+      if (!acct || !acct.published) return json(404, { error: 'That artist is not live.' });
+      const rq = acct.siteRequest;
+      if (!rq) return json(404, { error: 'There is no website request waiting.' });
+      if (Number(body.at) !== Number(rq.at)) return json(409, { error: 'They changed their request since you looked. Reload the page and check it again.' });
+      if (body.decision === 'reject') {
+        delete acct.siteRequest;
+        await st.set(key, acct);
+        return reply({ ok: true }, view(await readSiteRaw(ghToken, BRANCH), await readCollective(ghToken, BRANCH)));
+      }
+      if (body.decision !== 'approve') return json(400, { error: 'Approve or reject.' });
+      const v = cleanSite(rq.site);
+      if (v.error || !v.site) return json(400, { error: v.error || 'That address is empty.' });
+      const res = await change(ghToken, async function (site, coll) {
+        const m = coll.members.find(function (x) { return String(x.id) === acct.collectiveId; });
+        if (!m) throw fail(404, 'That artist is not on the collective list.');
+        m.site = v.site;
+        return {};
+      }, function () { return 'Collective: allow the embed on ' + v.site + ' for ' + acct.name + ' (from the tools dashboard)'; });
+      const fresh = (await st.get(key)) || acct;
+      fresh.site = v.site;
+      if (fresh.siteRequest && Number(fresh.siteRequest.at) === Number(rq.at)) delete fresh.siteRequest;
       await st.set(key, fresh);
       return reply({ ok: true }, res);
     }

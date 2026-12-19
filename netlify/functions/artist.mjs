@@ -5,6 +5,7 @@
 //                     { action: "song-chunk", uploadId, index, data }       one piece (up to 3 MB) of a song
 //                     { action: "song-finish", uploadId, count, title, date } puts the pieces together
 //                     { action: "song-delete", id }
+//                     { action: "site-request", site }  asks Abe to let the embed show on the artist's own site (waits for him)
 //                     { action: "setlist", ids }   the ordered pick of live songs that play on the page (goes live on its own)
 // Before Abe publishes an artist, everything they save stays private in Netlify Blobs. Once published, only these go live on
 // their own, each as one commit to main touching just their own guest entry and audio files: the room and performer, and
@@ -19,6 +20,7 @@ import {
 } from '../edge-lib/artists.js';
 import { readCookie } from '../edge-lib/session.js';
 import { commitChange } from './tools-tipjar.mjs';
+import { cleanSite } from './tools-guests.mjs';
 import { delAudio, putPiece, finishPieces, dropPieces, realAudioStore, sessionKey, setListIds, pickSetList, setListDrop } from '../edge-lib/audio.js';
 
 const HEAD = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' };
@@ -189,6 +191,19 @@ export async function handle(request, env, now, store, delay, audioStore) {
         after = g.setList.slice();
       }, 'Artist update: ' + acct.name + ' changed their set list (from /artist/)');
       acct.setList = after;
+      await store.set(key, acct);
+      return json(200, Object.assign({ ok: true, signedIn: true }, publicAccount(acct)));
+    }
+
+    // The embed: an artist can put the BIR Open Mic on their own site. Which sites may frame it is Abe's list (collective.json),
+    // so this is only a request until he approves it on the Guest artists page.
+    if (b.action === 'site-request') {
+      if (!acct.published || !acct.collectiveId) return json(400, { error: 'The embed opens once you are live.' });
+      const v = cleanSite(b.site);
+      if (v.error) return json(400, { error: v.error });
+      if (!v.site) { delete acct.siteRequest; await store.set(key, acct); return json(200, Object.assign({ ok: true, signedIn: true }, publicAccount(acct))); }
+      if (v.site === acct.site) return json(400, { error: 'Abe has already allowed ' + v.site + '.' });
+      acct.siteRequest = { site: v.site, at: now };
       await store.set(key, acct);
       return json(200, Object.assign({ ok: true, signedIn: true }, publicAccount(acct)));
     }

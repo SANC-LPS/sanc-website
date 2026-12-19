@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Put the BIR Open Mic on your site | Guide</title>
+<link rel="icon" href="/site-img/favicon.svg?v=3" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Special+Elite&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0d0d0b; --gold:#e8b84b; --cream:#e8e0cc; --card:#16160f; --bad:#ff9b8a; --good:#9ad69a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--ink); color: var(--cream); font: 16px/1.5 "Special Elite", "Courier New", monospace; padding: 1rem; max-width: 640px; margin: 0 auto; }
+  .brand { display: block; margin: 1rem 0 .2rem; font: 1.1rem "Bebas Neue", Impact, sans-serif; letter-spacing: .2em; color: var(--gold); text-decoration: none; }
+  h1 { font: 700 2rem/1.15 "Playfair Display", Georgia, serif; color: var(--cream); margin: .3rem 0 .4rem; }
+  h2 { font: 1.6rem "Bebas Neue", Impact, sans-serif; letter-spacing: .06em; color: var(--gold); font-weight: 400; margin-bottom: .6rem; }
+  .step { font-size: .8rem; letter-spacing: .15em; text-transform: uppercase; opacity: .7; margin-bottom: 1rem; }
+  .card { background: var(--card); border: 1px solid rgba(232,184,75,.5); padding: 1.1rem; margin: 1rem 0; }
+  p, li { margin-bottom: .7rem; }
+  ul { padding-left: 1.2rem; }
+  .terms li { margin-bottom: .8rem; }
+  label { display: block; margin: .9rem 0 .25rem; font-size: .9rem; }
+  input[type=text], input[type=email], input[type=password] { width: 100%; min-height: 48px; padding: 0 .7rem; background: #000; color: var(--cream); border: 1px solid rgba(232,184,75,.5); font: 1rem "Special Elite", monospace; }
+  .chk { display: flex; align-items: flex-start; gap: .7rem; margin-top: 1rem; }
+  .chk input { width: 24px; height: 24px; flex: none; margin-top: .1rem; }
+  .chk label { margin: 0; }
+  .hint { font-size: .8rem; opacity: .75; margin-top: .3rem; }
+  .row { display: flex; gap: .6rem; margin-top: 1.2rem; }
+  button { min-height: 48px; padding: 0 1.2rem; background: none; color: var(--cream); border: 1px solid rgba(232,224,204,.4); cursor: pointer; font: .9rem "Special Elite", monospace; }
+  button.go { flex: 1; background: var(--gold); color: var(--ink); border-color: var(--gold); font: 1.3rem "Bebas Neue", Impact, sans-serif; letter-spacing: .08em; }
+  button[disabled] { opacity: .5; cursor: default; }
+  #msg { margin: .9rem 0; padding: .8rem; border: 1px solid var(--bad); color: var(--bad); display: none; }
+  #msg.on { display: block; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  select, textarea { width: 100%; min-height: 48px; padding: .6rem .7rem; background: #000; color: var(--cream); border: 1px solid rgba(232,184,75,.5); font: 1rem "Special Elite", monospace; }
+  input[type=file] { width: 100%; padding: .6rem 0; color: var(--cream); font: .95rem "Special Elite", monospace; }
+  .song { display: flex; justify-content: space-between; gap: .6rem; align-items: center; border-top: 1px solid rgba(232,224,204,.2); padding: .6rem 0; }
+  .bar { height: 10px; background: #000; border: 1px solid rgba(232,184,75,.5); margin-top: .5rem; } .bar i { display: block; height: 100%; width: 0; background: var(--gold); }
+  #ok { margin: .9rem 0; padding: .8rem; border: 1px solid var(--good); color: var(--good); display: none; } #ok.on { display: block; }
+  .note { margin-top: .8rem; padding: .7rem; border: 1px solid var(--good); color: var(--good); display: none; }
+  .note.on { display: block; } .note.bad { border-color: var(--bad); color: var(--bad); }
+  [hidden] { display: none !important; }
+  a { color: var(--gold); }
+</style>
+</head>
+<body>
+<a class="brand" href="/">SANC</a>
+<h1>Put the BIR Open Mic on your own site</h1>
+<p class="step">A guide for artists in the collective. No coding needed.</p>
+
+<section class="card">
+  <h2>What you get</h2>
+  <p>A small player on your own website: your banner, your room and your set list, with your tip button. People can switch to the other artists on the BIR Open Mic from there. Tips go straight to your own tip link. Nothing is sold and nothing passes through this site.</p>
+</section>
+
+<section class="card">
+  <h2>Before you start</h2>
+  <ul>
+    <li>You are signed up, Abe approved you, and he published your page. The code only works after that.</li>
+    <li>You know the plain address of your website, like <b>yourband.com</b> (no https://, no page name).</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Step by step</h2>
+  <ol style="padding-left:1.2rem">
+    <li><b>Sign in</b> at <a href="/artist/">the artist page</a>. Scroll to <b>Put it on your own site</b>.</li>
+    <li><b>Type your website address</b> and press <b>Ask Abe to allow my site</b>. Abe checks that it is yours and allows it. This is on purpose: it stops other people from putting your stage on sites you do not know. Come back later; the page tells you when he has allowed it.</li>
+    <li><b>Copy the code</b> with the button in the same box.</li>
+    <li><b>Paste it into a page on your site.</b> Most site builders have a block called <b>Custom HTML</b>, <b>Code</b> or <b>Embed</b>: add one where you want the player, and paste. If your builder only takes a link, it will not work: it needs the code.</li>
+    <li><b>Publish your page and open it on your phone</b>. Tap the picture to play. The player grows to fit by itself.</li>
+  </ol>
+</section>
+
+<section class="card">
+  <h2>Good to know</h2>
+  <ul>
+    <li>Your songs stay private. The player streams them; there is no download button. A song that can be played can still be recorded, so share only what you are happy to have heard.</li>
+    <li>Changing your set list on the artist page changes it on your site too, with no new code.</li>
+    <li>Plays and tip taps on your site are counted (numbers only, no names, no tracking of visitors) and shown to Abe.</li>
+    <li>Music stops when a visitor leaves the page.</li>
+  </ul>
+</section>
+
+<section class="card">
+  <h2>If something is wrong</h2>
+  <ul>
+    <li><b>I see a blank box or a message that the page refused to connect.</b> Abe has not allowed your site yet, or the address is not exactly the one you use. Check the address on the artist page. Both yourband.com and www.yourband.com work once allowed.</li>
+    <li><b>Nothing happens when I tap.</b> Try another browser and check the phone volume.</li>
+    <li><b>There is a scrollbar inside the player.</b> You pasted only the first half of the code. Paste all of it, including the part that starts with &lt;script&gt;.</li>
+    <li><b>My builder strips the code.</b> Some free plans do not allow custom code. Ask your builder, or ask Abe.</li>
+    <li><b>The other artists show but not me first.</b> Your code carries your own id. Copy it again from the artist page and replace the old one.</li>
+  </ul>
+</section>
+<p class="hint"><a href="/artist/">Back to the artist page</a></p>
+</body>
+</html>

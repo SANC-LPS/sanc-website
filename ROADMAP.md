@@ -859,8 +859,7 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 25. Song library and set list builder, long live sessions
 
-- **Status:** BUILT, awaiting merge (part 1 merged #110; part 2 in the
-  library and set list PR). Every song stays in a library; the set list is the
+- **Status:** BUILT and merged (part 1 #110, part 2 #111, 2026-12-19). Every song stays in a library; the set list is the
   ordered pick (`setList` of song ids in `site.json`, on `tipJar` and on each
   `tipJar.guests[]`; `lib/tipjar.js` `applySetList`; helpers in
   `netlify/edge-lib/audio.js`). Abe: Tip jar dashboard, "Your library and set

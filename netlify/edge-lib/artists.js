@@ -99,7 +99,7 @@ export async function listAccounts(store) {
   const out = [];
   for (const k of keys) {
     const a = await store.get(k);
-    if (a) out.push({ key: k, name: a.name, email: a.email, status: a.status, createdAt: a.createdAt, termsVersion: a.terms && a.terms.version, termsAcceptedAt: a.terms && a.terms.acceptedAt, collectiveId: a.collectiveId || '', published: a.published === true, profile: a.profile || null, songs: (a.songs || []).map(function (x) { return { id: x.id, title: x.title, date: x.date, size: x.size, ext: x.ext, seconds: x.seconds || 0, pending: x.pending === true }; }), readyAt: a.readyAt || 0, request: a.request || null, tipVerified: a.tipVerified === true });
+    if (a) out.push({ key: k, name: a.name, email: a.email, status: a.status, createdAt: a.createdAt, termsVersion: a.terms && a.terms.version, termsAcceptedAt: a.terms && a.terms.acceptedAt, collectiveId: a.collectiveId || '', published: a.published === true, profile: a.profile || null, songs: (a.songs || []).map(function (x) { return { id: x.id, title: x.title, date: x.date, size: x.size, ext: x.ext, seconds: x.seconds || 0, pending: x.pending === true }; }), readyAt: a.readyAt || 0, request: a.request || null, siteRequest: a.siteRequest || null, site: a.site || '', tipVerified: a.tipVerified === true });
   }
   out.sort(function (x, y) { return x.createdAt < y.createdAt ? 1 : -1; });
   return out;
@@ -166,6 +166,7 @@ export function publicAccount(a) {
     profile: a.profile || { name: a.name, tipUrl: '', tipLabel: '', scene: 'street', performer: 'punk', line: '' },
     ready: !!a.readyAt,
     request: a.request || null,
+    collectiveId: a.collectiveId || '', site: a.site || '', siteRequest: a.siteRequest || null, // site = the address Abe allowed to show the embed
     setList: Array.isArray(a.setList) ? a.setList.slice() : null, // ids playing, in order; null = every live song, newest first
     songs: (a.songs || []).map(function (x) { return { id: x.id, title: x.title, date: x.date, size: x.size, ext: x.ext, seconds: x.seconds || 0, pending: x.pending === true }; })
   };
