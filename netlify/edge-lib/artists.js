@@ -105,6 +105,20 @@ export async function listAccounts(store) {
   return out;
 }
 
+// What is waiting for Abe, from the dashboard's account list. Names the artist and the kind of action only: no email,
+// password or tip link ever goes in here (the list also feeds the admin menu count).
+export function waitingList(accounts) {
+  const out = [];
+  (accounts || []).forEach(function (a) {
+    if (a.status !== 'approved') { out.push({ name: a.name, kind: 'signup', text: 'New sign-up waiting for approval' }); return; }
+    if (!a.published) { if (a.readyAt) out.push({ name: a.name, kind: 'review', text: 'Sent their first set for your review' }); return; }
+    const n = (a.songs || []).filter(function (x) { return x.pending === true; }).length;
+    if (n) out.push({ name: a.name, kind: 'song', text: n + (n === 1 ? ' new song' : ' new songs') + ' waiting for you to listen' });
+    if (a.request) out.push({ name: a.name, kind: 'request', text: 'Asked to change their banner text or tip link' });
+    if (a.siteRequest) out.push({ name: a.name, kind: 'site', text: 'Asked to show the embed on their website' });
+  });
+  return out;
+}
 
 // ---- artist sign-in (step 2) -------------------------------------------------------------------------------------
 

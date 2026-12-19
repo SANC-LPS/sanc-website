@@ -16,6 +16,7 @@
     '#sanc-admin .sa-panel[hidden]{display:none}' +
     '#sanc-admin .sa-panel a,#sanc-admin .sa-panel button{display:block;width:100%;padding:.75rem 1rem;text-align:left;text-decoration:none;cursor:pointer;font:.72rem "Special Elite","Courier New",monospace;letter-spacing:.16em;text-transform:uppercase;color:#e8e0cc;background:none;border:0}' +
     '#sanc-admin .sa-panel a:hover,#sanc-admin .sa-panel a:focus-visible,#sanc-admin .sa-panel button:hover,#sanc-admin .sa-panel button:focus-visible{background:#e8b84b;color:#0d0d0b}' +
+    '#sanc-admin .sa-n{display:none;position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e8b84b;color:#0d0d0b;font:700 11px/18px Arial,sans-serif;text-align:center;letter-spacing:0;pointer-events:none}' +
     '#sanc-admin .sa-panel form{margin:0;border-top:1px solid rgba(232,184,75,.3)}';
   var st = document.createElement('style');
   st.appendChild(document.createTextNode(css));
@@ -32,6 +33,26 @@
     '<a href="/studio/">Studio</a><a href="/lyric-video/">Lyric video</a><a href="/admin/">Site editor</a>' +
     '<form method="post" action="/api/tools-logout"><button type="submit">Log out</button></form></div>';
   (list || document.body).appendChild(box);
+  // A small count on the button when something waits for Abe (names never leave the Guest artists page); stays hidden on any error.
+  try {
+    var xr = new XMLHttpRequest();
+    xr.open('GET', '/api/tools-guests?waiting=1');
+    xr.onload = function () {
+      var j = null;
+      try { j = JSON.parse(xr.responseText); } catch (e) { j = null; }
+      if (xr.status !== 200 || !j || !(j.count > 0)) return;
+      var b = box.querySelector('.sa-btn'), lk = box.querySelector('a[href="/portal/guests/"]');
+      var dot = document.createElement('span');
+      dot.className = 'sa-n';
+      dot.textContent = String(j.count);
+      dot.style.display = 'block';
+      b.style.position = 'relative';
+      b.appendChild(dot);
+      b.setAttribute('aria-label', 'Admin menu, ' + j.count + ' waiting for you');
+      if (lk) lk.textContent = 'Guest artists (' + j.count + ' waiting)';
+    };
+    xr.send(null);
+  } catch (e) { /* the menu works without the count */ }
   if (list) {
     // On a narrow page whose nav runs off the screen the in-line button would be out of sight: put it in the upper
     // right just under the nav bar instead.

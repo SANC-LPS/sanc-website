@@ -738,8 +738,7 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 23. Abe's to-do list: tell him in Claude when an artist needs him
 
-- **Status:** RESEARCHED, waiting on Abe's choice (research and report only;
-  Abe, 2026-12-19). Build nothing until Abe picks an approach from the findings.
+- **Status:** C built, A waiting on Abe (see the end of this item).
 - **What Abe asked for:** a to-do list feature that pings him here, in Claude,
   from within this roadmap, whenever an artist engages with the site and
   something is waiting in his court.
@@ -795,7 +794,19 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   - **Needs from Abe:** which of A, C, or both; for A, how often (hourly,
     morning and evening, or daily) and a yes to saving a read-only token for
     the waiting page.
-- **Status after research:** RESEARCHED, waiting on Abe's choice.
+- **Abe's choice (2026-12-19):** both, A and C.
+- **C built (2026-12-19):** the Guest artists page has a "Waiting for you" card at
+  the top, and the admin menu button shows a gold count with "Guest artists (N
+  waiting)". Both read `GET /api/tools-guests?waiting=1` (behind the tools login;
+  works even without `TOOLS_GITHUB_TOKEN`), built by `waitingList` in
+  `netlify/edge-lib/artists.js`: new sign-up, first set sent for review, new songs
+  to hear, banner/tip-link change request, website request. Names and kinds only.
+  The two emails Abe sends by hand are not counted (the page only remembers them
+  in his browser).
+- **A not built yet:** needs from Abe how often (hourly, morning and evening, or
+  daily) and a read-only token for a `/api/waiting` page, saved through the secure
+  credential form; the same list feeds it.
+- **Status:** C DONE (merged when Abe merges its PR); A WAITING on Abe (frequency and token).
 
 ## 24. Protect the artists' audio from public download
 
