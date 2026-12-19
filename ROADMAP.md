@@ -723,3 +723,31 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 - **Done when:** each listed scene renders with every performer, the choice is
   saved per artist, the default (street corner and today's busker) is
   unchanged when nothing is chosen, and the build and `npm run check` pass.
+
+## 23. Abe's to-do list: tell him in Claude when an artist needs him
+
+- **Status:** READY, **research and report only** (Abe, 2026-12-19). Build
+  nothing until Abe picks an approach from the findings.
+- **What Abe asked for:** a to-do list feature that pings him here, in Claude,
+  from within this roadmap, whenever an artist engages with the site and
+  something is waiting in his court.
+- **What counts as "in Abe's court" today** (all already recorded in the
+  private Netlify Blobs store `artists`, so a list can be built from it):
+  a new sign-up waiting for approval; an approved artist who pressed Send to
+  Abe for review (first set); a new song waiting to be heard (`pending`); a
+  change request for banner text or the tip link (`request`); a new tip link
+  that needs the small test payment first; and the two emails Abe sends by
+  hand (approved, live) that he has not sent yet.
+- **Questions the research must answer** (do not guess; check each in the
+  tools actually available, and say plainly what could not be checked):
+  1. Can a Netlify function (or a scheduled task) reach Abe in Claude, and how
+     (a push to his phone, a message into a session, a scheduled task that
+     reads the waiting list and reports it)? What does each need set up, and
+     does it work when no session is open?
+  2. Where should the list live so it is always current: a "Waiting for you"
+     block at the top of the Guest artists page, a count in the admin menu,
+     a daily summary, or all three?
+  3. What must never be sent: emails, passwords and tip links stay out of any
+     ping. A ping names the artist and the kind of action only.
+- **Done when:** a short written comparison of the options, with what each
+  needs from Abe, is in the final summary, and Abe has chosen one.
