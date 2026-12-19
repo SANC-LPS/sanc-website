@@ -94,19 +94,8 @@
 
 <div class="card">
   <h2>Artists</h2>
-  <p class="hint" style="margin-top:0">Everyone in the collective, one card each. An artist who plays on the BIR Open Mic also shows their room, songs and Hide button here.</p>
+  <p class="hint" style="margin-top:0">Everyone in the collective, one card each. Artists join the collective when you approve their sign-up request. An artist who plays on the BIR Open Mic also shows their room, songs and Hide button here.</p>
   <div id="members">Loading...</div>
-  <form id="memberform" autocomplete="off">
-    <label for="mname">Artist name</label>
-    <input type="text" id="mname" maxlength="40">
-    <label for="mjoined">Date they signed up</label>
-    <input type="date" id="mjoined">
-    <label for="msite">Their website (optional)</label>
-    <input type="text" id="msite" maxlength="100" placeholder="example.com">
-    <p class="hint">Only a website listed here can show the BIR Open Mic embed. Type the plain address, like example.com.</p>
-    <p class="hint">Names only. This list is public on GitHub, so never put an email or phone number here.</p>
-    <button type="submit" class="go" id="gomember">Add to the collective</button>
-  </form>
 </div>
 
 <a class="site" href="/portal/">Back to tools</a><a class="site" href="/">Back to the website</a>
@@ -116,7 +105,7 @@
   var msg = document.getElementById('msg');
   var busy = false;
   var state = { members: [], guests: [] };
-  var buttons = ['gomember', 'sutoggle'];
+  var buttons = ['sutoggle'];
 
   function $(id) { return document.getElementById(id); }
   var anchor = null, toastTimer = null;
@@ -189,7 +178,6 @@
     var d = new Date(), m = d.getMonth() + 1, day = d.getDate();
     return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
   }
-  $('mjoined').value = today();
 
   function call(method, body, cb) {
     var x = new XMLHttpRequest();
@@ -360,22 +348,6 @@
     if (open && !window.confirm('Open sign-up? Anyone with the /join/ link can then send a request.')) return;
     setBusy(true); say('wait', 'Saving...');
     call('POST', { action: 'signup-open', open: open }, done(open ? 'Sign-up is open at /join/.' : 'Sign-up is closed.'));
-  });
-
-  $('memberform').addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (busy) return;
-    anchor = null;
-    var name = $('mname').value.replace(/^\s+|\s+$/g, '');
-    if (!name) { say('bad', 'Type the artist name.'); return; }
-    if (!$('mjoined').value) { say('bad', 'Pick the date they signed up.'); return; }
-    setBusy(true); say('wait', 'Adding...');
-    call('POST', { action: 'member-add', name: name, joined: $('mjoined').value, site: $('msite').value }, function (status, j) {
-      setBusy(false);
-      if (status !== 200) { say('bad', j.error); return; }
-      $('mname').value = ''; $('msite').value = '';
-      render(j); say('good', 'Added to the collective.');
-    });
   });
 
   load();
