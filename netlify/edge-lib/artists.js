@@ -18,6 +18,7 @@ export const TERMS = [
   'We keep your name and email only to review your sign-up and contact you about it. You can ask Abe to delete them.'
 ];
 
+const enc = new TextEncoder();
 export function toHex(buf) {
   return Array.from(new Uint8Array(buf)).map(function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join('');
 }
@@ -52,7 +53,7 @@ export function validateSignup(b) {
   return { name: name, email: email, password: password };
 }
 
-// The store is { get(key) -> object|null, set(key, obj), del(key), list(prefix) -> [keys] }. The real one wraps Netlify Blobs.
+// The store is { get(key) -> object|null, set(key, obj), del(key), list(prefix) -> [keys], getRaw(key) -> Buffer|null, setRaw(key, buffer) }. The real one wraps Netlify Blobs.
 export async function realStore() {
   const { getStore } = await import('@netlify/blobs');
   const s = getStore({ name: 'artists', consistency: 'strong' });
@@ -60,7 +61,9 @@ export async function realStore() {
     get: async function (k) { return (await s.get(k, { type: 'json' })) || null; },
     set: async function (k, v) { await s.setJSON(k, v); },
     del: async function (k) { await s.delete(k); },
-    list: async function (prefix) { const r = await s.list({ prefix: prefix }); return (r.blobs || []).map(function (x) { return x.key; }); }
+    list: async function (prefix) { const r = await s.list({ prefix: prefix }); return (r.blobs || []).map(function (x) { return x.key; }); },
+    getRaw: async function (k) { const r = await s.get(k, { type: 'arrayBuffer' }); return r ? Buffer.from(r) : null; },
+    setRaw: async function (k, buf) { await s.set(k, buf); }
   };
 }
 
@@ -93,8 +96,96 @@ export async function listAccounts(store) {
   const out = [];
   for (const k of keys) {
     const a = await store.get(k);
-    if (a) out.push({ key: k, name: a.name, email: a.email, status: a.status, createdAt: a.createdAt, termsVersion: a.terms && a.terms.version, termsAcceptedAt: a.terms && a.terms.acceptedAt, collectiveId: a.collectiveId || '' });
+    if (a) out.push({ key: k, name: a.name, email: a.email, status: a.status, createdAt: a.createdAt, termsVersion: a.terms && a.terms.version, termsAcceptedAt: a.terms && a.terms.acceptedAt, collectiveId: a.collectiveId || '', published: a.published === true, profile: a.profile || null, songs: (a.songs || []).map(function (x) { return { id: x.id, title: x.title, date: x.date, size: x.size, ext: x.ext }; }) });
   }
   out.sort(function (x, y) { return x.createdAt < y.createdAt ? 1 : -1; });
   return out;
+}
+
+
+// ---- artist sign-in (step 2) -------------------------------------------------------------------------------------
+
+export const ARTIST_COOKIE = 'sanc_artist';
+export const ARTIST_MAX_AGE = 7 * 24 * 3600; // seconds
+export const MAX_SONGS = 6;
+export const MAX_SONG_BYTES = 20 * 1000 * 1000;
+export const MAX_CHUNK_BYTES = 3 * 1000 * 1000;
+const SCENES = ['street', 'coffee', 'church'];
+const PERFORMERS = ['punk', 'emo', 'skater', 'metal'];
+
+function b64u(bytes) { return Buffer.from(bytes).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function fromB64u(str) { return Buffer.from(str.replace(/-/g, '+').replace(/_/g, '/'), 'base64'); }
+function hkey(secret) { return crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']); }
+
+// cookie value: <account key>.<expiry ms>.<HMAC of "artist|key|expiry">, signed with TOOLS_SESSION_SECRET (32+ chars)
+export async function makeArtistToken(secret, accountKey, now) {
+  const k = b64u(enc.encode(accountKey));
+  const exp = String(now + ARTIST_MAX_AGE * 1000);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', await hkey(secret), enc.encode('artist|' + k + '|' + exp)));
+  return k + '.' + exp + '.' + b64u(sig);
+}
+
+// returns the account key, or '' when the cookie is missing, forged or expired
+export async function readArtistToken(secret, token, now) {
+  if (!secret || secret.length < 32 || !token || typeof token !== 'string') return '';
+  const parts = token.split('.');
+  if (parts.length !== 3 || !/^\d{10,15}$/.test(parts[1]) || Number(parts[1]) <= now) return '';
+  try {
+    const ok = await crypto.subtle.verify('HMAC', await hkey(secret), fromB64u(parts[2]), enc.encode('artist|' + parts[0] + '|' + parts[1]));
+    if (!ok) return '';
+    const key = fromB64u(parts[0]).toString('utf8');
+    return /^account\/[0-9a-f]{64}$/.test(key) ? key : '';
+  } catch (e) { return ''; }
+}
+
+export function artistCookie(token) { return ARTIST_COOKIE + '=' + token + '; Path=/; Max-Age=' + ARTIST_MAX_AGE + '; HttpOnly; Secure; SameSite=Lax'; }
+export function clearArtistCookie() { return ARTIST_COOKIE + '=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax'; }
+
+export async function verifyPassword(password, rec) {
+  if (!rec || !rec.salt || !rec.hash) return false;
+  const again = await hashPassword(String(password), new Uint8Array(Buffer.from(rec.salt, 'base64')));
+  const a = Buffer.from(again.hash, 'base64'), b = Buffer.from(rec.hash, 'base64');
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a[i] ^ b[i];
+  return d === 0;
+}
+
+export const LOCK_AFTER = 5;      // failed sign-ins
+export const LOCK_MS = 15 * 60 * 1000;
+
+// What the artist (and Abe) see of an account: never the password hash.
+export function publicAccount(a) {
+  return {
+    name: a.name, status: a.status, published: a.published === true,
+    profile: a.profile || { name: a.name, tipUrl: '', tipLabel: '', scene: 'street', performer: 'punk', line: '' },
+    songs: (a.songs || []).map(function (x) { return { id: x.id, title: x.title, date: x.date, size: x.size, ext: x.ext }; })
+  };
+}
+
+export function validateProfile(b) {
+  const i = b || {};
+  const name = String(i.name || '').trim();
+  const tipUrl = String(i.tipUrl || '').trim();
+  const tipLabel = String(i.tipLabel || '').trim();
+  const scene = String(i.scene || '').trim() || 'street';
+  const performer = String(i.performer || '').trim() || 'punk';
+  const line = String(i.line || '').trim();
+  if (!name || name.length > 40) return { error: 'Enter the name for your banner (1 to 40 characters).' };
+  if (tipUrl && !/^https:\/\/[^\s"'<>]+$/.test(tipUrl)) return { error: 'Your tip link must start with https://' };
+  if (tipLabel.length > 40) return { error: 'The tip button text is over 40 characters.' };
+  if (line.length > 200) return { error: 'The line under the heading is over 200 characters.' };
+  if (SCENES.indexOf(scene) < 0) return { error: 'Pick a room from the list.' };
+  if (PERFORMERS.indexOf(performer) < 0) return { error: 'Pick a performer from the list.' };
+  return { profile: { name: name, tipUrl: tipUrl, tipLabel: tipLabel, scene: scene, performer: performer, line: line } };
+}
+
+// Is this really an audio file? Checks the first bytes for mp3, m4a, ogg or wav. Returns the extension or ''.
+export function sniffAudio(buf) {
+  if (!buf || buf.length < 12) return '';
+  if (buf.slice(0, 3).toString('latin1') === 'ID3' || (buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0)) return 'mp3';
+  if (buf.slice(4, 8).toString('latin1') === 'ftyp') return 'm4a';
+  if (buf.slice(0, 4).toString('latin1') === 'OggS') return 'ogg';
+  if (buf.slice(0, 4).toString('latin1') === 'RIFF' && buf.slice(8, 12).toString('latin1') === 'WAVE') return 'wav';
+  return '';
 }

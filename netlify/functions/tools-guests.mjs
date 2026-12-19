@@ -4,6 +4,8 @@
 //                               { action: "guest-save", collectiveId, name, agreed, tipUrl, tipLabel, scene, performer, line, hidden }
 //                               { action: "guest-remove", collectiveId }
 //                               { action: "signup-open", open } / { action: "signup-approve", key } / { action: "signup-delete", key }   (artist sign-up requests, kept in Netlify Blobs)
+//                               { action: "signup-publish", key, agreed }   (puts an approved artist's saved profile and songs on the live site)
+//   GET  /api/tools-guests?audio=<account key>&id=<song id>  plays a saved song so Abe can listen before publishing
 //                               { action: "song-add", collectiveId, title, date, filename, data } / { action: "song-remove", collectiveId, file }
 // Same rules as the tip jar page: signed-in tools session only, one commit on main per change with TOOLS_GITHUB_TOKEN.
 // The rules a guest must meet are the ones lib/tipjar.js enforces at build time, so a change made here cannot break the build:
@@ -12,6 +14,7 @@
 import { readConfig, checkToken, readCookie } from '../edge-lib/session.js';
 import { commitChange, gh, exists, validateAdd, slug, SCENES, PERFORMERS } from './tools-tipjar.mjs';
 import { realStore, SETTINGS_KEY, listAccounts } from '../edge-lib/artists.js';
+import { audioKey } from './artist.mjs';
 
 const AUDIO_DIR = 'site-audio';
 const AUDIO_EXT = /\.(mp3|m4a|ogg|wav)$/i;
@@ -142,6 +145,17 @@ export async function handle(request, env, now, storeIn) {
   const reply = async function (extra, v) { return json(200, await withSignups(Object.assign(extra, v))); };
 
   try {
+    if (request.method === 'GET' && new URL(request.url).searchParams.get('audio')) {
+      const q = new URL(request.url).searchParams;
+      const ak = q.get('audio'), sid = String(q.get('id') || '');
+      const st = await getStore();
+      const ac = /^account\/[0-9a-f]{64}$/.test(ak) ? await st.get(ak) : null;
+      const song = ac && (ac.songs || []).find(function (x) { return x.id === sid; });
+      const buf = song ? await st.getRaw(audioKey(ak, sid)) : null;
+      if (!buf) return json(404, { error: 'That song is not there.' });
+      const types = { mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', wav: 'audio/wav' };
+      return new Response(buf, { status: 200, headers: { 'Content-Type': types[song.ext] || 'application/octet-stream', 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
+    }
     if (request.method === 'GET') {
       return json(200, await withSignups(view(await readSiteRaw(ghToken, BRANCH), await readCollective(ghToken, BRANCH))));
     }
@@ -281,6 +295,51 @@ export async function handle(request, env, now, storeIn) {
       acct.status = 'approved';
       acct.collectiveId = newId;
       acct.approvedAt = new Date(now).toISOString();
+      await st.set(key, acct);
+      return reply({ ok: true }, res);
+    }
+
+    if (body.action === 'signup-publish') {
+      const st = await getStore();
+      const key = String(body.key || '');
+      const acct = key.indexOf('account/') === 0 ? await st.get(key) : null;
+      const agreed = String(body.agreed || '').trim();
+      if (!acct) return json(404, { error: 'That sign-up is already gone.' });
+      if (acct.status !== 'approved') return json(400, { error: 'Approve the sign-up first.' });
+      if (acct.published) return json(400, { error: 'Already published.' });
+      if (!isDate(agreed)) return json(400, { error: 'Enter the date the artist said yes in writing, like 2026-12-19.' });
+      if (agreed > today) return json(400, { error: 'The "said yes" date is in the future.' });
+      const pr = acct.profile;
+      if (!pr || !pr.tipUrl) return json(400, { error: 'They have not saved a profile with a tip link yet.' });
+      const songs = acct.songs || [];
+      if (!songs.length) return json(400, { error: 'They have not uploaded a song yet.' });
+      const v = validateGuest({ name: pr.name, agreed: agreed, tipUrl: pr.tipUrl, tipLabel: pr.tipLabel, scene: pr.scene, performer: pr.performer, line: pr.line, hidden: false }, today);
+      if (v.error) return json(400, { error: v.error });
+      const audios = [];
+      for (const sg of songs) {
+        const raw = await st.getRaw(audioKey(key, sg.id));
+        if (!raw) return json(400, { error: 'The audio for "' + sg.title + '" is missing. Ask the artist to upload it again.' });
+        audios.push({ song: sg, data: raw.toString('base64') });
+      }
+      const res = await change(ghToken, async function (site, coll, head) {
+        if (!coll.members.some(function (m) { return String(m.id) === acct.collectiveId; })) throw fail(400, 'They are not on the collective list.');
+        if (findGuest(site, acct.collectiveId).i >= 0) throw fail(400, 'They are already a guest artist.');
+        const f = findGuest(site, acct.collectiveId);
+        const sessions = [], files = [];
+        for (const a of audios) {
+          const base = slug(acct.collectiveId + '-' + a.song.title);
+          let name = base + '-' + a.song.date + '.' + a.song.ext, n = 2;
+          while (files.some(function (x) { return x.path === AUDIO_DIR + '/' + name; }) || await exists(ghToken, head, AUDIO_DIR + '/' + name)) { name = base + '-' + a.song.date + '-' + n + '.' + a.song.ext; n++; }
+          files.push({ path: AUDIO_DIR + '/' + name, data: a.data });
+          sessions.push({ title: a.song.title, file: '/' + AUDIO_DIR + '/' + name, date: a.song.date });
+        }
+        f.list.push({ name: v.guest.name, collectiveId: acct.collectiveId, agreed: v.guest.agreed, tipUrl: v.guest.tipUrl, tipLabel: v.guest.tipLabel,
+          scene: v.guest.scene, performer: v.guest.performer, line: v.guest.line, sessions: sessions, hidden: false });
+        return { audios: files };
+      }, function () { return 'Guest artists: publish ' + pr.name + ' (from the tools dashboard)'; });
+      acct.published = true;
+      acct.publishedAt = new Date(now).toISOString();
+      acct.agreed = agreed;
       await st.set(key, acct);
       return reply({ ok: true }, res);
     }

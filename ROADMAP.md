@@ -608,6 +608,7 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   artists, choose who is the default, and edit each artist's banner, tip link
   and sessions, without touching code. Whether an artist can manage their own
   entry is a later choice that depends on the sign-in work in item 13.
+- **Sign-up step 2 (2026-12-19, built, needs Abe's merge and one real test):** artist sign-in at `/artist/`, banner and song wizard for approved artists (private in Blobs), and a review-and-publish card on the Guest artists dashboard (Abe plays the songs, enters the date of the written yes, one commit puts the guest and audio on the site). Not built: edits after publishing (step 3), password reset, email. Sign-up stays closed until the terms have had a legal review.
 - **Artist change animation (Abe, 2026-12-18):** when a listener switches
   artist, the scene plays a short change-over: the busker stands up from his
   chair, picks up his guitar and takes a bow to say thanks for listening, then
