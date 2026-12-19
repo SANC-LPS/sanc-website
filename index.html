@@ -509,9 +509,10 @@
   #tip-jar { padding: 5rem 2rem; text-align: center; background: var(--ink); }
   .tip-jar-inner { max-width: 600px; margin: 0 auto; }
   .tip-jar-line {
-    font-family: 'IM Fell English', serif; font-style: italic;
-    color: var(--muted); margin: 0.8rem 0 1.4rem;
+    font-family: 'Bebas Neue', Impact, sans-serif; font-style: normal; font-size: clamp(1.5rem, 5.6vw, 2.3rem);
+    letter-spacing: 0.06em; line-height: 1.12; color: var(--parchment); margin: 0.8rem auto 1.5rem; max-width: 22ch;
   }
+  .tip-jar-hook { display: block; color: var(--gold); text-shadow: 0 0 22px rgba(232,184,75,0.35); }
   .tip-jar-case {
     display: block; margin: 0 auto 0.6rem; padding: 0.4rem; background: none;
     border: 2px solid transparent; border-radius: 6px; cursor: pointer; max-width: 100%;
@@ -527,7 +528,21 @@
     letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin: 0.3rem 0;
   }
   .tip-jar-now-title { color: var(--parchment); }
-  .tip-jar-list { list-style: none; margin: 1rem 0 0.4rem; padding: 0; }
+  .tip-jar-play {
+    position: absolute; left: 50%; top: 50%; width: 86px; height: 86px; margin: -43px 0 0 -43px; border-radius: 50%;
+    background: rgba(13,13,11,0.74); border: 3px solid var(--gold); box-shadow: 0 0 28px rgba(232,184,75,0.35); pointer-events: none; z-index: 2;
+  }
+  .tip-jar-play::before { content: ''; position: absolute; left: 33px; top: 24px; border-style: solid; border-width: 17px 0 17px 28px; border-color: transparent transparent transparent var(--gold); }
+  #tip-jar.played .tip-jar-play { display: none; }
+  @media (prefers-reduced-motion: no-preference) { .tip-jar-play { animation: tjPulse 2.2s ease-in-out infinite; } }
+  @keyframes tjPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+  .tip-jar-shuffle {
+    display: block; margin: 0.8rem auto 0; min-height: 44px; padding: 0 1rem; background: none; cursor: pointer;
+    font-family: 'Special Elite', cursive; font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted); border: 1px solid rgba(232,224,204,0.3);
+  }
+  .tip-jar-shuffle[aria-pressed="true"] { color: var(--gold); border-color: rgba(232,184,75,0.6); }
+  .tip-jar-list { list-style: none; margin: 0.4rem 0 0.4rem; padding: 0; position: relative; max-height: 11rem; overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: rgba(232,184,75,0.5) transparent; }
   .tip-jar-item {
     background: none; border: 0; color: var(--parchment); cursor: pointer;
     font-family: 'IM Fell English', serif; font-size: 1rem; padding: 0.45rem 0.6rem;
