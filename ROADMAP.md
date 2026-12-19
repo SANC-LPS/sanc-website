@@ -668,6 +668,18 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   switch together with the change-over animation, each artist's tip link is only ever shown with that artist,
   a single-artist setup looks and behaves as today, and the build and
   `npm run check` pass.
+- **Embed test on CE Tracker (2026-12-19, Abe asked for this record):** Abe's own
+  test of the BIR Open Mic embed runs on his CE Tracker site, using a temporary
+  page `bir-test.html` (CE Tracker PR #9, `SANC-LPS/ce-tracker`, with a matching
+  note in that repo's ROADMAP.md, section 3). CE Tracker is a separate business
+  app and is not part of the embed work; nothing in it is touched but that one
+  page and one marked line in its publish allowlist. On this side the test
+  needs `change-event-tracker.netlify.app` entered on the Guest artists page
+  (member "Abe", Website button), which allows that site to frame `/embed/`.
+  **After the test:** delete `bir-test.html` and its allowlist line in a
+  follow-up PR on CE Tracker, and clear the Website value on member "Abe" here
+  (Website button, empty value) unless Abe wants it kept. Coordinate with the
+  CE Tracker roadmap before anything else there frames or links to the embed.
 
 ## 22. Tip jar scenes and performer characters
 
