@@ -176,25 +176,6 @@
   }
   .nav-links a.nav-login:hover, .nav-links a.nav-login:focus-visible { background: var(--gold); color: var(--ink); }
 
-  .nav-links li.nav-admin { position: relative; }
-  .nav-links .nav-menu-btn {
-    display: inline-flex; align-items: center; gap: 0.5rem; min-height: 36px; padding: 0 0.9rem; cursor: pointer;
-    font-family: 'Special Elite', cursive; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
-    color: var(--gold); background: transparent; border: 1px solid rgba(232,184,75,0.6);
-  }
-  .nav-links .nav-menu-btn:hover, .nav-links .nav-menu-btn:focus-visible, .nav-links .nav-menu-btn[aria-expanded="true"] { background: var(--gold); color: var(--ink); }
-  .nav-menu-icon { display: inline-block; width: 14px; height: 2px; background: currentColor; box-shadow: 0 -4px 0 currentColor, 0 4px 0 currentColor; }
-  .nav-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; width: 15rem; max-width: 80vw; padding: 0.4rem 0; background: var(--ink); border: 1px solid rgba(232,184,75,0.6); }
-  .nav-menu[hidden] { display: none; }
-  .nav-menu a, .nav-menu button {
-    display: block; width: 100%; padding: 0.7rem 1rem; text-align: left; text-decoration: none; cursor: pointer;
-    font-family: 'Special Elite', cursive; font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase;
-    color: var(--parchment); background: none; border: 0; opacity: 1;
-  }
-  .nav-menu a:hover, .nav-menu a:focus-visible, .nav-menu button:hover, .nav-menu button:focus-visible { background: var(--gold); color: var(--ink); }
-  .nav-links .nav-menu a { font-size: 0.72rem; letter-spacing: 0.16em; opacity: 1; }
-  .nav-menu form { margin: 0; border-top: 1px solid rgba(232,184,75,0.3); }
-
   /* HERO */
   .hero {
     position: relative; height: 100vh;
@@ -632,25 +613,6 @@
     <li><a href="/merch">Merch</a></li>
     <li><a class="nav-login" href="/login/" rel="nofollow">Log in</a></li>
   </ul>
-<script>
-(function () {
-  if (document.cookie.indexOf('sanc_in=1') < 0) return;
-  var a = document.querySelector('.nav-login');
-  if (!a || !a.parentNode) return;
-  var li = a.parentNode;
-  li.className = 'nav-admin';
-  li.innerHTML = '<button type="button" class="nav-menu-btn" aria-expanded="false" aria-controls="nav-admin-menu"><span class="nav-menu-icon" aria-hidden="true"></span>Menu</button>' +
-    '<div class="nav-menu" id="nav-admin-menu" hidden>' +
-    '<a href="/portal/">Dashboard</a><a href="/portal/tip-jar/">Tip jar</a><a href="/portal/guests/">Guest artists</a>' +
-    '<a href="/studio/">Studio</a><a href="/lyric-video/">Lyric video</a><a href="/admin/">Site editor</a>' +
-    '<form method="post" action="/api/tools-logout"><button type="submit">Log out</button></form></div>';
-  var btn = li.querySelector('.nav-menu-btn'), panel = li.querySelector('.nav-menu');
-  function setOpen(o) { panel.hidden = !o; btn.setAttribute('aria-expanded', o ? 'true' : 'false'); }
-  btn.addEventListener('click', function () { setOpen(panel.hidden); });
-  document.addEventListener('click', function (e) { if (!li.contains(e.target)) setOpen(false); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' || e.keyCode === 27) { setOpen(false); btn.focus(); } });
-})();
-</script>
 </nav>
 
 <!-- HERO -->
@@ -911,5 +873,6 @@
 </footer>
 
 <script>(function(){var y=new Date().getFullYear();var e=document.querySelectorAll('.yr');for(var i=0;i<e.length;i++){e[i].textContent=y;}})();</script>
+<script src="/site-js/admin-menu.js" defer></script>
 </body>
 </html>
