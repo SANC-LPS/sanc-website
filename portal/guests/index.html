@@ -125,32 +125,15 @@
   </form>
 </div>
 
-<div class="card">
-  <h2>Add a song for a guest</h2>
-  <form id="songform" autocomplete="off">
-    <label for="sguest">Guest artist</label>
-    <select id="sguest"></select>
-    <label for="stitle">Song title</label>
-    <input type="text" id="stitle" maxlength="100">
-    <label for="sdate">Date it was recorded</label>
-    <input type="date" id="sdate">
-    <label for="sfile">Audio file</label>
-    <input type="file" id="sfile" accept=".mp3,.m4a,.ogg,.wav,audio/*">
-    <p class="hint">mp3, m4a, ogg or wav, up to 4 MB. Only upload with the artist's yes.</p>
-    <button type="submit" class="go" id="gosong">Publish the song</button>
-  </form>
-</div>
-
 <a class="site" href="/portal/">Back to tools</a><a class="site" href="/">Back to the website</a>
 
 <script>
 (function () {
-  var MAX = 4000000;
   var msg = document.getElementById('msg');
   var busy = false;
   var state = { members: [], guests: [] };
   var editing = '';
-  var buttons = ['gomember', 'goguest', 'gosong', 'sutoggle'];
+  var buttons = ['gomember', 'goguest', 'sutoggle'];
 
   function $(id) { return document.getElementById(id); }
   function say(kind, text) { msg.className = kind; msg.textContent = text; window.scrollTo(0, 0); }
@@ -203,7 +186,6 @@
     return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
   }
   $('mjoined').value = today();
-  $('sdate').value = today();
 
   function call(method, body, cb) {
     var x = new XMLHttpRequest();
@@ -230,7 +212,6 @@
     }
     $('gmember').innerHTML = m || '<option value="">(everyone in the collective is already a guest)</option>';
     if (editing) $('gmember').value = editing;
-    $('sguest').innerHTML = s || '<option value="">(add a guest artist first)</option>';
   }
 
   function render(s) {
@@ -415,34 +396,7 @@
     call('POST', {
       action: 'guest-save', collectiveId: id, name: $('gname').value, agreed: $('gagreed').value, tipUrl: $('gtip').value.replace(/^\s+|\s+$/g, ''),
       tipLabel: $('gbutton').value, scene: $('gscene').value, performer: $('gperformer').value, line: $('gline').value, hidden: $('ghidden').checked
-    }, done('Saved. The site updates in a minute or two. An artist with no song stays hidden until you add one.'));
-  });
-
-  $('songform').addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (busy) return;
-    var id = $('sguest').value;
-    var title = $('stitle').value.replace(/^\s+|\s+$/g, '');
-    var f = $('sfile').files[0];
-    if (!id) { say('bad', 'Add a guest artist first.'); return; }
-    if (!title) { say('bad', 'Type the song title.'); return; }
-    if (!$('sdate').value) { say('bad', 'Pick the date it was recorded.'); return; }
-    if (!f) { say('bad', 'Choose the audio file.'); return; }
-    if (!/\.(mp3|m4a|ogg|wav)$/i.test(f.name)) { say('bad', 'The file must be an mp3, m4a, ogg or wav.'); return; }
-    if (f.size > MAX) { say('bad', 'That file is ' + (f.size / 1000000).toFixed(1) + ' MB. The most this page can send is 4 MB.'); return; }
-    setBusy(true); say('wait', 'Sending the audio...');
-    var r = new FileReader();
-    r.onerror = function () { setBusy(false); say('bad', 'Could not read that file. Pick it again.'); };
-    r.onload = function () {
-      var url = String(r.result);
-      call('POST', { action: 'song-add', collectiveId: id, title: title, date: $('sdate').value, filename: f.name, data: url.slice(url.indexOf(',') + 1) }, function (status, j) {
-        setBusy(false);
-        if (status !== 200) { say('bad', j.error); return; }
-        $('stitle').value = ''; $('sfile').value = '';
-        render(j); say('good', 'Song published. The site updates in a minute or two.');
-      });
-    };
-    r.readAsDataURL(f);
+    }, done('Saved. The site updates in a minute or two. An artist with no song stays hidden until they add one.'));
   });
 
   load();

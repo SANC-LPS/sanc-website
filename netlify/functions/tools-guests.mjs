@@ -8,7 +8,7 @@
 //                               { action: "signup-publish", key, agreed, tipVerified: true }   (puts an approved artist's saved profile and songs on the live site; Abe has sent a small test payment to the tip link)
 //                               { action: "signup-request", key, decision: approve|reject, tipVerified? } / { action: "signup-song", key, id, decision: publish|reject }   (after they are live: a banner/tip link change request, and each new song, wait for Abe)
 //   GET  /api/tools-guests?audio=<account key>&id=<song id>  plays a saved song so Abe can listen before publishing
-//                               { action: "song-add", collectiveId, title, date, filename, data } / { action: "song-remove", collectiveId, file }
+//                               { action: "song-remove", collectiveId, file }   ("song-add" is refused: each artist uploads their own songs)
 // Same rules as the tip jar page: signed-in tools session only, one commit on main per change with TOOLS_GITHUB_TOKEN.
 // The rules a guest must meet are the ones lib/tipjar.js enforces at build time, so a change made here cannot break the build:
 // a guest with no song is always saved hidden, shown again when their first song arrives, and cannot be shown with none.
@@ -275,27 +275,8 @@ export async function handle(request, env, now, storeIn) {
     }
 
     if (body.action === 'song-add') {
-      const bad = validateAdd(body, today);
-      if (bad) return json(400, { error: bad });
-      if (await accountFor(await getStore().catch(function () { return null; }), id)) return json(400, { error: 'This artist adds their own songs at /artist/. You can hide or remove them.' });
-      const title = String(body.title).trim();
-      const date = String(body.date).trim();
-      const ext = String(body.filename).match(AUDIO_EXT)[0].toLowerCase();
-      const res = await change(ghToken, async function (site, coll, head) {
-        const f = findGuest(site, id);
-        if (f.i < 0) throw fail(404, 'Add the artist as a guest first.');
-        const g = f.list[f.i];
-        const list = (g.sessions = Array.isArray(g.sessions) ? g.sessions : []);
-        const base = slug(id + '-' + title);
-        let name = base + '-' + date + ext, n = 2;
-        while (list.some(function (s) { return String(s.file).replace('/' + AUDIO_DIR + '/', '') === name; }) || await exists(ghToken, head, AUDIO_DIR + '/' + name)) {
-          name = base + '-' + date + '-' + n + ext; n++;
-        }
-        if (!list.length) g.hidden = false; // it was hidden only for lack of a song
-        list.push({ title: title, file: '/' + AUDIO_DIR + '/' + name, date: date });
-        return { audio: { path: AUDIO_DIR + '/' + name, data: String(body.data) } };
-      }, function () { return 'Guest artists: add song "' + title + '" for ' + id + ' (from the tools dashboard)'; });
-      return reply({ ok: true }, res);
+      // Abe decided (2026-12-19): each artist uploads their own music. Nobody uploads a song for someone else.
+      return json(400, { error: 'Artists upload their own songs at /artist/. You can hide or remove a song, never add one for them.' });
     }
 
     if (body.action === 'song-remove') {
