@@ -726,8 +726,8 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 23. Abe's to-do list: tell him in Claude when an artist needs him
 
-- **Status:** READY, **research and report only** (Abe, 2026-12-19). Build
-  nothing until Abe picks an approach from the findings.
+- **Status:** RESEARCHED, waiting on Abe's choice (research and report only;
+  Abe, 2026-12-19). Build nothing until Abe picks an approach from the findings.
 - **What Abe asked for:** a to-do list feature that pings him here, in Claude,
   from within this roadmap, whenever an artist engages with the site and
   something is waiting in his court.
@@ -751,6 +751,39 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
      ping. A ping names the artist and the kind of action only.
 - **Done when:** a short written comparison of the options, with what each
   needs from Abe, is in the final summary, and Abe has chosen one.
+- **Research result (2026-12-19; tools checked from a cloud session, nothing
+  below was tried against Abe's phone):**
+  - **A. A scheduled task that reads a waiting list and pings Abe.** This
+    session has scheduled tasks (`create_trigger`): a task can start a fresh
+    Claude session on a schedule (hourly at the shortest, per the tool's own
+    description), with the option to push to the owner's phone when a run has
+    something noteworthy. It works with no session open. It needs a read-only
+    page on the site, for example `/api/waiting`, that returns only the artist's
+    name and the kind of action. That page cannot use Abe's password (it is
+    never given to a session), so it would take its own token, saved by Abe
+    through the secure credential form (`request_credential`) for the host
+    `secondadamnewcreations.com`, which the network already allows. Not
+    verified: that the phone push reaches Abe's phone (it depends on his Claude
+    app), and what each run costs against his Claude usage.
+  - **B. The site pokes a live session.** A session can open a one-off inbound
+    web address (`watch_url`) that wakes it when something posts to it, so a
+    Netlify function could post when an artist sends a request. It stops when
+    the session ends, so it is not dependable overnight. Not recommended.
+  - **C. A "Waiting for you" block on the Guest artists page, plus a count in
+    the admin menu.** Always current, nothing outside the site, no credential,
+    free. The data is already there (`listAccounts` returns sign-ups, ready
+    for review, `pending` songs, `request`, test-payment needs and the unsent
+    emails). It only reaches Abe when he opens the site.
+  - **Email** would reach him anywhere, but there is no email service set up
+    and it would not be in Claude. Left out.
+  - **Recommendation:** C first (cheap, certain), then A as a daily or hourly
+    summary on top, using the same waiting list. Whichever is built, a ping
+    names the artist and the kind of action only: no emails, passwords or tip
+    links.
+  - **Needs from Abe:** which of A, C, or both; for A, how often (hourly,
+    morning and evening, or daily) and a yes to saving a read-only token for
+    the waiting page.
+- **Status after research:** RESEARCHED, waiting on Abe's choice.
 
 ## 24. Protect the artists' audio from public download
 
