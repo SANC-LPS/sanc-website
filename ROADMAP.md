@@ -797,6 +797,19 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   Mic and its embeds, with no download button, and what this cannot stop)
   and bump `TERMS_VERSION`, **in the same PR that builds the protection**, so
   the terms never promise something not yet true.
+- **Hosting decision (Abe, 2026-12-19, typed):** keep everything in Netlify.
+  No site-wide pause: Abe will pay for the streaming and wants a budget
+  figure. Safeties are per-visitor play limits and a usage alarm, not a
+  switch-off. Playback stops when the page is hidden (shipped).
+- **Cost estimate (unverified rates: 20 credits per GB, 58 MB per hour at
+  128 kbps; add-on is $5.49 per 500 credits, about $10.98 per 1,000 credits;
+  Personal plan, 1,000 credits a month, already topped up two or three
+  times a week by Abe's other projects):** quiet (300 ten-minute plays) about
+  60 credits, $0.66; active (3,000) about 600 credits, $6.59; busy (3,000
+  full-hour plays) about 3,500 credits, $38; viral (20,000 ten-minute plays)
+  about 4,000 credits, $44. Add 20 to 50 percent for seeking and replays. A
+  full-hour play is about $0.013. Replace with real figures from the Traffic
+  page and Netlify's usage breakdown after launch.
 - **Decisions for Abe:** (1) ~~move SANC's own sessions too?~~ decided: yes.
   Still open: (2) rewrite git history to drop the five public files? Only Abe can
   do that (force-push to `main`), and forks keep copies, so the honest choice

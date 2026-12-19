@@ -950,6 +950,7 @@ function tipJarBlock(site) {
     "a.addEventListener('play',mini);a.addEventListener('pause',mini);a.addEventListener('loadstart',mini);" +
     "m.querySelector('button').addEventListener('click',function(){a.pause();});" +
     "if('IntersectionObserver' in window){new IntersectionObserver(function(e){away=!e[0].isIntersecting;mini();},{threshold:0}).observe(r.querySelector('.tip-jar-inner'));}" +
+    "function leave(){if(!a.paused){a.pause();}}document.addEventListener('visibilitychange',function(){if(document.hidden){leave();}});window.addEventListener('pagehide',leave);" +
     "var dn=document.getElementById('tip-jar-data'),sw=r.querySelectorAll('.tip-jar-artist');if(!dn||!sw.length||!window.JSON){return;}" +
     "D=JSON.parse(dn.textContent);var os=r.querySelector('.tip-jar-onstage-name'),oth=r.querySelector('.tip-jar-others');" +
     "function stage(k){var h='',q;os.textContent=D[k].name;for(q=0;q<D.length;q++){if(q!==k){h+='<button type=\"button\" class=\"tip-jar-artist\" data-k=\"'+q+'\">'+esc(D[q].name)+'</button>';}}oth.innerHTML=h;}" +
