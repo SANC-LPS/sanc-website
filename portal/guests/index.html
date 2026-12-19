@@ -67,7 +67,7 @@
 </head>
 <body>
 <h1>Guest artists</h1>
-<p class="note">Private. Artists from the Biblical indie rock collective who play on your BIR Open Mic scene. Everything saves straight to the live site.</p>
+<p class="note">Private. Collective members who play on your BIR Open Mic. Everything saves straight to the live site.</p>
 
 <div id="msg" role="status" aria-live="polite"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -87,26 +87,15 @@
 
 <div class="card">
   <h2>Sign-up requests</h2>
-  <p class="hint" style="margin-top:0">Artists join at <b>/join/</b> (a page nothing links to yet). They accept the terms, give a name and email, and appear here. Approving adds their name to the collective list.</p>
+  <p class="hint" style="margin-top:0">Artists join at <b>/join/</b> (a page nothing links to yet). They accept the terms, give a name and email, and appear here. Approving adds them to the BIR Open Mic artists below. They are already collective members; this does not add anyone to the collective.</p>
   <div class="row" style="border-top:0"><div class="t">Sign-up is <b id="sustate">...</b></div><button type="button" class="rm" id="sutoggle">Loading</button></div>
   <div id="signups"></div>
 </div>
 
 <div class="card">
   <h2>Artists</h2>
-  <p class="hint" style="margin-top:0">Everyone in the collective, one card each. An artist who plays on the BIR Open Mic also shows their room, songs and Hide button here.</p>
+  <p class="hint" style="margin-top:0">Everyone signed up for the BIR Open Mic, one card each. They are already members of the Biblical indie rock collective; approving a sign-up request only adds them here. An artist who plays on the BIR Open Mic also shows their room, songs and Hide button here.</p>
   <div id="members">Loading...</div>
-  <form id="memberform" autocomplete="off">
-    <label for="mname">Artist name</label>
-    <input type="text" id="mname" maxlength="40">
-    <label for="mjoined">Date they signed up</label>
-    <input type="date" id="mjoined">
-    <label for="msite">Their website (optional)</label>
-    <input type="text" id="msite" maxlength="100" placeholder="example.com">
-    <p class="hint">Only a website listed here can show the BIR Open Mic embed. Type the plain address, like example.com.</p>
-    <p class="hint">Names only. This list is public on GitHub, so never put an email or phone number here.</p>
-    <button type="submit" class="go" id="gomember">Add to the collective</button>
-  </form>
 </div>
 
 <a class="site" href="/portal/">Back to tools</a><a class="site" href="/">Back to the website</a>
@@ -116,7 +105,7 @@
   var msg = document.getElementById('msg');
   var busy = false;
   var state = { members: [], guests: [] };
-  var buttons = ['gomember', 'sutoggle'];
+  var buttons = ['sutoggle'];
 
   function $(id) { return document.getElementById(id); }
   var anchor = null, toastTimer = null;
@@ -189,7 +178,6 @@
     var d = new Date(), m = d.getMonth() + 1, day = d.getDate();
     return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day;
   }
-  $('mjoined').value = today();
 
   function call(method, body, cb) {
     var x = new XMLHttpRequest();
@@ -219,20 +207,20 @@
       var g = find(s.guests, 'collectiveId', m.id);
       var showing = g && !g.hidden && g.sessions.length;
       out += '<div class="g"><div class="nm">' + esc(m.name) + '<span class="tag ' + (showing ? 'on' : 'off') + '">' + (g ? (showing ? 'Showing' : (g.sessions.length ? 'Hidden' : 'Hidden: needs a song')) : 'Not on the open mic yet') + '</span></div>' +
-        '<div class="d">Signed up ' + esc(m.joined) + '</div><div class="d">Website: ' + (m.site ? esc(m.site) : 'not set (cannot use the embed yet)') + '</div>' +
+        '<div class="d">Signed up ' + esc(m.joined) + '</div><div class="d"><b>Their website</b> (lets them host the open mic on it): ' + (m.site ? esc(m.site) : 'not set yet') + '</div>' +
         '<div class="d"><input type="text" class="msin" maxlength="100" placeholder="example.com" value="' + esc(m.site || '') + '" aria-label="Website for ' + esc(m.name) + '"> ' +
         '<button type="button" class="rm" data-act="msite" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '">Save website</button></div>';
       if (g) {
-        out += '<div class="d">' + esc(g.scene) + ', ' + esc(g.performer) + '. Agreed ' + esc(g.agreed) + '</div>';
+        out += '<div class="d" style="margin-top:.7rem"><b>On the open mic</b>: ' + esc(g.scene) + ', ' + esc(g.performer) + '. Agreed ' + esc(g.agreed) + '. Their songs:</div>';
         for (j = 0; j < g.sessions.length; j++) {
           out += '<div class="song"><span>' + esc(g.sessions[j].title) + ' <span class="d">' + esc(g.sessions[j].date) + '</span></span>' +
-            '<button type="button" class="rm" data-act="srm" data-id="' + esc(g.collectiveId) + '" data-file="' + esc(g.sessions[j].file) + '" data-title="' + esc(g.sessions[j].title) + '">Remove</button></div>';
+            '<button type="button" class="rm" data-act="srm" data-id="' + esc(g.collectiveId) + '" data-file="' + esc(g.sessions[j].file) + '" data-title="' + esc(g.sessions[j].title) + '">Delete this song</button></div>';
         }
         out += (own[g.collectiveId] ? '<div class="d">Runs their own page at /artist/. You moderate: hide or remove.</div>' : '') +
-          '<div class="btns"><button type="button" class="rm" data-act="ghide" data-id="' + esc(g.collectiveId) + '" data-hidden="' + (g.hidden ? '0' : '1') + '" data-name="' + esc(g.name) + '">' + (g.hidden ? 'Show again' : 'Hide') + '</button>' +
-          '<button type="button" class="rm" data-act="grm" data-id="' + esc(g.collectiveId) + '" data-name="' + esc(g.name) + '">Remove from open mic</button></div>';
+          '<div class="btns"><button type="button" class="rm" data-act="ghide" data-id="' + esc(g.collectiveId) + '" data-hidden="' + (g.hidden ? '0' : '1') + '" data-name="' + esc(g.name) + '">' + (g.hidden ? 'Show on the open mic again' : 'Hide from the open mic (keeps everything)') + '</button>' +
+          '<button type="button" class="rm" data-act="grm" data-id="' + esc(g.collectiveId) + '" data-name="' + esc(g.name) + '">Take songs off the open mic (they stay signed up)</button></div>';
       }
-      out += '<div class="btns"><button type="button" class="rm" data-act="mrm" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '" data-guest="' + (g ? '1' : '') + '">Remove artist</button></div></div>';
+      out += '<div class="d" style="margin-top:.7rem"><b>Remove completely</b>: takes them out of the app' + (g ? ', including their open mic spot' : '') + '. Sign-up details are deleted separately under Sign-up requests.</div><div class="btns"><button type="button" class="rm" data-act="mrm" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '" data-guest="' + (g ? '1' : '') + '">Remove from the BIR Open Mic app</button></div></div>';
     }
     $('members').innerHTML = out;
 
@@ -280,9 +268,9 @@
     anchor = t.getBoundingClientRect();
     var id = t.getAttribute('data-id');
     if (act === 'suok') {
-      if (!window.confirm('Approve ' + t.getAttribute('data-name') + '? Their name goes on the collective list. Only do this once you have checked they are a Biblical indie rock artist.')) return;
+      if (!window.confirm('Approve ' + t.getAttribute('data-name') + '? They are added to the BIR Open Mic app. Only do this once you have checked they are a member of the Biblical indie rock collective.')) return;
       setBusy(true); say('wait', 'Approving...');
-      call('POST', { action: 'signup-approve', key: t.getAttribute('data-key') }, done('Approved and added to the collective. Press "Email them the sign-in link" to tell them. Their email stays private.'));
+      call('POST', { action: 'signup-approve', key: t.getAttribute('data-key') }, done('Approved. They are on the BIR Open Mic now. Press "Email them the sign-in link" to tell them. Their email stays private.'));
     } else if (act === 'supub') {
       var when = window.prompt('Publish ' + t.getAttribute('data-name') + '? Their song(s) go on the public site and into the repo. The date they accepted the terms is filled in (YYYY-MM-DD). Change it only if they agreed on a different date:', t.getAttribute('data-accepted') || '');
       if (!when) return;
@@ -334,20 +322,20 @@
       });
     } else if (act === 'mrm') {
       var gone = t.getAttribute('data-guest') === '1';
-      if (!window.confirm('Remove ' + t.getAttribute('data-name') + ' from the collective' + (gone ? ' and from the open mic (their songs stop playing; the audio files stay saved)' : '') + '?')) return;
+      if (!window.confirm('Remove ' + t.getAttribute('data-name') + ' from the BIR Open Mic app' + (gone ? ' (their songs stop playing; the audio files stay saved)' : '') + '? They stay members of the collective.')) return;
       setBusy(true); say('wait', 'Removing...');
-      call('POST', { action: 'artist-remove', id: id }, done('Removed ' + t.getAttribute('data-name') + '. The site updates in a minute or two.'));
+      call('POST', { action: 'artist-remove', id: id }, done('Removed ' + t.getAttribute('data-name') + ' from the app. The site updates in a minute or two.'));
     } else if (act === 'grm') {
-      if (!window.confirm('Remove ' + t.getAttribute('data-name') + ' as a guest artist? Their songs stop playing. The audio files stay saved.')) return;
+      if (!window.confirm('Take ' + t.getAttribute('data-name') + ' off the open mic? Their songs stop playing and the audio files stay saved. They stay signed up for the app.')) return;
       setBusy(true); say('wait', 'Removing...');
-      call('POST', { action: 'guest-remove', collectiveId: id }, done('Guest removed. The site updates in a minute or two.'));
+      call('POST', { action: 'guest-remove', collectiveId: id }, done('Taken off the open mic. They are still signed up for the app. The site updates in a minute or two.'));
     } else if (act === 'ghide') {
       var hideIt = t.getAttribute('data-hidden') === '1';
       if (hideIt && !window.confirm('Hide ' + t.getAttribute('data-name') + '? They stop showing on the open mic until you show them again.')) return;
       setBusy(true); say('wait', hideIt ? 'Hiding...' : 'Showing...');
       call('POST', { action: 'guest-hide', collectiveId: id, hidden: hideIt }, done(hideIt ? 'Hidden. The site updates in a minute or two.' : 'Showing again. The site updates in a minute or two.'));
     } else if (act === 'srm') {
-      if (!window.confirm('Remove "' + t.getAttribute('data-title') + '" from the open mic? The audio file is deleted from the site.')) return;
+      if (!window.confirm('Delete the song "' + t.getAttribute('data-title') + '"? The audio file is deleted from the site.')) return;
       setBusy(true); say('wait', 'Removing...');
       call('POST', { action: 'song-remove', collectiveId: id, file: t.getAttribute('data-file') }, done('Song removed. The site updates in a minute or two.'));
     }
@@ -360,22 +348,6 @@
     if (open && !window.confirm('Open sign-up? Anyone with the /join/ link can then send a request.')) return;
     setBusy(true); say('wait', 'Saving...');
     call('POST', { action: 'signup-open', open: open }, done(open ? 'Sign-up is open at /join/.' : 'Sign-up is closed.'));
-  });
-
-  $('memberform').addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (busy) return;
-    anchor = null;
-    var name = $('mname').value.replace(/^\s+|\s+$/g, '');
-    if (!name) { say('bad', 'Type the artist name.'); return; }
-    if (!$('mjoined').value) { say('bad', 'Pick the date they signed up.'); return; }
-    setBusy(true); say('wait', 'Adding...');
-    call('POST', { action: 'member-add', name: name, joined: $('mjoined').value, site: $('msite').value }, function (status, j) {
-      setBusy(false);
-      if (status !== 200) { say('bad', j.error); return; }
-      $('mname').value = ''; $('msite').value = '';
-      render(j); say('good', 'Added to the collective.');
-    });
   });
 
   load();
