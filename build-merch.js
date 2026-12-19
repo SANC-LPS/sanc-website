@@ -897,7 +897,7 @@ function tipJarBlock(site) {
   const items = artists[0].sessions.map(function (s, i) {
     return '      <li><button type="button" class="tip-jar-item' + (i === 0 ? ' is-current' : '') +
       '" data-src="' + esc(s.src) + '" data-title="' + esc(s.title) + '"><span class="tip-jar-item-title">' +
-      esc(s.title) + '</span> <span class="tip-jar-item-date">' + esc(s.pretty) + '</span></button></li>';
+      esc(s.title) + '</span></button></li>';
   }).join('\n');
   // data for the switcher: every artist's line, tip link and sessions; each scene sits in an inert <template>
   const data = JSON.stringify(artists.map(function (a, k) {
@@ -934,8 +934,12 @@ function tipJarBlock(site) {
     "a.addEventListener('play',function(){r.classList.add('playing');r.classList.add('played');c.setAttribute('aria-pressed','true');label();});" +
     "a.addEventListener('pause',function(){r.classList.remove('playing');c.setAttribute('aria-pressed','false');label();});" +
     "a.addEventListener('ended',function(){pick(sh&&b.length>1?nextRand():(n+1)%b.length,true);});" +
-    "function more(n){var e=r.querySelector('.tip-jar-count');ul.className=n>2?'tip-jar-list more':'tip-jar-list';ul.scrollTop=0;if(e){e.hidden=n<3;e.textContent=n+' songs. Scroll for more.';}}" +
-    "ul.addEventListener('scroll',function(){if(ul.className.indexOf('more')<0){return;}ul.className='tip-jar-list more'+(ul.scrollTop+ul.clientHeight>=ul.scrollHeight-4?' end':'');});" +
+    "var lb=ul.parentNode,th=lb.querySelector('.tip-jar-thumb'),tr=lb.querySelector('.tip-jar-track');" +
+    "function thumb(){var H=ul.scrollHeight,V=ul.clientHeight,p;if(!th||H<=V){return;}p=Math.max(22,V/H*100);th.style.height=p+'%';th.style.top=(H-V>0?ul.scrollTop/(H-V)*(100-p):0)+'%';}" +
+    "function more(n){lb.className=n>2?'tip-jar-listbox more':'tip-jar-listbox';ul.scrollTop=0;thumb();}" +
+    "ul.addEventListener('scroll',thumb);" +
+    "lb.querySelector('.tip-jar-up').addEventListener('click',function(){ul.scrollTop-=30;});lb.querySelector('.tip-jar-down').addEventListener('click',function(){ul.scrollTop+=30;});" +
+    "if(window.addEventListener){window.addEventListener('load',thumb);window.addEventListener('resize',thumb);}thumb();" +
     "var sk=false,skT=0;function skgo(){skT=0;var sv=c.querySelector('svg');if(sk||a.paused||!sv||!c.querySelector('.tj-skater')){return;}sk=true;sv.setAttribute('class','tj-skating');setTimeout(function(){sv.removeAttribute('class');},6500);}" +
     "a.addEventListener('play',function(){if(!sk&&!skT&&c.querySelector('.tj-skater')&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){skT=setTimeout(skgo,5000+Math.random()*15000);}});" +
     "a.addEventListener('pause',function(){if(skT){clearTimeout(skT);skT=0;}});" +
@@ -952,8 +956,8 @@ function tipJarBlock(site) {
     "function swap(k){var A=D[k],tp=document.getElementById(A.tpl),old=c.querySelector('svg'),h='',f;cur=k;" +
     "f=tp.content.cloneNode(true);sty.textContent=f.querySelector('style').textContent;if(old){c.removeChild(old);}c.insertBefore(f.querySelector('svg'),c.firstChild);" +
     "r.querySelector('.tip-jar-line').innerHTML=ln(A.line);" +
-    "for(i=0;i<A.sessions.length;i++){h+='<li><button type=\"button\" class=\"tip-jar-item\" data-src=\"'+esc(A.sessions[i].src)+'\" data-title=\"'+esc(A.sessions[i].title)+'\"><span class=\"tip-jar-item-title\">'+esc(A.sessions[i].title)+'</span> <span class=\"tip-jar-item-date\">'+esc(A.sessions[i].pretty)+'</span></button></li>';}" +
-    "ul.innerHTML=h;ul.hidden=A.sessions.length<2;more(A.sessions.length);if(sb){sb.hidden=A.sessions.length<2;}wire();d.textContent='Last uploaded '+A.sessions[0].pretty;" +
+    "for(i=0;i<A.sessions.length;i++){h+='<li><button type=\"button\" class=\"tip-jar-item\" data-src=\"'+esc(A.sessions[i].src)+'\" data-title=\"'+esc(A.sessions[i].title)+'\"><span class=\"tip-jar-item-title\">'+esc(A.sessions[i].title)+'</span></button></li>';}" +
+    "ul.innerHTML=h;lb.hidden=A.sessions.length<2;more(A.sessions.length);if(sb){sb.hidden=A.sessions.length<2;}wire();d.textContent='Last uploaded '+A.sessions[0].pretty;" +
     "var tb=r.querySelector('.tip-jar-tip');tb.href=A.tip;tb.textContent=A.button;" +
     "stage(k);pick(0,false);refill(0);}" +
     "r.tjStart=function(k){if(k>0&&k<D.length){swap(k);}};" +
@@ -977,8 +981,8 @@ function tipJarBlock(site) {
     onstage,
     '    <div class="tip-jar-set">',
     '      <h3 class="tip-jar-set-title">Open mic set list</h3>',
-    artists[0].sessions.length > 1 || multi ? '    <ul class="tip-jar-list' + (artists[0].sessions.length > 2 ? ' more' : '') + '"' + (artists[0].sessions.length > 1 ? '' : ' hidden') + '>\n' + items + '\n    </ul>' : '    <ul class="tip-jar-list" hidden>\n' + items + '\n    </ul>',
-    '      <p class="tip-jar-count"' + (artists[0].sessions.length > 2 ? '' : ' hidden') + '>' + artists[0].sessions.length + ' songs. Scroll for more.</p>',
+    '      <div class="tip-jar-listbox' + (artists[0].sessions.length > 2 ? ' more' : '') + '"' + (artists[0].sessions.length > 1 ? '' : ' hidden') + '><ul class="tip-jar-list">\n' + items + '\n    </ul>' +
+      '<div class="tip-jar-bar"><button type="button" class="tip-jar-up" aria-label="Scroll the set list up"></button><div class="tip-jar-track"><i class="tip-jar-thumb"></i></div><button type="button" class="tip-jar-down" aria-label="Scroll the set list down"></button></div></div>',
     '      <p class="tip-jar-now" aria-live="polite">Session: <span class="tip-jar-now-title">' + esc(first.title) + '</span></p>',
     '      <p class="tip-jar-date">Last uploaded ' + esc(first.pretty) + '</p>',
     '      <button type="button" class="tip-jar-shuffle" aria-pressed="true"' + (artists[0].sessions.length > 1 ? '' : ' hidden') + '>Shuffle: on</button>',
