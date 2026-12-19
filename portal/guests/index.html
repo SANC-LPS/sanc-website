@@ -102,9 +102,9 @@
     <select id="gmember"></select>
     <label for="gname">Name on the banner</label>
     <input type="text" id="gname" maxlength="40">
-    <label for="gagreed">Date they said yes in writing</label>
+    <label for="gagreed">Date they agreed to the terms</label>
     <input type="date" id="gagreed">
-    <p class="hint">Required. Keep their written yes somewhere safe, outside this site.</p>
+    <p class="hint">Required. For an artist who signed up, this is the date they accepted the terms. If you add someone by hand, keep their yes somewhere safe, outside this site.</p>
     <label for="gtip">Their tip link</label>
     <input type="text" id="gtip" placeholder="https://" inputmode="url">
     <p class="hint">Tips go straight to this link. It must start with https://</p>
@@ -136,7 +136,7 @@
     <input type="date" id="sdate">
     <label for="sfile">Audio file</label>
     <input type="file" id="sfile" accept=".mp3,.m4a,.ogg,.wav,audio/*">
-    <p class="hint">mp3, m4a, ogg or wav, up to 4 MB. Only upload with the artist's written yes.</p>
+    <p class="hint">mp3, m4a, ogg or wav, up to 4 MB. Only upload with the artist's yes.</p>
     <button type="submit" class="go" id="gosong">Publish the song</button>
   </form>
 </div>
@@ -308,7 +308,7 @@
       setBusy(true); say('wait', 'Approving...');
       call('POST', { action: 'signup-approve', key: t.getAttribute('data-key') }, done('Approved and added to the collective. Press "Email them the sign-in link" to tell them. Their email stays private.'));
     } else if (act === 'supub') {
-      var when = window.prompt('Publish ' + t.getAttribute('data-name') + '? Their song(s) go on the public site and into the repo. The date they accepted the terms is filled in (YYYY-MM-DD). Change it only if you have a different written yes:', t.getAttribute('data-accepted') || '');
+      var when = window.prompt('Publish ' + t.getAttribute('data-name') + '? Their song(s) go on the public site and into the repo. The date they accepted the terms is filled in (YYYY-MM-DD). Change it only if they agreed on a different date:', t.getAttribute('data-accepted') || '');
       if (!when) return;
       setBusy(true); say('wait', 'Publishing... this saves the audio to the site.');
       call('POST', { action: 'signup-publish', key: t.getAttribute('data-key'), agreed: when.replace(/^\s+|\s+$/g, '') }, done('Published. It shows on the site after Netlify rebuilds (a minute or two). Now press "Email them that it is live" on their card so they know.'));
