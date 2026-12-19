@@ -1,6 +1,7 @@
 // Guest artists dashboard back end (the /portal/guests/ page talks to this).
 //   GET  /api/tools-guests   -> the collective list and every guest artist on the tip jar
-//   POST /api/tools-guests   -> { action: "member-add", name, joined } / { action: "member-remove", id }
+//   POST /api/tools-guests   -> { action: "member-add", name, joined, site? } / { action: "member-site", id, site } (site "" clears it)
+//                               { action: "member-add", name, joined } / { action: "member-remove", id }
 //                               { action: "guest-save", collectiveId, name, agreed, tipUrl, tipLabel, scene, performer, line, hidden }
 //                               { action: "guest-remove", collectiveId } / { action: "guest-hide", collectiveId, hidden }   (moderation)
 //                               { action: "signup-open", open } / { action: "signup-approve", key } / { action: "signup-delete", key }   (artist sign-up requests, kept in Netlify Blobs)
@@ -47,7 +48,7 @@ export function view(site, coll) {
   const j = (site && site.tipJar) || {};
   return {
     tipLinkSet: !!(site && site.tip && String(site.tip.url || '').trim()),
-    members: (coll.members || []).map(function (m) { return { id: String(m.id), name: String(m.name), joined: String(m.joined) }; }),
+    members: (coll.members || []).map(function (m) { return { id: String(m.id), name: String(m.name), joined: String(m.joined), site: String(m.site || '') }; }),
     guests: (Array.isArray(j.guests) ? j.guests : []).map(function (g) {
       return {
         collectiveId: String(g.collectiveId || ''), name: String(g.name || ''), agreed: String(g.agreed || ''),
@@ -63,13 +64,24 @@ export function view(site, coll) {
 
 function isDate(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d)); }
 
+// A member's own website: a plain host name (example.com). Same rule as lib/collective.js. Empty is allowed.
+// People paste whole addresses, so a leading https:// , www. is not stripped silently except the scheme and a trailing slash.
+export function cleanSite(raw) {
+  let v = String(raw || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+  if (!v) return { site: '' };
+  if (!/^(?=.{4,100}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(v)) return { error: 'The website must be a plain address like example.com (no path, no extra parts).' };
+  return { site: v };
+}
+
 export function validateMember(input, today) {
   const name = String((input && input.name) || '').trim();
   const joined = String((input && input.joined) || '').trim();
   if (!name || name.length > 40) return { error: 'Give the artist a name of 1 to 40 characters.' };
   if (!isDate(joined)) return { error: 'The sign-up date must look like 2026-12-19.' };
   if (joined > today) return { error: 'The sign-up date is in the future.' };
-  return { name: name, joined: joined };
+  const st = cleanSite(input && input.site);
+  if (st.error) return { error: st.error };
+  return { name: name, joined: joined, site: st.site };
 }
 
 export function validateGuest(input, today) {
@@ -178,9 +190,25 @@ export async function handle(request, env, now, storeIn) {
       if (v.error) return json(400, { error: v.error });
       const res = await change(ghToken, async function (site, coll) {
         if (coll.members.some(function (m) { return String(m.name).toLowerCase() === v.name.toLowerCase(); })) throw fail(400, v.name + ' is already in the collective.');
-        coll.members.push({ id: memberId(v.name, coll.members.map(function (m) { return m.id; })), name: v.name, joined: v.joined });
+        const nm = { id: memberId(v.name, coll.members.map(function (m) { return m.id; })), name: v.name, joined: v.joined };
+        if (v.site) nm.site = v.site;
+        coll.members.push(nm);
         return {};
       }, function () { return 'Collective: add ' + v.name + ' (from the tools dashboard)'; });
+      return reply({ ok: true }, res);
+    }
+
+    if (body.action === 'member-site') {
+      const st = cleanSite(body.site);
+      if (st.error) return json(400, { error: st.error });
+      let who = '';
+      const res = await change(ghToken, async function (site, coll) {
+        const m = coll.members.find(function (x) { return String(x.id) === id; });
+        if (!m) throw fail(404, 'That artist is not on the collective list.');
+        who = String(m.name);
+        if (st.site) m.site = st.site; else delete m.site;
+        return {};
+      }, function () { return 'Collective: ' + (st.site ? 'set website of ' + who + ' to ' + st.site : 'clear website of ' + who) + ' (from the tools dashboard)'; });
       return reply({ ok: true }, res);
     }
 

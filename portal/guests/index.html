@@ -82,6 +82,9 @@
     <input type="text" id="mname" maxlength="40">
     <label for="mjoined">Date they signed up</label>
     <input type="date" id="mjoined">
+    <label for="msite">Their website (optional)</label>
+    <input type="text" id="msite" maxlength="100" placeholder="example.com">
+    <p class="hint">Only a website listed here can show the BIR Open Mic embed. Type the plain address, like example.com.</p>
     <p class="hint">Names only. This list is public on GitHub, so never put an email or phone number here.</p>
     <button type="submit" class="go" id="gomember">Add to the collective</button>
   </form>
@@ -221,7 +224,8 @@
     if (!s.members.length) out = 'No one yet. Add an artist when they sign up.';
     for (i = 0; i < s.members.length; i++) {
       var m = s.members[i];
-      out += '<div class="row"><div class="t">' + esc(m.name) + '<div class="d">Signed up ' + esc(m.joined) + '</div></div>' +
+      out += '<div class="row"><div class="t">' + esc(m.name) + '<div class="d">Signed up ' + esc(m.joined) + '</div><div class="d">Website: ' + (m.site ? esc(m.site) : 'not set (cannot use the embed yet)') + '</div></div>' +
+        '<button type="button" class="rm" data-act="msite" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '" data-site="' + esc(m.site || '') + '">Website</button> ' +
         '<button type="button" class="rm" data-act="mrm" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '">Remove</button></div>';
     }
     $('members').innerHTML = out;
@@ -312,6 +316,11 @@
       if (!window.confirm('Delete the sign-up from ' + t.getAttribute('data-name') + '? Their name, email and password are removed.')) return;
       setBusy(true); say('wait', 'Deleting...');
       call('POST', { action: 'signup-delete', key: t.getAttribute('data-key') }, done('Sign-up deleted.'));
+    } else if (act === 'msite') {
+      var ns = window.prompt('Website for ' + t.getAttribute('data-name') + ' (plain address like example.com; leave empty to clear it):', t.getAttribute('data-site') || '');
+      if (ns === null) return;
+      setBusy(true); say('wait', 'Saving...');
+      call('POST', { action: 'member-site', id: id, site: ns }, done('Website saved. The embed works on that site after Netlify rebuilds (a minute or two).'));
     } else if (act === 'mrm') {
       if (!window.confirm('Take ' + t.getAttribute('data-name') + ' off the collective list?')) return;
       setBusy(true); say('wait', 'Removing...');
@@ -357,10 +366,10 @@
     if (!name) { say('bad', 'Type the artist name.'); return; }
     if (!$('mjoined').value) { say('bad', 'Pick the date they signed up.'); return; }
     setBusy(true); say('wait', 'Adding...');
-    call('POST', { action: 'member-add', name: name, joined: $('mjoined').value }, function (status, j) {
+    call('POST', { action: 'member-add', name: name, joined: $('mjoined').value, site: $('msite').value }, function (status, j) {
       setBusy(false);
       if (status !== 200) { say('bad', j.error); return; }
-      $('mname').value = '';
+      $('mname').value = ''; $('msite').value = '';
       render(j); resetGuestForm(); say('good', 'Added to the collective.');
     });
   });
