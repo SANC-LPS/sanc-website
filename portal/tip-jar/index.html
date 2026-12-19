@@ -36,6 +36,14 @@
   #msg.bad { display: block; border-color: var(--bad); color: var(--bad); }
   #msg.good { display: block; border-color: var(--good); color: var(--good); }
   #msg.wait { display: block; }
+  select { width: 100%; min-height: 48px; padding: 0 .7rem; background: #000; color: var(--cream); border: 1px solid rgba(232,184,75,.5); font: 1rem "Special Elite", monospace; }
+  textarea { width: 100%; min-height: 84px; padding: .6rem .7rem; background: #000; color: var(--cream); border: 1px solid rgba(232,184,75,.5); font: 1rem "Special Elite", monospace; }
+  .colour { display: flex; align-items: center; gap: .6rem; }
+  .colour input[type=color] { width: 56px; height: 48px; padding: 2px; background: #000; border: 1px solid rgba(232,184,75,.5); }
+  .colour .cv { flex: 1; font-size: .85rem; opacity: .85; }
+  #pv { margin: .6rem 0 0; background: #000; border: 1px solid rgba(232,184,75,.5); aspect-ratio: 600 / 380; position: relative; overflow: hidden; }
+  #pv svg { display: block; width: 100%; height: 100%; }
+  #pvmsg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: .85rem; opacity: .7; }
   .site { display: inline-block; margin: 1rem 1rem 0 0; color: var(--gold); font-size: .85rem; }
 </style>
 </head>
@@ -46,6 +54,34 @@
 <div id="msg" role="status" aria-live="polite"></div>
 
 <div class="card status" id="status">Loading...</div>
+
+<div class="card">
+  <h2>How the jar looks and reads</h2>
+  <form id="look" autocomplete="off">
+    <div id="pv" aria-label="Preview of the scene"><div id="pvmsg">Loading the picture...</div></div>
+    <p class="hint">The picture is a preview of the scene on your home page.</p>
+    <label for="scene">Room</label>
+    <select id="scene"><option value="street">Street corner</option><option value="coffee">Coffee shop</option><option value="church">Church</option></select>
+    <label for="performer">Performer</label>
+    <select id="performer"><option value="punk">Punk</option><option value="emo">Emo</option><option value="skater">Skater</option><option value="metal">Metal</option></select>
+    <label for="heading">Heading</label>
+    <input type="text" id="heading" maxlength="80">
+    <p class="hint">Empty = the room's own heading, such as "Fresh from the street corner".</p>
+    <label for="line">Line under the heading</label>
+    <textarea id="line" maxlength="200"></textarea>
+    <p class="hint">Empty = "Tap the scene to listen. Live and acoustic. Tips are optional." The first sentence shows big and gold.</p>
+    <label for="button">Tip button text</label>
+    <input type="text" id="button" maxlength="40">
+    <p class="hint">Empty = "Throw an Artist a Tip".</p>
+    <label>Highlight colour (replaces the gold)</label>
+    <div class="colour"><input type="color" id="c-accent" value="#e8b84b" aria-label="Highlight colour"><span class="cv" id="v-accent"></span><button type="button" class="rm" data-reset="accent">Use default</button></div>
+    <label>Banner colour (the cloth behind the name)</label>
+    <div class="colour"><input type="color" id="c-paper" value="#e8e0cc" aria-label="Banner colour"><span class="cv" id="v-paper"></span><button type="button" class="rm" data-reset="paper">Use default</button></div>
+    <label>Picture tint (a light wash over everything)</label>
+    <div class="colour"><input type="color" id="c-tint" value="#4a6fa5" aria-label="Picture tint"><span class="cv" id="v-tint"></span><button type="button" class="rm" data-reset="tint">Use default</button></div>
+    <button type="submit" class="go" id="golook">Save the look</button>
+  </form>
+</div>
 
 <div class="card">
   <h2>Sessions on the jar</h2>
@@ -87,7 +123,9 @@
   }
   document.getElementById('date').value = today();
 
+  var filled = false;
   function render(s) {
+    if (!filled) { filled = true; fillLook(s); }
     var n = s.sessions.length;
     var live = s.tipLinkSet && n > 0;
     var html = 'Tip link: <b>' + (s.tipLinkSet ? 'set' : 'NOT set') + '</b><br>' +
@@ -95,7 +133,6 @@
       'Jar on the home page: <b>' + (live ? 'showing' : 'hidden') + '</b>';
     if (!s.tipLinkSet) html += '<div class="hint">The jar needs the tip link. Set it in Site settings.</div>';
     else if (!n) html += '<div class="hint">Add your first session below and the jar appears.</div>';
-    html += '<div class="hint">Room: ' + esc(s.scene) + ', performer: ' + esc(s.performer) + '. Change those in Site settings for now.</div>';
     statusEl.innerHTML = html;
 
     if (!n) { listEl.textContent = 'None yet.'; return; }
@@ -134,7 +171,121 @@
     });
   }
 
-  function setBusy(b) { busy = b; go.disabled = b; }
+  function setBusy(b) { busy = b; go.disabled = b; document.getElementById('golook').disabled = b; }
+
+  // ---- how the jar looks and reads ----
+  var pal = { accent: '', paper: '', tint: '' };
+  var DEFAULTS = { accent: '#e8b84b', paper: '#e8e0cc', tint: '#4a6fa5' };
+  var pv = document.getElementById('pv');
+  var pvMsg = document.getElementById('pvmsg');
+  var pvStyle = document.createElement('style');
+  var cache = {};
+  var pvToken = 0;
+
+  function luminance(hex) {
+    var c = [1, 3, 5].map(function (i) {
+      var v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+
+  function paintColours() {
+    var k, names = ['accent', 'paper', 'tint'];
+    for (var i = 0; i < names.length; i++) {
+      k = names[i];
+      document.getElementById('v-' + k).textContent = pal[k] ? pal[k] : 'default';
+      document.getElementById('c-' + k).value = pal[k] || DEFAULTS[k];
+    }
+  }
+
+  function drawPreview(d) {
+    var svg = d.svg.split('#fe00fe').join(pal.paper || '#e8e0cc');
+    var css = d.css;
+    if (pal.accent) { svg = svg.split('#e8b84b').join(pal.accent); css = css.split('#e8b84b').join(pal.accent); }
+    if (pal.tint) {
+      var vig = '<rect width="600" height="380" fill="url(#tj-vig)"/>';
+      svg = svg.replace(vig, '<rect width="600" height="380" fill="' + pal.tint + '" opacity=".2"/>' + vig);
+    }
+    pv.innerHTML = '<div id="tip-jar" class="played playing" style="width:100%;height:100%"></div>';
+    pvStyle.textContent = css;
+    var host = pv.firstChild;
+    host.appendChild(pvStyle);
+    host.insertAdjacentHTML('beforeend', svg);
+  }
+
+  function showPreview() {
+    var key = document.getElementById('scene').value + '-' + document.getElementById('performer').value;
+    var my = ++pvToken;
+    if (cache[key]) { drawPreview(cache[key]); return; }
+    var x = new XMLHttpRequest();
+    x.open('GET', '/portal/tip-jar/previews/' + key + '.json');
+    x.onload = function () {
+      if (my !== pvToken) return;
+      var d = null;
+      try { d = JSON.parse(x.responseText); } catch (e) { d = null; }
+      if (x.status !== 200 || !d) { pvMsg.textContent = 'The preview is not available yet. You can still save.'; return; }
+      cache[key] = d;
+      drawPreview(d);
+    };
+    x.onerror = function () { if (my === pvToken) pvMsg.textContent = 'The preview did not load. You can still save.'; };
+    x.send();
+  }
+
+  function fillLook(s) {
+    document.getElementById('scene').value = s.scene;
+    document.getElementById('performer').value = s.performer;
+    document.getElementById('heading').value = s.heading || '';
+    document.getElementById('line').value = s.line || '';
+    document.getElementById('button').value = s.button || '';
+    pal = { accent: s.palette.accent || '', paper: s.palette.paper || '', tint: s.palette.tint || '' };
+    paintColours();
+    showPreview();
+  }
+
+  document.getElementById('scene').addEventListener('change', showPreview);
+  document.getElementById('performer').addEventListener('change', showPreview);
+  ['accent', 'paper', 'tint'].forEach(function (k) {
+    document.getElementById('c-' + k).addEventListener('input', function (e) {
+      pal[k] = e.target.value.toLowerCase();
+      document.getElementById('v-' + k).textContent = pal[k];
+      var key = document.getElementById('scene').value + '-' + document.getElementById('performer').value;
+      if (cache[key]) drawPreview(cache[key]);
+    });
+  });
+  document.getElementById('look').addEventListener('click', function (e) {
+    var k = e.target && e.target.getAttribute && e.target.getAttribute('data-reset');
+    if (!k) return;
+    pal[k] = '';
+    paintColours();
+    var key = document.getElementById('scene').value + '-' + document.getElementById('performer').value;
+    if (cache[key]) drawPreview(cache[key]);
+  });
+
+  document.getElementById('look').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (busy) return;
+    if (pal.paper && (luminance(pal.paper) + 0.05) / (luminance('#0d0d0b') + 0.05) < 7) {
+      say('bad', 'The banner colour is too dark for the black lettering. Pick a lighter one.');
+      return;
+    }
+    setBusy(true);
+    say('wait', 'Saving the look...');
+    call('POST', {
+      action: 'look',
+      scene: document.getElementById('scene').value,
+      performer: document.getElementById('performer').value,
+      heading: document.getElementById('heading').value,
+      line: document.getElementById('line').value,
+      button: document.getElementById('button').value,
+      palette: pal
+    }, function (status, j) {
+      setBusy(false);
+      if (status !== 200) { say('bad', j.error); return; }
+      render(j);
+      say('good', 'Saved. The home page updates in a minute or two.');
+    });
+  });
 
   listEl.addEventListener('click', function (e) {
     var t = e.target;
