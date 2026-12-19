@@ -1,6 +1,6 @@
 // Admin menu (hamburger, top right) on every public page, only for the signed-in tools user.
 // The tools login also sets a harmless marker cookie, sanc_in=1 (no secret in it). When it is there this draws a menu
-// button in the upper right corner: Dashboard, Tip jar, Guest artists, Studio, Lyric video, Site editor, Log out.
+// button in the upper right corner: Dashboard, Tip jar, Guest artists, Traffic, Studio, Lyric video, Site editor, Log out.
 // Without the marker it does nothing. The linked pages stay behind the tools login either way. ES5, ASCII only.
 (function () {
   if (document.cookie.indexOf('sanc_in=1') < 0) return;
@@ -28,7 +28,7 @@
   box.className = list ? 'sa-in' : 'sa-float';
   box.innerHTML = '<button type="button" class="sa-btn" aria-label="Admin menu" aria-expanded="false" aria-controls="sa-panel"><span class="sa-icon" aria-hidden="true"></span></button>' +
     '<div class="sa-panel" id="sa-panel" hidden>' +
-    '<a href="/portal/">Dashboard</a><a href="/portal/tip-jar/">Tip jar</a><a href="/portal/guests/">Guest artists</a>' +
+    '<a href="/portal/">Dashboard</a><a href="/portal/tip-jar/">Tip jar</a><a href="/portal/guests/">Guest artists</a><a href="/portal/traffic/">Traffic</a>' +
     '<a href="/studio/">Studio</a><a href="/lyric-video/">Lyric video</a><a href="/admin/">Site editor</a>' +
     '<form method="post" action="/api/tools-logout"><button type="submit">Log out</button></form></div>';
   (list || document.body).appendChild(box);

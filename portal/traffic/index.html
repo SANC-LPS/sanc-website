@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Traffic - SANC tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0d0d0b; --gold:#e8b84b; --cream:#e8e0cc; --card:#16160f; --bad:#ff9b8a; --good:#9ad69a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--ink); color: var(--cream); font: 16px/1.45 "Special Elite", "Courier New", monospace; padding: 1rem; max-width: 760px; margin: 0 auto; }
+  h1 { font: 2.4rem "Bebas Neue", Impact, sans-serif; letter-spacing: .06em; color: var(--gold); font-weight: 400; margin-top: 1rem; }
+  h2 { font: 1.5rem "Bebas Neue", Impact, sans-serif; letter-spacing: .06em; color: var(--gold); font-weight: 400; margin-bottom: .5rem; }
+  .note { opacity: .8; font-size: .85rem; margin: .3rem 0 1.2rem; }
+  .card { background: var(--card); border: 1px solid rgba(232,184,75,.5); padding: .9rem; margin-bottom: .8rem; }
+  .big { display: flex; gap: 1.4rem; flex-wrap: wrap; }
+  .big div { font-size: .85rem; opacity: .9; }
+  .big b { display: block; font: 2.2rem "Bebas Neue", Impact, sans-serif; letter-spacing: .05em; color: var(--gold); font-weight: 400; line-height: 1.1; }
+  .row { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; padding: .45rem 0; border-top: 1px solid rgba(232,224,204,.15); }
+  .row:first-of-type { border-top: 0; }
+  .row .t { min-width: 0; overflow-wrap: anywhere; }
+  .row .n { flex: none; font-size: .9rem; text-align: right; }
+  .row.sub { padding-left: 1rem; font-size: .9rem; opacity: .85; }
+  label { display: block; margin: .8rem 0 .25rem; font-size: .9rem; }
+  select { width: 100%; min-height: 48px; padding: 0 .7rem; background: #000; color: var(--cream); border: 1px solid rgba(232,184,75,.5); font: 1rem "Special Elite", monospace; }
+  button { min-height: 48px; padding: 0 1.2rem; background: none; color: var(--cream); border: 1px solid rgba(232,224,204,.4); cursor: pointer; font: .9rem "Special Elite", monospace; }
+  button.go { width: 100%; margin-top: 1rem; background: var(--gold); color: var(--ink); border-color: var(--gold); font: 1.3rem "Bebas Neue", Impact, sans-serif; letter-spacing: .08em; }
+  #msg { margin: .9rem 0; padding: .8rem; border: 1px solid rgba(232,224,204,.3); display: none; }
+  #msg.bad { display: block; border-color: var(--bad); color: var(--bad); }
+  #msg.good { display: block; border-color: var(--good); color: var(--good); }
+  #msg.wait { display: block; }
+  .site { display: inline-block; margin: 1rem 1rem 0 0; color: var(--gold); font-size: .85rem; }
+  .hint { font-size: .8rem; opacity: .75; margin-top: .6rem; }
+</style>
+</head>
+<body>
+<h1>Traffic</h1>
+<p class="note">How much the BIR Open Mic is played, on your site and on every site that carries the embed. Counts only: nothing about any visitor is kept.</p>
+
+<div class="card">
+  <label for="days">Period</label>
+  <select id="days">
+    <option value="7">Last 7 days</option>
+    <option value="30" selected>Last 30 days</option>
+    <option value="90">Last 90 days</option>
+    <option value="366">Last year</option>
+  </select>
+</div>
+<div id="msg" role="status"></div>
+<div id="out"></div>
+<button type="button" class="go" id="copy" hidden>Copy report</button>
+<p class="hint" id="hint" hidden>The report is plain text you can paste into a message to the collective. A "tip click" is a tap on the tip button; it does not prove a tip was sent. A play counts once per artist per page view. Your own visits while signed in are not counted.</p>
+
+<a class="site" href="/portal/">Back to tools</a><a class="site" href="/">Back to the website</a>
+
+<script>
+(function () {
+  var NAMES = {}, last = null, report = '';
+  function el(id) { return document.getElementById(id); }
+  function say(cls, t) { var m = el('msg'); m.className = cls || ''; m.textContent = t || ''; }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function hostName(h) {
+    if (h === 'sanc') return "SANC's own site (secondadamnewcreations.com)";
+    if (h === 'embed') return 'An embed with no host named';
+    return NAMES[h] ? NAMES[h] + "'s site" : h + "'s site";
+  }
+  function artistName(a) { return a === 'sanc' ? 'SANC' : (NAMES[a] || a); }
+  function n(x, w) { return x + ' ' + w + (x === 1 ? '' : 's'); }
+  function build(d) {
+    var hosts = {}, artists = {}, tp = 0, tt = 0, text, html = '', order;
+    d.rows.forEach(function (r) {
+      var h = hosts[r.host] || (hosts[r.host] = { plays: 0, tips: 0, list: [] });
+      h.plays += r.plays; h.tips += r.tips; h.list.push(r);
+      var a = artists[r.artist] || (artists[r.artist] = { plays: 0, tips: 0 });
+      a.plays += r.plays; a.tips += r.tips; tp += r.plays; tt += r.tips;
+    });
+    function byPlays(m) { return Object.keys(m).sort(function (x, y) { return (m[y].plays + m[y].tips) - (m[x].plays + m[x].tips); }); }
+    text = 'BIR Open Mic traffic, ' + (d.from || 'no data yet') + ' to ' + d.to + '\n\n' + 'All sites: ' + n(tp, 'play') + ', ' + n(tt, 'tip click') + '\n';
+    html += '<div class="card"><h2>All sites</h2><div class="big"><div><b>' + tp + '</b>plays</div><div><b>' + tt + '</b>tip clicks</div></div></div>';
+    order = byPlays(hosts);
+    text += '\nBy site:\n'; html += '<div class="card"><h2>By site</h2>';
+    order.forEach(function (h) {
+      var o = hosts[h];
+      text += '- ' + hostName(h) + ': ' + n(o.plays, 'play') + ', ' + n(o.tips, 'tip click') + '\n';
+      html += '<div class="row"><span class="t">' + esc(hostName(h)) + '</span><span class="n">' + n(o.plays, 'play') + ', ' + n(o.tips, 'tip click') + '</span></div>';
+      o.list.sort(function (x, y) { return (y.plays + y.tips) - (x.plays + x.tips); }).forEach(function (r) {
+        text += '    ' + artistName(r.artist) + ': ' + n(r.plays, 'play') + ', ' + n(r.tips, 'tip click') + '\n';
+        html += '<div class="row sub"><span class="t">' + esc(artistName(r.artist)) + '</span><span class="n">' + n(r.plays, 'play') + ', ' + n(r.tips, 'tip click') + '</span></div>';
+      });
+    });
+    if (!order.length) html += '<p>No plays or tip clicks counted in this period yet.</p>';
+    html += '</div>';
+    order = byPlays(artists);
+    text += '\nBy artist, across all sites:\n'; html += '<div class="card"><h2>By artist</h2>';
+    order.forEach(function (a) {
+      text += '- ' + artistName(a) + ': ' + n(artists[a].plays, 'play') + ', ' + n(artists[a].tips, 'tip click') + '\n';
+      html += '<div class="row"><span class="t">' + esc(artistName(a)) + '</span><span class="n">' + n(artists[a].plays, 'play') + ', ' + n(artists[a].tips, 'tip click') + '</span></div>';
+    });
+    html += '</div>';
+    text += '\nA tip click is a tap on the tip button, not a confirmed tip. Nothing about any visitor is stored.\n';
+    report = text; el('out').innerHTML = html; el('copy').hidden = false; el('hint').hidden = false;
+  }
+  function load() {
+    say('wait', 'Loading...');
+    var x = new XMLHttpRequest();
+    x.open('GET', '/api/tools-traffic?days=' + encodeURIComponent(el('days').value));
+    x.onload = function () {
+      var d; try { d = JSON.parse(x.responseText); } catch (e) { d = null; }
+      if (x.status === 401) { say('bad', 'Signed out. Sign in again.'); return; }
+      if (x.status !== 200 || !d) { say('bad', (d && d.error) || 'Could not load the traffic.'); return; }
+      say(''); build(d);
+    };
+    x.onerror = function () { say('bad', 'Could not reach the server.'); };
+    x.send();
+  }
+  el('days').onchange = load;
+  el('copy').onclick = function () {
+    function ok() { say('good', 'Report copied. Paste it into your message.'); }
+    function fallback() {
+      var t = document.createElement('textarea'); t.value = report; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); ok(); } catch (e) { say('bad', 'Could not copy. Select the text yourself.'); }
+      document.body.removeChild(t);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(report).then(ok, fallback); } else { fallback(); }
+  };
+  var c = new XMLHttpRequest();
+  c.open('GET', '/collective.json');
+  c.onload = function () {
+    try { JSON.parse(c.responseText).members.forEach(function (m) { NAMES[m.id] = m.name; }); } catch (e) { }
+    load();
+  };
+  c.onerror = load;
+  c.send();
+}());
+</script>
+</body>
+</html>

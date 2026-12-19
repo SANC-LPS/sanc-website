@@ -945,6 +945,8 @@ function tipJarBlock(site) {
     "a.addEventListener('pause',function(){if(skT){clearTimeout(skT);skT=0;}});" +
     "var m=r.querySelector('.tip-jar-mini'),mt=m.querySelector('.tip-jar-mini-title'),away=false;" +
     "function mini(){m.hidden=!(away&&!a.paused);mt.textContent=t.textContent;}" +
+    "var seen={};function aid(){return D&&D[cur]?D[cur].id:'sanc';}function ev(t){if(/(^|; )sanc_in=1/.test(document.cookie)||!window.JSON){return;}var q=JSON.stringify({t:t,host:window.TJ_HOST||'sanc',artist:aid()});try{if(navigator.sendBeacon&&window.Blob){navigator.sendBeacon('/api/traffic-event',new Blob([q],{type:'application/json'}));}else if(window.fetch){fetch('/api/traffic-event',{method:'POST',headers:{'Content-Type':'application/json'},body:q,keepalive:true});}}catch(e){}}" +
+    "a.addEventListener('play',function(){var q=aid();if(!seen[q]){seen[q]=1;ev('play');}});var tt=r.querySelector('.tip-jar-tip');if(tt){tt.addEventListener('click',function(){ev('tip');});}" +
     "a.addEventListener('play',mini);a.addEventListener('pause',mini);a.addEventListener('loadstart',mini);" +
     "m.querySelector('button').addEventListener('click',function(){a.pause();});" +
     "if('IntersectionObserver' in window){new IntersectionObserver(function(e){away=!e[0].isIntersecting;mini();},{threshold:0}).observe(r.querySelector('.tip-jar-inner'));}" +
@@ -1088,7 +1090,7 @@ fs.writeFileSync(HOME, home);
   const headTo = home.indexOf('</style>') + '</style>'.length;
   if (headFrom < 0 || headTo < 10) { console.error('[embed] cannot find the home page head'); process.exit(1); }
   const live = jar.indexOf('id="tip-jar"') >= 0;
-  const start = "(function(){var r=document.getElementById('tip-jar'),d=document.getElementById('tip-jar-data'),m=/[?&]host=([a-z0-9-]+)/.exec(location.search),D,i;" +
+  const start = "(function(){var r=document.getElementById('tip-jar'),d=document.getElementById('tip-jar-data'),m=/[?&]host=([a-z0-9-]+)/.exec(location.search),D,i;window.TJ_HOST=m?m[1]:'embed';" +
     "if(!r||!d||!m||!r.tjStart||!window.JSON){return;}D=JSON.parse(d.textContent);for(i=1;i<D.length;i++){if(D[i].id===m[1]){r.tjStart(i);return;}}})();";
   const page = [
     '<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="UTF-8">',
