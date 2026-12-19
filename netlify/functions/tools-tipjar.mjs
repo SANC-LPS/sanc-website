@@ -2,6 +2,7 @@
 //   GET  /api/tools-tipjar          -> what site.json says now (tip link set?, scene, performer, sessions)
 //   POST /api/tools-tipjar          -> { action: "add", title, date, filename, data }  adds a session + its audio
 //                                      { action: "remove", file }                       takes a session off the jar
+//                                      { action: "look", scene, performer, heading, line, button, palette }  changes how the jar looks and reads
 // Only for a signed-in tools session (the same cookie the edge gate uses). Each change is one commit on main
 // made with TOOLS_GITHUB_TOKEN, a GitHub token Abe saves in Netlify (never in the repo). Netlify then deploys.
 // The repo is public and publish="." serves it, so this function is the only place the token is ever used.
@@ -16,6 +17,9 @@ const AUDIO_DIR = 'site-audio';
 const AUDIO_EXT = /\.(mp3|m4a|ogg|wav)$/i;
 // Netlify functions accept a request body of about 6 MB, and base64 adds a third, so keep the audio under 4 MB.
 export const MAX_AUDIO_BYTES = 4000000;
+
+export const SCENES = ['street', 'coffee', 'church'];
+export const PERFORMERS = ['punk', 'emo', 'skater', 'metal'];
 
 const HEAD = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' };
 
@@ -54,6 +58,41 @@ export function validateAdd(input, today) {
   if (!/^[A-Za-z0-9+\/]+={0,2}$/.test(data) || data.length < 100) return 'The audio did not arrive. Pick the file again.';
   if (base64Bytes(data) > MAX_AUDIO_BYTES) return 'That file is over 4 MB, which is the most this page can send. Export it as an mp3 or m4a at a lower quality and try again.';
   return '';
+}
+
+function luminance(hex) {
+  const c = [1, 3, 5].map(function (i) {
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+
+// Same rules as lib/tipjar.js (scene, performer, palette incl. the 7:1 banner contrast). Returns { error } or { look }.
+export function validateLook(input) {
+  const i = input || {};
+  const scene = String(i.scene || '').trim() || 'street';
+  const performer = String(i.performer || '').trim() || 'punk';
+  if (SCENES.indexOf(scene) < 0) return { error: 'Pick a room from the list.' };
+  if (PERFORMERS.indexOf(performer) < 0) return { error: 'Pick a performer from the list.' };
+  const heading = String(i.heading || '').trim();
+  const line = String(i.line || '').trim();
+  const button = String(i.button || '').trim();
+  if (heading.length > 80) return { error: 'The heading is over 80 characters.' };
+  if (line.length > 200) return { error: 'The line under the heading is over 200 characters.' };
+  if (button.length > 40) return { error: 'The button text is over 40 characters.' };
+  const pal = {};
+  const names = { accent: 'Highlight colour', paper: 'Banner colour', tint: 'Picture tint' };
+  for (const k of ['accent', 'paper', 'tint']) {
+    const v = String((i.palette && i.palette[k]) || '').trim().toLowerCase();
+    if (v && !/^#[0-9a-f]{6}$/.test(v)) return { error: names[k] + ' must be a colour like #e8b84b.' };
+    pal[k] = v;
+  }
+  if (pal.paper) {
+    const ratio = (luminance(pal.paper) + 0.05) / (luminance('#0d0d0b') + 0.05);
+    if (ratio < 7) return { error: 'The banner colour is too dark for the black lettering (contrast ' + ratio.toFixed(1) + ' to 1, it needs 7 to 1). Pick a lighter one.' };
+  }
+  return { look: { scene: scene, performer: performer, heading: heading, line: line, button: button, palette: pal } };
 }
 
 async function gh(token, method, path, body) {
@@ -103,6 +142,14 @@ function summary(site) {
     tipLinkSet: !!(site && site.tip && String(site.tip.url || '').trim()),
     scene: String(j.scene || '') || 'street',
     performer: String(j.performer || '') || 'punk',
+    heading: String(j.heading || ''),
+    line: String(j.line || ''),
+    button: String(j.button || ''),
+    palette: {
+      accent: String((j.palette && j.palette.accent) || ''),
+      paper: String((j.palette && j.palette.paper) || ''),
+      tint: String((j.palette && j.palette.tint) || '')
+    },
     sessions: sessions
   };
 }
@@ -192,6 +239,17 @@ export async function handle(request, env, now) {
         j.sessions = list;
         return { site: site };
       }, function () { return 'Tip jar: remove session "' + removed + '" (from the tools dashboard)'; });
+      return json(200, Object.assign({ ok: true, commit: out.commit }, summary(out.site)));
+    }
+
+    if (body.action === 'look') {
+      const v = validateLook(body);
+      if (v.error) return json(400, { error: v.error });
+      const out = await commitChange(ghToken, async function (site) {
+        const j = (site.tipJar = site.tipJar || {});
+        Object.assign(j, v.look);
+        return { site: site };
+      }, function () { return 'Tip jar: change the look and wording (from the tools dashboard)'; });
       return json(200, Object.assign({ ok: true, commit: out.commit }, summary(out.site)));
     }
 

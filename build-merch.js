@@ -999,6 +999,20 @@ if (problems.length) {
   process.exit(1);
 }
 fs.writeFileSync(HOME, home);
+
+// Previews for the tip jar look page (/portal/tip-jar/): every room with every performer, drawn with a stand-in
+// banner colour (#fe00fe) that the page swaps for the chosen one. Build output, gitignored, behind the tools login.
+(function () {
+  const dir = path.join(ROOT, 'portal', 'tip-jar', 'previews');
+  fs.mkdirSync(dir, { recursive: true });
+  const { SCENE_IDS, PERFORMERS } = require('./lib/tipjar-scenes.js');
+  SCENE_IDS.forEach(function (sc) {
+    PERFORMERS.forEach(function (pf) {
+      const o = tipJarScene(sc, { look: pf, palette: { paper: '#fe00fe' } });
+      fs.writeFileSync(path.join(dir, sc + '-' + pf + '.json'), JSON.stringify({ svg: o.svg, css: o.css }));
+    });
+  });
+})();
 console.log('[home]  wrote index.html -- ' + stamped.join(', ') +
   '; free song ' + (site.freeSong && site.freeSong.url ? 'ON' : 'off (url empty)') +
   '; video ' + ((site.video && site.video.youtubeId) || 'none'));
