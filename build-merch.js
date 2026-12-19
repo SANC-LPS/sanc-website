@@ -956,7 +956,7 @@ function tipJarBlock(site) {
     "f=tp.content.cloneNode(true);sty.textContent=f.querySelector('style').textContent;if(old){c.removeChild(old);}c.insertBefore(f.querySelector('svg'),c.firstChild);" +
     "r.querySelector('.tip-jar-line').innerHTML=ln(A.line);" +
     "for(i=0;i<A.sessions.length;i++){h+='<li><button type=\"button\" class=\"tip-jar-item\" data-src=\"'+esc(A.sessions[i].src)+'\" data-title=\"'+esc(A.sessions[i].title)+'\"><span class=\"tip-jar-item-title\">'+esc(A.sessions[i].title)+'</span></button></li>';}" +
-    "ul.innerHTML=h;lb.hidden=A.sessions.length<2;more(A.sessions.length);if(sb){sb.hidden=A.sessions.length<2;}wire();d.textContent='Last uploaded '+A.sessions[0].pretty;" +
+    "ul.innerHTML=h;lb.hidden=A.sessions.length<2;more(A.sessions.length);if(sb){sb.hidden=A.sessions.length<2;}wire();d.textContent='Set list last updated '+A.sessions[0].pretty;" +
     "var tb=r.querySelector('.tip-jar-tip');tb.href=A.tip;tb.textContent=A.button;" +
     "stage(k);pick(0,false);refill(0);}" +
     "r.tjStart=function(k){if(k>0&&k<D.length){swap(k);}};" +
@@ -983,7 +983,7 @@ function tipJarBlock(site) {
     '      <div class="tip-jar-listbox' + (artists[0].sessions.length > 2 ? ' more' : '') + '"' + (artists[0].sessions.length > 1 ? '' : ' hidden') + '><ul class="tip-jar-list">\n' + items + '\n    </ul>' +
       '<div class="tip-jar-bar" aria-hidden="true"><span class="tip-jar-up"></span><div class="tip-jar-track"><i class="tip-jar-thumb"></i></div><span class="tip-jar-down"></span></div></div>',
     '      <p class="tip-jar-now" aria-live="polite">Session: <span class="tip-jar-now-title">' + esc(first.title) + '</span></p>',
-    '      <p class="tip-jar-date">Last uploaded ' + esc(first.pretty) + '</p>',
+    '      <p class="tip-jar-date">Set list last updated ' + esc(first.pretty) + '</p>',
     '      <button type="button" class="tip-jar-shuffle" aria-pressed="true"' + (artists[0].sessions.length > 1 ? '' : ' hidden') + '>Shuffle: on</button>',
     '      <audio controls preload="none" src="' + esc(first.src) + '"></audio>',
     '    </div>',
