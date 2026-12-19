@@ -43,6 +43,12 @@ const music = JSON.parse(fs.readFileSync(path.join(ROOT, 'music.json'), 'utf8'))
 
 add('/merch/', path.join('merch', 'index.html'));
 
+// Open Mic sessions: listed only when the page carries the tip jar (without one it is noindex).
+(function () {
+  const f = path.join(ROOT, 'open-mic', 'index.html');
+  if (fs.existsSync(f) && fs.readFileSync(f, 'utf8').indexOf('id="tip-jar"') >= 0) add('/open-mic/', path.join('open-mic', 'index.html'));
+})();
+
 // Eleventy writes these from blog-src after this script runs, so they are
 // listed against their templates rather than their output.
 add('/blog/', path.join('blog-src', 'index.njk'));
