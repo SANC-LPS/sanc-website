@@ -74,14 +74,8 @@
         "scene": "street",
         "performer": "punk",
         "line": "",
-        "sessions": [
-          {
-            "title": "Playing around",
-            "file": "/site-audio/abe-playing-around-2026-12-19.m4a",
-            "date": "2026-12-19"
-          }
-        ],
-        "hidden": false
+        "sessions": [],
+        "hidden": true
       }
     ],
     "sessions": [
