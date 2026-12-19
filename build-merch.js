@@ -789,6 +789,7 @@ ${supportBlock}
 })();
 </script>
 
+<script src="/site-js/admin-menu.js" defer></script>
 </body>
 </html>
 `;
@@ -1055,6 +1056,7 @@ fs.writeFileSync(HOME, home);
     live ? jar.replace('<span class="section-label">BIR Open Mic</span>', '<span class="section-label">Live acoustic sessions</span>') : '',
     '</main>', '', footM[0], '',
     '<script>(function(){var y=new Date().getFullYear();var e=document.querySelectorAll(\'.yr\');for(var i=0;i<e.length;i++){e[i].textContent=y;}})();</script>',
+    '<script src="/site-js/admin-menu.js" defer></script>',
     '</body>', '</html>', ''
   ].filter(function (l) { return l !== ''; }).join('\n');
   fs.mkdirSync(path.join(ROOT, 'open-mic'), { recursive: true });
