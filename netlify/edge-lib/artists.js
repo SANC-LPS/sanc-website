@@ -4,14 +4,14 @@
 // email. A sign-up is a request: status "pending" until Abe approves it on the dashboard, which also adds the artist
 // to the collective list (name and date only). The password is kept only as a salted PBKDF2 hash.
 
-export const TERMS_VERSION = '1';
+export const TERMS_VERSION = '2';
 
 // The words the artist accepts. Plain language, from the "deal in plain words" section of the draft terms.
 // Changing any word means a new version number, so each acceptance says exactly which text was accepted.
 export const TERMS = [
   'Listening is free. Tips are optional.',
   'Tips go straight to you. You have your own tip link (for example PayPal or Venmo). The SANC site does not collect, hold or split any money.',
-  'The 10% is a suggestion, not a requirement. If you are tipped through the SANC site, please consider giving 10% of the value of those tips to the SANC site at the end of each month, as thanks for hosting. Nothing is taken automatically, and nobody is penalised for not giving.',
+  'If you are tipped through the SANC site, please consider giving up to, and no more than, 10% of the value of those tips to the SANC site at the end of each month, as thanks for hosting. Nothing is taken automatically, and nobody is penalised for not giving.',
   'Your music stays yours. You give the SANC site permission to publish the audio you upload, your name and your banner or logo on its BIR Open Mic scene, for as long as you are listed. You can ask for it to be taken down at any time.',
   'You confirm you own or control what you upload.',
   'Nothing goes live until Abe approves your sign-up and you have said yes in writing to being hosted.',
