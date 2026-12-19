@@ -150,6 +150,18 @@
 
   function $(id) { return document.getElementById(id); }
   function say(kind, text) { msg.className = kind; msg.textContent = text; window.scrollTo(0, 0); }
+  function reviewHtml(a) {
+    var p = a.profile, sg = a.songs || [], h = '';
+    if (a.published) return '<div class="d"><b>Published</b> on the site.</div>';
+    if (!p && !sg.length) return '<div class="d">Approved. They have not saved a profile or songs yet.</div>';
+    if (p) h += '<div class="d">Banner: ' + esc(p.name) + '. Room: ' + esc(p.scene) + ', performer: ' + esc(p.performer) + '. Tip link: ' + esc(p.tipUrl || '(none)') + (p.tipLabel ? ' (button: ' + esc(p.tipLabel) + ')' : '') + (p.line ? '. Line: ' + esc(p.line) : '') + '</div>';
+    for (var k = 0; k < sg.length; k++) {
+      h += '<div class="d">' + esc(sg[k].title) + ' (' + esc(sg[k].date) + ', ' + Math.round(sg[k].size / 100000) / 10 + ' MB)<br><audio controls preload="none" src="/api/tools-guests?audio=' + encodeURIComponent(a.key) + '&amp;id=' + encodeURIComponent(sg[k].id) + '" style="width:100%"></audio></div>';
+    }
+    if (p && p.tipUrl && sg.length) h += '<div class="btns"><button type="button" class="rm" data-act="supub" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '">Publish to the site</button></div>';
+    else h += '<div class="d">Needs a tip link and at least one song before it can be published.</div>';
+    return h;
+  }
   function esc(s) { var d = document.createElement('div'); d.appendChild(document.createTextNode(String(s))); return d.innerHTML.replace(/"/g, '&quot;'); }
   function setBusy(b) { busy = b; for (var i = 0; i < buttons.length; i++) $(buttons[i]).disabled = b; }
   function today() {
@@ -208,6 +220,7 @@
       var a = su[i];
       out += '<div class="g"><div class="nm">' + esc(a.name) + '<span class="tag ' + (a.status === 'approved' ? 'on' : 'off') + '">' + (a.status === 'approved' ? 'Approved' : 'Waiting') + '</span></div>' +
         '<div class="d">' + esc(a.email) + '</div><div class="d">Signed up ' + esc(String(a.createdAt).slice(0, 10)) + '. Accepted terms version ' + esc(a.termsVersion || '?') + ' on ' + esc(String(a.termsAcceptedAt || '').slice(0, 10)) + '</div>' +
+        (a.status === 'approved' ? reviewHtml(a) : '') +
         '<div class="btns">' + (a.status === 'approved' ? '' : '<button type="button" class="rm" data-act="suok" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '">Approve</button>') +
         '<button type="button" class="rm" data-act="sudel" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '">Delete</button></div></div>';
     }
@@ -265,6 +278,11 @@
       if (!window.confirm('Approve ' + t.getAttribute('data-name') + '? Their name goes on the collective list. Only do this once you have checked they are a Biblical indie rock artist.')) return;
       setBusy(true); say('wait', 'Approving...');
       call('POST', { action: 'signup-approve', key: t.getAttribute('data-key') }, done('Approved and added to the collective. Their email stays private.'));
+    } else if (act === 'supub') {
+      var when = window.prompt('Publish ' + t.getAttribute('data-name') + '? Their song(s) go on the public site and into the repo. Type the date they said yes in writing (YYYY-MM-DD):', '');
+      if (!when) return;
+      setBusy(true); say('wait', 'Publishing... this saves the audio to the site.');
+      call('POST', { action: 'signup-publish', key: t.getAttribute('data-key'), agreed: when.replace(/^\s+|\s+$/g, '') }, done('Published. It shows on the site after Netlify rebuilds (a minute or two).'));
     } else if (act === 'sudel') {
       if (!window.confirm('Delete the sign-up from ' + t.getAttribute('data-name') + '? Their name, email and password are removed.')) return;
       setBusy(true); say('wait', 'Deleting...');

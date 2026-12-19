@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Artist sign-in | BIR Open Mic</title>
+<link rel="icon" href="/site-img/favicon.svg?v=2" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Special+Elite&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0d0d0b; --gold:#e8b84b; --cream:#e8e0cc; --card:#16160f; --bad:#ff9b8a; --good:#9ad69a; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--ink); color: var(--cream); font: 16px/1.5 "Special Elite", "Courier New", monospace; padding: 1rem; max-width: 640px; margin: 0 auto; }
+  .brand { display: block; margin: 1rem 0 .2rem; font: 1.1rem "Bebas Neue", Impact, sans-serif; letter-spacing: .2em; color: var(--gold); text-decoration: none; }
+  h1 { font: 700 2rem/1.15 "Playfair Display", Georgia, serif; color: var(--cream); margin: .3rem 0 .4rem; }
+  h2 { font: 1.6rem "Bebas Neue", Impact, sans-serif; letter-spacing: .06em; color: var(--gold); font-weight: 400; margin-bottom: .6rem; }
+  .step { font-size: .8rem; letter-spacing: .15em; text-transform: uppercase; opacity: .7; margin-bottom: 1rem; }
+  .card { background: var(--card); border: 1px solid rgba(232,184,75,.5); padding: 1.1rem; margin: 1rem 0; }
+  p, li { margin-bottom: .7rem; }
+  ul { padding-left: 1.2rem; }
+  .terms li { margin-bottom: .8rem; }
+  label { display: block; margin: .9rem 0 .25rem; font-size: .9rem; }
+  input[type=text], input[type=email], input[type=password] { width: 100%; min-height: 48px; padding: 0 .7rem; background: #000; color: var(--cream); border: 1px solid rgba(232,184,75,.5); font: 1rem "Special Elite", monospace; }
+  .chk { display: flex; align-items: flex-start; gap: .7rem; margin-top: 1rem; }
+  .chk input { width: 24px; height: 24px; flex: none; margin-top: .1rem; }
+  .chk label { margin: 0; }
+  .hint { font-size: .8rem; opacity: .75; margin-top: .3rem; }
+  .row { display: flex; gap: .6rem; margin-top: 1.2rem; }
+  button { min-height: 48px; padding: 0 1.2rem; background: none; color: var(--cream); border: 1px solid rgba(232,224,204,.4); cursor: pointer; font: .9rem "Special Elite", monospace; }
+  button.go { flex: 1; background: var(--gold); color: var(--ink); border-color: var(--gold); font: 1.3rem "Bebas Neue", Impact, sans-serif; letter-spacing: .08em; }
+  button[disabled] { opacity: .5; cursor: default; }
+  #msg { margin: .9rem 0; padding: .8rem; border: 1px solid var(--bad); color: var(--bad); display: none; }
+  #msg.on { display: block; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  select, textarea { width: 100%; min-height: 48px; padding: .6rem .7rem; background: #000; color: var(--cream); border: 1px solid rgba(232,184,75,.5); font: 1rem "Special Elite", monospace; }
+  input[type=file] { width: 100%; padding: .6rem 0; color: var(--cream); font: .95rem "Special Elite", monospace; }
+  .song { display: flex; justify-content: space-between; gap: .6rem; align-items: center; border-top: 1px solid rgba(232,224,204,.2); padding: .6rem 0; }
+  .bar { height: 10px; background: #000; border: 1px solid rgba(232,184,75,.5); margin-top: .5rem; } .bar i { display: block; height: 100%; width: 0; background: var(--gold); }
+  #ok { margin: .9rem 0; padding: .8rem; border: 1px solid var(--good); color: var(--good); display: none; } #ok.on { display: block; }
+  [hidden] { display: none !important; }
+  a { color: var(--gold); }
+</style>
+</head>
+<body>
+<a class="brand" href="/">SANC</a>
+<h1>BIR Open Mic: your stage</h1>
+<div id="msg" role="alert"></div>
+<div id="ok" role="status"></div>
+<div id="loading" class="card">Loading...</div>
+
+<section class="card" id="login" hidden>
+  <h2>Sign in</h2>
+  <form id="lform" novalidate>
+    <label for="em">Email address</label>
+    <input type="email" id="em" maxlength="120" autocomplete="email" inputmode="email">
+    <label for="pw">Password</label>
+    <input type="password" id="pw" maxlength="200" autocomplete="current-password">
+    <div class="row"><button type="submit" class="go" id="lgo">Sign in</button></div>
+  </form>
+  <p class="hint" style="margin-top:1rem">No account yet? <a href="/join/">Ask to join</a>.</p>
+</section>
+
+<div id="home" hidden>
+  <section class="card" id="pending" hidden>
+    <h2>Waiting for approval</h2>
+    <p>Thanks for signing up. Abe has not approved your account yet. Once he has, come back here and sign in to set up your banner and add your songs.</p>
+  </section>
+
+  <section class="card" id="live" hidden>
+    <h2>You are on the BIR Open Mic</h2>
+    <p>Your banner and songs are published. To change them, ask Abe for now.</p>
+    <p><a href="/open-mic/">See the BIR Open Mic</a></p>
+  </section>
+
+  <div id="work" hidden>
+    <section class="card">
+      <h2>1. Your banner</h2>
+      <p class="hint" style="margin:0 0 .5rem">Nothing here goes public until Abe has your written yes and publishes it.</p>
+      <form id="pform" novalidate>
+        <label for="pname">Banner name</label>
+        <input type="text" id="pname" maxlength="40">
+        <label for="ptip">Your tip link</label>
+        <input type="text" id="ptip" maxlength="300" inputmode="url" placeholder="https://...">
+        <p class="hint">Where listeners send tips: your own PayPal, Venmo, Cash App or similar link. It must start with https://</p>
+        <label for="plabel">Tip button text (optional)</label>
+        <input type="text" id="plabel" maxlength="40">
+        <label for="pscene">Room</label>
+        <select id="pscene"><option value="street">Street corner</option><option value="coffee">Coffee shop</option><option value="church">Church</option></select>
+        <label for="pperf">Performer</label>
+        <select id="pperf"><option value="punk">Punk</option><option value="emo">Emo</option><option value="skater">Skater</option><option value="metal">Metal</option></select>
+        <label for="pline">A line about you (optional)</label>
+        <input type="text" id="pline" maxlength="200">
+        <div class="row"><button type="submit" class="go" id="psave">Save my banner</button></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>2. Your songs</h2>
+      <p class="hint" style="margin:0 0 .5rem">Up to <span id="maxsongs">6</span> songs, mp3, m4a, ogg or wav, up to <span id="maxmb">20</span> MB each. Only upload songs you wrote or have the right to share.</p>
+      <div id="songs"></div>
+      <form id="sform" novalidate>
+        <label for="stitle">Song title</label>
+        <input type="text" id="stitle" maxlength="100">
+        <label for="sdate">Date you recorded it</label>
+        <input type="text" id="sdate" maxlength="10" placeholder="YYYY-MM-DD" inputmode="numeric">
+        <label for="sfile">Audio file</label>
+        <input type="file" id="sfile" accept="audio/*,.mp3,.m4a,.ogg,.wav">
+        <div class="bar" id="bar" hidden><i id="barin"></i></div>
+        <div class="row"><button type="submit" class="go" id="sgo">Upload song</button></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>3. What happens next</h2>
+      <p>Abe listens to your songs and checks your tip link. When he has your written yes, he publishes your banner and songs on the BIR Open Mic.</p>
+    </section>
+  </div>
+  <div class="row"><button type="button" id="out">Sign out</button></div>
+</div>
+
+<script>
+(function () {
+  var busy = false, limits = { songs: 6, bytes: 20000000, chunk: 3000000 };
+  function $(id) { return document.getElementById(id); }
+  function err(t) { var m = $('msg'); m.textContent = t; m.className = t ? 'on' : ''; if (t) window.scrollTo(0, 0); }
+  function ok(t) { var m = $('ok'); m.textContent = t; m.className = t ? 'on' : ''; }
+  function call(method, body, cb) {
+    var x = new XMLHttpRequest();
+    x.open(method, '/api/artist');
+    x.setRequestHeader('Content-Type', 'application/json');
+    x.onload = function () {
+      var j = null;
+      try { j = JSON.parse(x.responseText); } catch (e) { j = null; }
+      cb(x.status, j || { error: 'The server sent something unexpected (' + x.status + ').' });
+    };
+    x.onerror = function () { cb(0, { error: 'No connection. Check your signal and try again.' }); };
+    x.send(body ? JSON.stringify(body) : null);
+  }
+  function esc(s) { var d = document.createElement('div'); d.appendChild(document.createTextNode(String(s))); return d.innerHTML; }
+  function today() { var d = new Date(); function p(n) { return (n < 10 ? '0' : '') + n; } return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); }
+
+  function show(j) {
+    $('loading').hidden = true;
+    if (!j.signedIn) { $('login').hidden = false; $('home').hidden = true; return; }
+    if (j.limits) limits = j.limits;
+    $('maxsongs').textContent = limits.songs; $('maxmb').textContent = Math.round(limits.bytes / 1000000);
+    $('login').hidden = true; $('home').hidden = false;
+    $('pending').hidden = j.status === 'approved';
+    $('live').hidden = !(j.status === 'approved' && j.published);
+    $('work').hidden = !(j.status === 'approved' && !j.published);
+    var p = j.profile || {};
+    if (!busy && document.activeElement.form !== $('pform')) {
+      $('pname').value = p.name || ''; $('ptip').value = p.tipUrl || ''; $('plabel').value = p.tipLabel || '';
+      $('pscene').value = p.scene || 'street'; $('pperf').value = p.performer || 'punk'; $('pline').value = p.line || '';
+    }
+    var h = '', s = j.songs || [];
+    if (!s.length) h = '<p>No songs yet.</p>';
+    for (var i = 0; i < s.length; i++) h += '<div class="song"><div>' + esc(s[i].title) + '<div class="hint">' + esc(s[i].date) + ', ' + Math.round(s[i].size / 100000) / 10 + ' MB</div></div><button type="button" data-del="' + esc(s[i].id) + '" data-title="' + esc(s[i].title) + '">Delete</button></div>';
+    $('songs').innerHTML = h;
+    $('sdate').value = $('sdate').value || today();
+  }
+  function after(status, j) { busy = false; $('psave').disabled = false; $('sgo').disabled = false; if (status !== 200) { err(j.error); return false; } err(''); show(j); return true; }
+
+  call('GET', null, function (st, j) { if (st !== 200) { $('loading').hidden = true; $('login').hidden = false; err(j.error); return; } show(j); });
+
+  $('lform').addEventListener('submit', function (e) {
+    e.preventDefault(); if (busy) return;
+    if (!$('em').value || !$('pw').value) { err('Enter your email and password.'); return; }
+    busy = true; $('lgo').disabled = true; err('');
+    call('POST', { action: 'login', email: $('em').value.replace(/^\s+|\s+$/g, ''), password: $('pw').value }, function (st, j) {
+      busy = false; $('lgo').disabled = false;
+      if (st !== 200) { err(j.error); return; }
+      $('pw').value = ''; show(j);
+    });
+  });
+  $('out').addEventListener('click', function () { call('POST', { action: 'logout' }, function () { $('home').hidden = true; $('login').hidden = false; ok(''); err(''); }); });
+
+  $('pform').addEventListener('submit', function (e) {
+    e.preventDefault(); if (busy) return;
+    busy = true; $('psave').disabled = true; ok('');
+    call('POST', { action: 'profile', name: $('pname').value, tipUrl: $('ptip').value, tipLabel: $('plabel').value, scene: $('pscene').value, performer: $('pperf').value, line: $('pline').value }, function (st, j) {
+      if (after(st, j)) ok('Saved.');
+    });
+  });
+
+  document.addEventListener('click', function (e) {
+    var id = e.target && e.target.getAttribute && e.target.getAttribute('data-del');
+    if (!id || busy) return;
+    if (!window.confirm('Delete "' + e.target.getAttribute('data-title') + '"?')) return;
+    busy = true; ok('');
+    call('POST', { action: 'song-delete', id: id }, function (st, j) { if (after(st, j)) ok('Song deleted.'); });
+  });
+
+  function rid() { var s = '', h = '0123456789abcdef'; for (var i = 0; i < 16; i++) s += h.charAt(Math.floor(Math.random() * 16)); return s; }
+  function b64(buf) { var b = new Uint8Array(buf), s = '', i; for (i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return window.btoa(s); }
+
+  $('sform').addEventListener('submit', function (e) {
+    e.preventDefault(); if (busy) return;
+    var f = $('sfile').files && $('sfile').files[0], title = $('stitle').value.replace(/^\s+|\s+$/g, ''), date = $('sdate').value.replace(/^\s+|\s+$/g, '');
+    if (!title) { err('Give the song a title.'); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { err('The date must look like 2026-12-18.'); return; }
+    if (!f) { err('Choose an audio file.'); return; }
+    if (f.size > limits.bytes) { err('That file is over ' + Math.round(limits.bytes / 1000000) + ' MB.'); return; }
+    busy = true; $('sgo').disabled = true; ok(''); err('');
+    var size = 2500000, count = Math.ceil(f.size / size), up = rid(), i = 0;
+    $('bar').hidden = false; $('barin').style.width = '0';
+    function fin(st, j) { $('bar').hidden = true; if (after(st, j)) { ok('Song uploaded.'); $('stitle').value = ''; $('sfile').value = ''; } }
+    function next() {
+      if (i >= count) { call('POST', { action: 'song-finish', uploadId: up, count: count, title: title, date: date }, fin); return; }
+      var r = new FileReader();
+      r.onload = function () {
+        call('POST', { action: 'song-chunk', uploadId: up, index: i, data: b64(r.result) }, function (st, j) {
+          if (st !== 200) { fin(st, j); return; }
+          i++; $('barin').style.width = Math.round(i / count * 100) + '%'; next();
+        });
+      };
+      r.onerror = function () { fin(0, { error: 'Could not read that file.' }); };
+      r.readAsArrayBuffer(f.slice(i * size, Math.min(f.size, (i + 1) * size)));
+    }
+    next();
+  });
+})();
+</script>
+</body>
+</html>
