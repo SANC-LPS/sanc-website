@@ -499,10 +499,8 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   (`site-img/tipjar-grain.png`), not an SVG filter. The old `sign` setting is
   gone (the new scene has no sign). Audio files go in `site-audio/`.
   Defaults (in `lib/tipjar.js`, editable in `site.json`): heading "Fresh from
-  the street corner", line "Tap the case and you will be listening to
-  Second Adam & the New Creations, live and acoustic, coffee-shop style: songs
-  from the albums, new ones, a hymn now and then. It keeps playing until you stop
-  it or leave the site. Free, and tips are optional.", button "Tip if you like
+  the street corner", line "Tap the scene to listen. Live and acoustic. Tips are optional." (shortened
+  by Abe's choice, 2026-12-19; the first sentence shows in gold), button "Tip if you like
   it". The line lists what Abe described (album songs, covers, new songs, hymns, possibly spoken dialogue); he should confirm the wording. The earlier "help fund the next one" claim was dropped. Not tested on a
   real phone or with real audio.
 - **Still needed from Abe to switch it on:** the tip URL (`tip.url`), the

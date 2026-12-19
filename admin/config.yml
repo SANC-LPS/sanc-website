@@ -106,7 +106,7 @@ collections:
                       - {label: "Accent (replaces the gold)", name: "accent", widget: "string", required: false}
                       - {label: "Banner colour", name: "paper", widget: "string", required: false}
                       - {label: "Tint", name: "tint", widget: "string", required: false}
-                  - {label: "Line under the heading", name: "line", widget: "text", required: false, hint: "Empty = Tap the picture to hear (name)."}
+                  - {label: "Line under the heading", name: "line", widget: "text", required: false, hint: "Empty = Tap the scene to hear (name)."}
                   - label: "Sessions"
                     name: "sessions"
                     widget: "list"
