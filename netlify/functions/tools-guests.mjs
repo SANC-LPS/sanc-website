@@ -1,7 +1,7 @@
 // Guest artists dashboard back end (the /portal/guests/ page talks to this).
 //   GET  /api/tools-guests   -> the collective list and every guest artist on the tip jar
 //   POST /api/tools-guests   -> { action: "member-add", name, joined, site? } / { action: "member-site", id, site } (site "" clears it)
-//                               { action: "member-add", name, joined } / { action: "member-remove", id }
+//                               { action: "member-add", name, joined } / { action: "member-remove", id } / { action: "artist-remove", id } (member and guest spot together)
 //                               { action: "guest-remove", collectiveId } / { action: "guest-hide", collectiveId, hidden }   (moderation)
 //                               { action: "signup-open", open } / { action: "signup-approve", key } / { action: "signup-delete", key }   (artist sign-up requests, kept in Netlify Blobs)
 //                               { action: "signup-publish", key, agreed, tipVerified: true }   (puts an approved artist's saved profile and songs on the live site; Abe has sent a small test payment to the tip link)
@@ -254,6 +254,20 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
         coll.members.splice(k, 1);
         return {};
       }, function () { return 'Collective: remove ' + who + ' (from the tools dashboard)'; });
+      return reply({ ok: true }, res);
+    }
+
+    if (body.action === 'artist-remove') { // one step for the one-card page: the guest entry (if any) and the member, in one commit
+      let who = '';
+      const res = await change(ghToken, async function (site, coll) {
+        const k = coll.members.findIndex(function (m) { return String(m.id) === id; });
+        if (k < 0) throw fail(404, 'That artist is already off the list.');
+        who = String(coll.members[k].name);
+        const f = findGuest(site, id);
+        if (f.i >= 0) f.list.splice(f.i, 1);
+        coll.members.splice(k, 1);
+        return {};
+      }, function () { return 'Collective: remove ' + who + ' and any guest spot (from the tools dashboard)'; });
       return reply({ ok: true }, res);
     }
 
