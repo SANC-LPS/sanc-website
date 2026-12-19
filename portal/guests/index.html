@@ -34,6 +34,9 @@
   button.rm { min-height: 40px; padding: 0 .8rem; flex: none; }
   a.rm { display: inline-flex; align-items: center; min-height: 40px; padding: 0 .8rem; flex: none; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; font-size: .9rem; }
   .hint { font-size: .8rem; opacity: .75; margin-top: .3rem; }
+  #toast { position: fixed; z-index: 50; max-width: min(22rem, calc(100vw - 16px)); padding: .6rem .8rem; background: var(--ink); border: 1px solid var(--cream); color: var(--cream); font: .9rem "Special Elite", monospace; box-shadow: 0 4px 14px rgba(0,0,0,.6); display: none; }
+  #toast.bad { border-color: var(--bad); color: var(--bad); }
+  #toast.good { border-color: var(--good); color: var(--good); }
   #msg { margin: .9rem 0; padding: .8rem; border: 1px solid rgba(232,224,204,.3); display: none; }
   #msg.bad { display: block; border-color: var(--bad); color: var(--bad); }
   #msg.good { display: block; border-color: var(--good); color: var(--good); }
@@ -67,6 +70,7 @@
 <p class="note">Private. Artists from the Biblical indie rock collective who play on your BIR Open Mic scene. Everything saves straight to the live site.</p>
 
 <div id="msg" role="status" aria-live="polite"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <div class="card">
   <h2>Sign-up requests</h2>
@@ -103,10 +107,25 @@
   var msg = document.getElementById('msg');
   var busy = false;
   var state = { members: [], guests: [] };
-  var buttons = ['gomember', 'goguest', 'sutoggle'];
+  var buttons = ['gomember', 'sutoggle'];
 
   function $(id) { return document.getElementById(id); }
-  function say(kind, text) { msg.className = kind; msg.textContent = text; window.scrollTo(0, 0); }
+  var anchor = null, toastTimer = null;
+  // A message appears right beside the button that was pressed (a small note under it); with no button (the top forms) it shows at the top of the page.
+  function say(kind, text) {
+    msg.className = kind; msg.textContent = text;
+    var tt = $('toast');
+    if (toastTimer) { window.clearTimeout(toastTimer); toastTimer = null; }
+    if (!anchor) { tt.style.display = 'none'; window.scrollTo(0, 0); return; }
+    msg.className = ''; msg.textContent = '';
+    tt.className = kind; tt.textContent = text; tt.style.display = 'block'; tt.style.left = '8px';
+    var w = tt.offsetWidth, h = tt.offsetHeight;
+    var top = anchor.bottom + 8;
+    if (top + h > window.innerHeight - 8) top = Math.max(8, anchor.top - h - 8);
+    tt.style.top = top + 'px';
+    tt.style.left = Math.max(8, Math.min(anchor.left, window.innerWidth - w - 8)) + 'px';
+    if (kind !== 'wait') toastTimer = window.setTimeout(function () { tt.style.display = 'none'; }, kind === 'bad' ? 9000 : 5000);
+  }
   function mailLink(a) {
     var body = 'Hi ' + a.name + ',\n\nYour sign-up for the BIR Open Mic is approved. Sign in here with the email and password you chose:\n\nhttps://secondadamnewcreations.com/artist/\n\nYou accepted the terms when you signed up. Set up your banner and add your songs there, and I will publish your page once I have looked it over.\n\nAbe';
     return 'mailto:' + encodeURIComponent(a.email) + '?subject=' + encodeURIComponent('You are approved for the BIR Open Mic') + '&body=' + encodeURIComponent(body);
@@ -246,6 +265,7 @@
       return;
     }
     if (!act || busy) return;
+    anchor = t.getBoundingClientRect();
     var id = t.getAttribute('data-id');
     if (act === 'suok') {
       if (!window.confirm('Approve ' + t.getAttribute('data-name') + '? Their name goes on the collective list. Only do this once you have checked they are a Biblical indie rock artist.')) return;
@@ -312,6 +332,7 @@
 
   $('sutoggle').addEventListener('click', function () {
     if (busy) return;
+    anchor = null;
     var open = $('sutoggle').getAttribute('data-open') !== '1';
     if (open && !window.confirm('Open sign-up? Anyone with the /join/ link can then send a request.')) return;
     setBusy(true); say('wait', 'Saving...');
@@ -321,6 +342,7 @@
   $('memberform').addEventListener('submit', function (e) {
     e.preventDefault();
     if (busy) return;
+    anchor = null;
     var name = $('mname').value.replace(/^\s+|\s+$/g, '');
     if (!name) { say('bad', 'Type the artist name.'); return; }
     if (!$('mjoined').value) { say('bad', 'Pick the date they signed up.'); return; }
