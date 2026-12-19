@@ -91,6 +91,7 @@ collections:
                 fields:
                   - {label: "Artist name", name: "name", widget: "string", hint: "Shown on the switcher and the banner. Up to 40 characters."}
                   - {label: "Hidden (keep saved, do not show)", name: "hidden", widget: "boolean", required: false, default: false}
+                  - {label: "Collective member", name: "collectiveId", widget: "relation", collection: "settings", file: "collective", search_fields: ["members.*.name"], display_fields: ["members.*.name"], value_field: "members.*.id", required: false, hint: "Must already be on the Collective members list. Add them there first."}
                   - {label: "Date the artist said yes in writing", name: "agreed", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false, hint: "Required before the artist can show."}
                   - {label: "Tip link (https)", name: "tipUrl", widget: "string", required: false, hint: "The artist's own PayPal.me, Venmo or similar link. Tips go straight to them."}
                   - {label: "Tip button text", name: "tipLabel", widget: "string", required: false, hint: "Empty = Tip if you like it"}
@@ -136,3 +137,24 @@ collections:
               - {label: "Published", name: "published", widget: "string"}
               - {label: "Source feed", name: "source", widget: "string", required: false}
               - {label: "Fetched", name: "fetched", widget: "string", required: false}
+      - label: "Collective members"
+        name: "collective"
+        file: "collective.json"
+        format: "json"
+        fields:
+          - label: "Notes (do not edit)"
+            name: "_README"
+            widget: "list"
+            collapsed: true
+            field: {label: "Line", name: "line", widget: "string", required: false}
+            required: false
+          - label: "Members"
+            name: "members"
+            widget: "list"
+            required: false
+            summary: "{{fields.name}} (joined {{fields.joined}})"
+            hint: "Biblical indie rock artists who have signed up to the collective. Only Abe edits this list. Names only: no emails or phone numbers, the repo is public."
+            fields:
+              - {label: "Artist name", name: "name", widget: "string"}
+              - {label: "Short code", name: "id", widget: "string", hint: "Lowercase letters, digits and hyphens, for example the-artist-name. Never change it after a guest points to it."}
+              - {label: "Date they signed up", name: "joined", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD"}

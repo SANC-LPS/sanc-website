@@ -556,9 +556,19 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   (2.6 s); the next artist's room appears and they walk in from the right and
   sit (1.7 s); the new track starts when they sit, if music was playing. The
   street corner has a different busker drawing, so it, and reduced motion, use
-  the short fade. **Not built yet:** a standing street busker; how collective
-  membership is checked; any real guest (needs their written yes, tip link,
-  audio).
+  the short fade. **Not built yet:** a standing street busker; any real guest
+  (needs their written yes, tip link, audio).
+- **Collective membership (Abe, 2026-12-19):** **Abe alone keeps the list.** An
+  artist is eligible once they have **signed up to the collective** (their
+  sign-up date is recorded); the standing rule that the collective is Biblical
+  indie rock artists stays as stated. Built: `collective.json` (`members[]` of
+  `id`, `name`, `joined`; empty today) read by `lib/collective.js`; a guest in
+  `site.json` needs a `collectiveId` on that list or the build stops; a
+  "Collective members" list in `/admin/` and a member picker on each guest. Not
+  decided (not assumed): what the sign-up looks like and where it is recorded
+  outside this repo, and what happens if a member leaves (for now Abe removes
+  them from the list, and any guest entry then stops the build until it is
+  hidden).
 - **Idea (Abe, 2026-12-18):** invite Biblical indie rock artists (Sower was the
   example) to play on the SANC site. The scene's banner changes to the guest
   artist, the music is that artist's live acoustic or raw audio, listeners can

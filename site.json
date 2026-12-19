@@ -37,7 +37,7 @@
     "tipJar.palette  optional colours { accent, paper, tint }, each written #rrggbb. accent replaces the",
     "              gold, paper is the banner colour (must stay light enough for black lettering),",
     "              tint is a soft wash over the whole picture. Empty = the standard look.",
-    "tipJar.guests[]  other artists on the artist switcher: { name, agreed, tipUrl, tipLabel, scene,",
+    "tipJar.guests[]  other artists on the artist switcher: { name, collectiveId (must be a member in collective.json), agreed, tipUrl, tipLabel, scene,",
     "              performer, logo, palette, line, hidden, sessions[] }. agreed = the date the artist said yes",
     "              in writing (required); hidden: true keeps an entry saved but off the site. Empty = no switcher.",
     "tipJar.sessions[]   { title, file, date } -- title is the song/session name, file is",
