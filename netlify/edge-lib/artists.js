@@ -4,7 +4,7 @@
 // email. A sign-up is a request: status "pending" until Abe approves it on the dashboard, which also adds the artist
 // to the collective list (name and date only). The password is kept only as a salted PBKDF2 hash.
 
-export const TERMS_VERSION = '8';
+export const TERMS_VERSION = '9';
 
 // The words the artist accepts. Plain language, from the "deal in plain words" section of the draft terms.
 // Changing any word means a new version number, so each acceptance says exactly which text was accepted.
@@ -15,7 +15,7 @@ export const TERMS = [
   'Your music stays yours. You give the SANC site permission to publish the audio you upload, your name and your banner or logo on the BIR Open Mic and in its embeds on other members\' sites, for as long as you are listed. You can ask for it to be taken down at any time.',
   'Your songs are kept private. The audio is stored in private storage, not in a public place, and your songs play only through the BIR Open Mic on the SANC site and in its embeds. There is no download button, and the listening links stop working after a few hours. This makes casual downloading and linking to your files from other sites hard, but it does not stop someone determined: a person with some technical skill can still fetch the audio, and anything that can be played can be recorded. We cannot promise a song can never be copied.',
   'You upload only your own original music that has not been released, and you keep all the rights to it. No covers and no samples of other people\'s recordings.',
-  'Nothing goes live until Abe approves it. He approves your sign-up and publishes your first set, and he will email you when you are approved and again when you are live. After that, you can change your room and performer and remove your own songs at any time on your own. New songs, changes to your banner name, line or button text, and any change to your tip link are reviewed by Abe before they go live.',
+  'Nothing goes live until Abe approves it. He approves your sign-up and publishes your first set, and he will email you when you are approved and again when you are live. After that, you can change your room and performer and remove your own songs at any time on your own. New songs, changes to your banner name, line or button text, and any change to your tip link are reviewed by Abe before they go live. Please allow up to 48 hours for him to get to a request; he is usually faster.',
   'Abe hosts the BIR Open Mic tool and, for now, is its sole moderator. He decides whether a song, a profile or any other upload is unsuitable or out of line with the collective\'s confession, and he can hide or remove it at any time.',
   'We count plays and taps on the tip button for each artist and each site, nothing else: no names, no listener details and no tip amounts. The counts are not secret: anyone can ask Abe for them and he will share them.',
   'We keep your name and email only to review your sign-up and contact you about it. You can ask Abe to delete them.'
@@ -118,6 +118,29 @@ export function waitingList(accounts) {
     if (a.siteRequest) out.push({ name: a.name, kind: 'site', text: 'Asked to show the embed on their website' });
   });
   return out;
+}
+
+// ---- the daily ping to Abe in Claude (ROADMAP item 23, part A) ----------------------------------------------------
+// A read-only token lets a scheduled Claude task read the waiting list (names and kinds only) at /api/waiting. Abe makes
+// it on the Guest artists page; the page shows it once, the store keeps only its SHA-256 hash.
+export const PING_KEY = 'pingToken';
+export async function makePingToken(store, now) {
+  const b = new Uint8Array(32);
+  crypto.getRandomValues(b);
+  const token = 'sanc_ping_' + toHex(b);
+  await store.set(PING_KEY, { hash: await sha256Hex(token), createdAt: new Date(now).toISOString() });
+  return token;
+}
+export async function pingTokenOk(store, header) {
+  const m = /^Bearer ([A-Za-z0-9_]{20,120})$/.exec(String(header || '').trim());
+  if (!m) return false;
+  const rec = await store.get(PING_KEY);
+  if (!rec || !rec.hash) return false;
+  const h = await sha256Hex(m[1]);
+  if (h.length !== rec.hash.length) return false;
+  let d = 0;
+  for (let i = 0; i < h.length; i++) d |= h.charCodeAt(i) ^ rec.hash.charCodeAt(i);
+  return d === 0;
 }
 
 // ---- artist sign-in (step 2) -------------------------------------------------------------------------------------

@@ -803,10 +803,14 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   to hear, banner/tip-link change request, website request. Names and kinds only.
   The two emails Abe sends by hand are not counted (the page only remembers them
   in his browser).
-- **A not built yet:** needs from Abe how often (hourly, morning and evening, or
-  daily) and a read-only token for a `/api/waiting` page, saved through the secure
-  credential form; the same list feeds it.
-- **Status:** C DONE (merged when Abe merges its PR); A WAITING on Abe (frequency and token).
+- **A built (2026-12-19):** Abe chose once a day. `GET /api/waiting`
+  (`netlify/functions/waiting.mjs`) answers only to a bearer token; Abe makes it
+  on the Guest artists page ("Daily ping in Claude", **Make a new token**: shown
+  once, only a hash is kept, a new one cancels the old). Then he saves it through
+  the secure credential form for `secondadamnewcreations.com`, and a daily
+  scheduled Claude task reads the list and pings his phone only when something
+  is waiting. Not verified: that the phone push reaches his phone.
+- **Status:** C DONE (merged). A built; WAITING on Abe: make the token, save it in the secure form, then the daily task is created.
 
 ## 24. Protect the artists' audio from public download
 
