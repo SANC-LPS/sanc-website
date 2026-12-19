@@ -17,5 +17,8 @@
     "check": "node tools/check-jsonld.js && node tools/check-links.js",
     "content": "node tools/content.js",
     "lyricvideo": "node tools/lyric-video.js"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
   }
 }

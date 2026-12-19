@@ -3,6 +3,7 @@
 //   POST /api/tools-guests   -> { action: "member-add", name, joined } / { action: "member-remove", id }
 //                               { action: "guest-save", collectiveId, name, agreed, tipUrl, tipLabel, scene, performer, line, hidden }
 //                               { action: "guest-remove", collectiveId }
+//                               { action: "signup-open", open } / { action: "signup-approve", key } / { action: "signup-delete", key }   (artist sign-up requests, kept in Netlify Blobs)
 //                               { action: "song-add", collectiveId, title, date, filename, data } / { action: "song-remove", collectiveId, file }
 // Same rules as the tip jar page: signed-in tools session only, one commit on main per change with TOOLS_GITHUB_TOKEN.
 // The rules a guest must meet are the ones lib/tipjar.js enforces at build time, so a change made here cannot break the build:
@@ -10,6 +11,7 @@
 
 import { readConfig, checkToken, readCookie } from '../edge-lib/session.js';
 import { commitChange, gh, exists, validateAdd, slug, SCENES, PERFORMERS } from './tools-tipjar.mjs';
+import { realStore, SETTINGS_KEY, listAccounts } from '../edge-lib/artists.js';
 
 const AUDIO_DIR = 'site-audio';
 const AUDIO_EXT = /\.(mp3|m4a|ogg|wav)$/i;
@@ -116,7 +118,7 @@ function findGuest(site, id) {
   return { list: list, i: list.findIndex(function (g) { return String(g.collectiveId) === id; }) };
 }
 
-export async function handle(request, env, now) {
+export async function handle(request, env, now, storeIn) {
   if (!sameOrigin(request)) return json(403, { error: 'Not allowed.' });
   const cfg = readConfig(function (k) { return env[k]; });
   if (!cfg) return json(503, { error: 'The tools login is not set up.' });
@@ -125,9 +127,23 @@ export async function handle(request, env, now) {
   const ghToken = String(env.TOOLS_GITHUB_TOKEN || '').trim();
   if (!ghToken) return json(503, { error: 'Saving is not set up yet. Add TOOLS_GITHUB_TOKEN in the Netlify environment variables.', needsToken: true });
 
+  let storeCache = storeIn || null;
+  const getStore = async function () { if (!storeCache) storeCache = await realStore(); return storeCache; };
+  // the sign-up requests ride along with every answer; if the private store is unavailable the rest still works
+  const withSignups = async function (v) {
+    try {
+      const st = await getStore();
+      const set = await st.get(SETTINGS_KEY);
+      return Object.assign(v, { signupOpen: !!(set && set.signupOpen === true), signups: await listAccounts(st), signupsError: '' });
+    } catch (e) {
+      return Object.assign(v, { signupOpen: false, signups: [], signupsError: 'Sign-up requests are not available (' + String(e.message || e).slice(0, 80) + ').' });
+    }
+  };
+  const reply = async function (extra, v) { return json(200, await withSignups(Object.assign(extra, v))); };
+
   try {
     if (request.method === 'GET') {
-      return json(200, view(await readSiteRaw(ghToken, BRANCH), await readCollective(ghToken, BRANCH)));
+      return json(200, await withSignups(view(await readSiteRaw(ghToken, BRANCH), await readCollective(ghToken, BRANCH))));
     }
     if (request.method !== 'POST') return json(405, { error: 'Not allowed.' });
     if (!/^application\/json/i.test(request.headers.get('content-type') || '')) return json(415, { error: 'Send JSON.' });
@@ -144,7 +160,7 @@ export async function handle(request, env, now) {
         coll.members.push({ id: memberId(v.name, coll.members.map(function (m) { return m.id; })), name: v.name, joined: v.joined });
         return {};
       }, function () { return 'Collective: add ' + v.name + ' (from the tools dashboard)'; });
-      return json(200, Object.assign({ ok: true }, res));
+      return reply({ ok: true }, res);
     }
 
     if (body.action === 'member-remove') {
@@ -157,7 +173,7 @@ export async function handle(request, env, now) {
         coll.members.splice(k, 1);
         return {};
       }, function () { return 'Collective: remove ' + who + ' (from the tools dashboard)'; });
-      return json(200, Object.assign({ ok: true }, res));
+      return reply({ ok: true }, res);
     }
 
     if (body.action === 'guest-save') {
@@ -177,7 +193,7 @@ export async function handle(request, env, now) {
         g.hidden = v.guest.hidden || !sessions.length; // never show a guest with no song: the build would stop
         return {};
       }, function () { return 'Guest artists: ' + (created ? 'add' : 'update') + ' ' + v.guest.name + ' (from the tools dashboard)'; });
-      return json(200, Object.assign({ ok: true }, res));
+      return reply({ ok: true }, res);
     }
 
     if (body.action === 'guest-remove') {
@@ -189,7 +205,7 @@ export async function handle(request, env, now) {
         f.list.splice(f.i, 1);
         return {};
       }, function () { return 'Guest artists: remove ' + who + ' (from the tools dashboard)'; });
-      return json(200, Object.assign({ ok: true }, res));
+      return reply({ ok: true }, res);
     }
 
     if (body.action === 'song-add') {
@@ -212,7 +228,7 @@ export async function handle(request, env, now) {
         list.push({ title: title, file: '/' + AUDIO_DIR + '/' + name, date: date });
         return { audio: { path: AUDIO_DIR + '/' + name, data: String(body.data) } };
       }, function () { return 'Guest artists: add song "' + title + '" for ' + id + ' (from the tools dashboard)'; });
-      return json(200, Object.assign({ ok: true }, res));
+      return reply({ ok: true }, res);
     }
 
     if (body.action === 'song-remove') {
@@ -229,7 +245,44 @@ export async function handle(request, env, now) {
         if (!list.length) g.hidden = true; // no song left: hide, or the build would stop
         return {};
       }, function () { return 'Guest artists: remove a song for ' + id + ' (from the tools dashboard)'; });
-      return json(200, Object.assign({ ok: true }, res));
+      return reply({ ok: true }, res);
+    }
+
+    if (body.action === 'signup-open') {
+      const st = await getStore();
+      const cur = (await st.get(SETTINGS_KEY)) || {};
+      cur.signupOpen = body.open === true;
+      await st.set(SETTINGS_KEY, cur);
+      return reply({ ok: true }, view(await readSiteRaw(ghToken, BRANCH), await readCollective(ghToken, BRANCH)));
+    }
+
+    if (body.action === 'signup-delete') {
+      const st = await getStore();
+      const key = String(body.key || '');
+      if (key.indexOf('account/') !== 0 || !(await st.get(key))) return json(404, { error: 'That sign-up is already gone.' });
+      await st.del(key);
+      return reply({ ok: true }, view(await readSiteRaw(ghToken, BRANCH), await readCollective(ghToken, BRANCH)));
+    }
+
+    if (body.action === 'signup-approve') {
+      const st = await getStore();
+      const key = String(body.key || '');
+      const acct = key.indexOf('account/') === 0 ? await st.get(key) : null;
+      if (!acct) return json(404, { error: 'That sign-up is already gone.' });
+      if (acct.status === 'approved') return json(400, { error: 'Already approved.' });
+      const joined = String(acct.createdAt || '').slice(0, 10) || today;
+      let newId = '';
+      const res = await change(ghToken, async function (site, coll) {
+        if (coll.members.some(function (m) { return String(m.name).toLowerCase() === String(acct.name).toLowerCase(); })) throw fail(400, acct.name + ' is already in the collective. Delete this sign-up or ask the artist for a different name.');
+        newId = memberId(acct.name, coll.members.map(function (m) { return m.id; }));
+        coll.members.push({ id: newId, name: acct.name, joined: joined });
+        return {};
+      }, function () { return 'Collective: add ' + acct.name + ' (approved sign-up, from the tools dashboard)'; });
+      acct.status = 'approved';
+      acct.collectiveId = newId;
+      acct.approvedAt = new Date(now).toISOString();
+      await st.set(key, acct);
+      return reply({ ok: true }, res);
     }
 
     return json(400, { error: 'Unknown action.' });
