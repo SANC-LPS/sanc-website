@@ -431,10 +431,11 @@
   }
 
   /* HERO CALL TO ACTION */
-  .hero-latest { margin-top: 2rem; font-family: 'Special Elite', cursive; font-size: 0.72rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--parchment); opacity: 0.85; animation: fadeUp 1.2s 0.5s ease both; }
+  .cta-group { display: flex; flex-direction: column; align-items: stretch; }
+  .hero-latest { margin: 0; padding: 0.55rem 1.2rem; text-align: center; font-family: 'Special Elite', cursive; font-size: 0.72rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--parchment); border: 1px solid var(--gold); border-bottom: 0; animation: fadeUp 1.2s 0.5s ease both; }
   .hero-cta {
-    display: flex; flex-wrap: wrap; gap: 0.9rem; justify-content: center;
-    margin-top: 0.7rem; animation: fadeUp 1.2s 0.5s ease both;
+    display: flex; flex-wrap: wrap; gap: 0.9rem; justify-content: center; align-items: flex-end;
+    margin-top: 1.8rem; animation: fadeUp 1.2s 0.5s ease both;
   }
   .cta-btn {
     display: inline-flex; align-items: center; justify-content: center;
@@ -641,9 +642,11 @@
     </div>
     <p class="hero-tagline">Poughkeepsie, New York</p>
     <p class="hero-tag">#biblicalindierock</p>
-    <p class="hero-latest">Latest release: Great Peace</p>
     <div class="hero-cta">
-      <a class="cta-btn cta-gold" href="https://ffm.to/great-peace" target="_blank" rel="noopener">Listen now</a>
+      <div class="cta-group">
+        <p class="hero-latest">Latest release: Great Peace</p>
+        <a class="cta-btn cta-gold" href="https://ffm.to/great-peace" target="_blank" rel="noopener">Listen now</a>
+      </div>
       <a class="cta-btn cta-ghost" href="/merch/">Shop Merch</a>
     </div>
   </div>
