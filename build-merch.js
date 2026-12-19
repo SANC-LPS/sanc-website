@@ -935,11 +935,15 @@ function tipJarBlock(site) {
     "ul.innerHTML=h;ul.hidden=A.sessions.length<2;wire();d.textContent='Last uploaded '+A.sessions[0].pretty;" +
     "var tb=r.querySelector('.tip-jar-tip');tb.href=A.tip;tb.textContent=A.button;" +
     "for(i=0;i<sw.length;i++){sw[i].setAttribute('aria-pressed',i===k?'true':'false');}pick(0,false);}" +
-    "function change(k){if(busy||k===cur){return;}busy=true;var was=!a.paused,calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,ms=calm?0:380;" +
-    "for(i=0;i<sw.length;i++){sw[i].disabled=true;}r.classList.add('tj-changing');" +
-    "setTimeout(function(){a.pause();swap(k);r.classList.remove('tj-changing');a.volume=1;" +
-    "for(i=0;i<sw.length;i++){sw[i].disabled=false;}busy=false;if(was){play();}},ms);}" +
-    "for(i=0;i<sw.length;i++){(function(k){sw[k].addEventListener('click',function(){change(k);});})(i);}})();";
+    "function has(){return !!c.querySelector('.tj-person');}" +
+    "function fade(ms,done){var v=a.volume,st=ms/20,j=0,h;if(a.paused||!ms){done();return;}h=setInterval(function(){j++;a.volume=Math.max(0,v*(1-j/st));if(j>=st){clearInterval(h);done();}},20);}" +
+    "function change(k){if(busy||k===cur){return;}busy=true;var was=!a.paused,calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,walk=!calm&&has();" +
+    "for(i=0;i<sw.length;i++){sw[i].disabled=true;}" +
+    "function fin(){for(i=0;i<sw.length;i++){sw[i].disabled=false;}r.classList.remove('tj-in');r.classList.remove('tj-changing');a.volume=1;busy=false;if(was){play();}}" +
+    "function enter(){swap(k);if(!calm&&has()){r.classList.remove('tj-changing');r.classList.add('tj-in');setTimeout(fin,1700);}else{fin();}}" +
+    "if(walk){r.classList.add('tj-out');fade(700,function(){a.pause();a.volume=1;});setTimeout(function(){r.classList.remove('tj-out');a.pause();enter();},2600);}" +
+    "else{r.classList.add('tj-changing');fade(calm?0:380,function(){});setTimeout(function(){a.pause();enter();},calm?0:380);}}" +
+"for(i=0;i<sw.length;i++){(function(k){sw[k].addEventListener('click',function(){change(k);});})(i);}})();";
   return [
     '<section id="tip-jar" aria-labelledby="tip-jar-title">',
     '  <div class="tip-jar-inner">',
