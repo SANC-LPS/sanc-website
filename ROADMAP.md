@@ -621,23 +621,14 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   needs a figure (the same busker figure with a different look, or one Abe
   approves per artist), so the look of guest figures is a decision for Abe and
   the artist.
-- **Proposed terms (Abe, 2026-12-18, revised the same day to a voluntary
-  give-back; to be written up before any artist is added; a first draft for
-  review exists outside the repo because the repo is public):** the 10% is a
-  **suggestion, not a requirement**. If an artist is tipped on someone else's
-  platform, they are asked to consider giving 10% of the value of those tips
-  back to the host at the end of each month.
-  1. *Guest artist on the SANC site:* tips go straight to the artist's own
-     link. The artist is invited to consider giving Abe 10% of what they
-     receive through the SANC site each month, for hosting.
-  2. *Another site using the tip jar software (item 20):* the software is free
-     and there is **no creator fee** to Abe. If a SANC song is tipped on that
-     site, Abe is invited to consider giving that site 10% of it each month.
-  3. *Clear and up front:* the terms are shown at first sign-up, before anyone
-     is added, and say plainly that the 10% is a suggestion and nothing is
-     taken automatically.
-- **Payment system: not needed (revised).** Because the 10% is voluntary, tips
-  go straight to each artist's own PayPal, Venmo or other link and nothing
+- **Give-back to hosts: DROPPED (Abe, 2026-12-19, typed: "I want to drop all
+  language about gifting to others").** There is no 10% suggestion, no thank-you
+  gift to hosts and no asking artists to report tips, in the terms, the site or
+  the dashboards. Tips go straight to each artist's own link, nothing passes
+  through SANC, and listening is free. The sign-up terms are version 6 without
+  that sentence. The final terms wording is still to be settled by Abe after the
+  embed work.
+- **Payment system: not needed.** Tips go straight to each artist's own PayPal, Venmo or other link and nothing
   passes through SANC. No payment platform, account opening or money-transmitter
   question arises. This replaces Abe's earlier plan to set up a payment system.
 - **Stripe Connect research: archived, not chosen (2026-12-18, from search
@@ -648,32 +639,23 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   peer-to-peer transfers are a real risk for an automatic split, so it would
   need Stripe's and a lawyer's written answer first. Details and a worked fee
   table are in the draft terms appendices.
-- **What the voluntary 10% implies (flagged, not decided):** the host cannot
-  see how much an artist is tipped, because tips go direct. The monthly
-  give-back therefore relies on the artist reporting their own total (a small
-  monthly note or a "tip report" from the artist's side). **Decided by Abe,
-  2026-12-18: a light condition of using the software** is that the site keeps
-  the artist switcher turned on, so listeners can pick other Biblical indie
-  rock artists; the host's own music still plays first by default. **Open to
-  every Biblical indie rock artist in the collective by default (Abe,
-  2026-12-18): being part of the collective is the condition, and no host
+- **Conditions of use (Abe, 2026-12-18):** a light condition of using the
+  software is that the site keeps the artist switcher turned on, so listeners
+  can pick other Biblical indie rock artists; the host's own music still plays
+  first by default. **Open to every Biblical indie rock artist in the collective
+  by default: being part of the collective is the condition, and no host
   declines or excludes a member.** Still needed: how membership of the
   collective is defined and checked (not yet stated, so not assumed), and each
-  artist's own written yes before their music is hosted (they own it). Software that is free "if you accept these terms" is a custom
-  licence, so the wording still needs a lawyer or accountant; I cannot give
-  legal or tax advice.
-- **The money question (decided by Abe, 2026-12-18):** option (b), **voluntary
-  give-back**: tips go straight to each artist's own link, with an
-  honour-system suggestion of 10% to the host each month, settled outside the
-  site. Options (a) no commission and (c) automatic split through a payment
-  service were not chosen; (c) would mean SANC handling other people's money.
-- **Monthly report per hosting artist (decided by Abe, 2026-12-18: "it's just
-  the honor system"):** Abe asked whether the app could keep a monthly report
-  per hosting artist. Because tips go direct to each artist's own link, the
-  site cannot see amounts, so **no report is built**. The monthly 10% rests on
-  each artist's own count, on trust. (Optional later, only if Abe asks: a count
-  of tip-button clicks per artist per month; it would not show amounts. Exact
-  amounts would need the archived automatic-split route.)
+  artist's own written yes before their music is hosted (they own it). Software
+  that is free "if you accept these terms" is a custom licence, so the wording
+  still needs a lawyer or accountant; I cannot give legal or tax advice.
+- **The money question (Abe, 2026-12-19):** tips go straight to each artist's own
+  link and nothing is settled between artists or hosts. Automatic splits through
+  a payment service were not chosen (SANC would be handling other people's
+  money).
+- **Traffic (Abe, 2026-12-19):** the site counts plays and taps on the tip button
+  per host site and artist (never amounts, never visitors), for a Traffic page
+  Abe can copy a report from; amounts are not tracked or asked for.
 - **Also needed from Abe:** a written yes from each guest artist to host their
   audio, name and logo (they own their music); who may sign up (invite only is
   the safer start); how guest audio gets onto the site (the artist sends files
