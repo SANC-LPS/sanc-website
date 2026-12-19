@@ -8,7 +8,7 @@
 // The repo is public and publish="." serves it, so this function is the only place the token is ever used.
 
 import { readConfig, checkToken, readCookie } from '../edge-lib/session.js';
-import { newAudioId, putAudio, delAudio, putPiece, finishPieces, dropPieces, realAudioStore, AUDIO_TYPES, sessionKey } from '../edge-lib/audio.js';
+import { newAudioId, putAudio, delAudio, putPiece, finishPieces, dropPieces, realAudioStore, AUDIO_TYPES, sessionKey, setListIds, pickSetList, setListAdd, setListDrop } from '../edge-lib/audio.js';
 import { sniffAudio, MAX_SONG_BYTES, MAX_PIECES } from '../edge-lib/artists.js';
 
 const OWNER = 'SANC-LPS';
@@ -137,8 +137,11 @@ export async function exists(token, ref, path) {
 
 function summary(site) {
   const j = (site && site.tipJar) || {};
+  // the library is every session; onSet says which are on the set list, and `setList` is the play order (private song keys)
+  const playing = setListIds(j).map(function (id) { return 'private:' + id; });
   const sessions = (Array.isArray(j.sessions) ? j.sessions : []).map(function (s) {
-    return { title: String(s.title || ''), date: String(s.date || ''), file: sessionKey(s) };
+    const file = sessionKey(s);
+    return { title: String(s.title || ''), date: String(s.date || ''), file: file, onSet: playing.indexOf(file) >= 0 || (!s.id && !Array.isArray(j.setList)) };
   });
   return {
     tipLinkSet: !!(site && site.tip && String(site.tip.url || '').trim()),
@@ -152,7 +155,8 @@ function summary(site) {
       paper: String((j.palette && j.palette.paper) || ''),
       tint: String((j.palette && j.palette.tint) || '')
     },
-    sessions: sessions
+    sessions: sessions,
+    setList: playing
   };
 }
 
@@ -231,6 +235,7 @@ export async function handle(request, env, now, audioStore) {
           const j = (site.tipJar = site.tipJar || {});
           const list = (j.sessions = Array.isArray(j.sessions) ? j.sessions : []);
           list.push({ title: title, id: id, date: date });
+          setListAdd(j, id);
           return { site: site, title: title };
         }, function (plan) { return 'Tip jar: add session "' + plan.title + '" (from the tools dashboard)'; });
       } catch (e) { try { await delAudio(astore, id); } catch (e2) { /* nothing to tidy */ } throw e; }
@@ -269,6 +274,7 @@ export async function handle(request, env, now, audioStore) {
           const j = (site.tipJar = site.tipJar || {});
           const list = (j.sessions = Array.isArray(j.sessions) ? j.sessions : []);
           list.push({ title: title, id: id, date: date });
+          setListAdd(j, id);
           return { site: site, title: title };
         }, function (plan) { return 'Tip jar: add session "' + plan.title + '" (from the tools dashboard)'; });
       } catch (e) { try { await delAudio(astore, id); } catch (e2) { /* nothing to tidy */ } throw e; }
@@ -284,11 +290,27 @@ export async function handle(request, env, now, audioStore) {
         const i = list.findIndex(function (s) { return sessionKey(s) === file; });
         if (i < 0) throw Object.assign(new Error('That session is already gone.'), { status: 404 });
         removed = String(list[i].title || '');
+        if (list[i].id) {
+          const why = setListDrop(j, String(list[i].id));
+          if (why) throw Object.assign(new Error(why), { status: 400, user: true });
+        }
         list.splice(i, 1);
         j.sessions = list;
         return { site: site };
       }, function () { return 'Tip jar: remove session "' + removed + '" (from the tools dashboard)'; });
       if (file.indexOf('private:') === 0) { try { await delAudio(audioStore || await realAudioStore(), file.slice(8)); } catch (e) { /* the page change is done */ } }
+      return json(200, Object.assign({ ok: true, commit: out.commit }, summary(out.site)));
+    }
+
+    // The set list is Abe's ordered pick from the library. Songs already in the library can be switched on, off and reordered at will.
+    if (body.action === 'setlist') {
+      const ids = (Array.isArray(body.ids) ? body.ids : []).map(function (x) { return String(x).replace(/^private:/, ''); });
+      const out = await commitChange(ghToken, async function (site) {
+        const j = (site.tipJar = site.tipJar || {});
+        const why = pickSetList(j, ids);
+        if (why) throw Object.assign(new Error(why), { status: 400, user: true });
+        return { site: site };
+      }, function () { return 'Tip jar: change the set list (from the tools dashboard)'; });
       return json(200, Object.assign({ ok: true, commit: out.commit }, summary(out.site)));
     }
 
@@ -305,6 +327,7 @@ export async function handle(request, env, now, audioStore) {
 
     return json(400, { error: 'Unknown action.' });
   } catch (e) {
+    if (e.user) return json(e.status || 400, { error: e.message });
     if (e.status === 401 || e.status === 403) return json(502, { error: 'GitHub refused the saved token. Check TOOLS_GITHUB_TOKEN in Netlify (it may be expired or missing permission).' });
     if (e.status === 404 && /already gone/.test(e.message)) return json(404, { error: e.message });
     return json(502, { error: String(e.message || 'Could not save.') });

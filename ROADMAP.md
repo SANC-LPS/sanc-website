@@ -859,15 +859,19 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 25. Song library and set list builder, long live sessions
 
-- **Status:** IN PROGRESS. Item 24 is merged (#108), so this is unblocked, and
-  Abe said to work the roadmap (2026-12-19). **Part 1 DONE in this PR: long
-  uploads.** Uploads go up in 2 MiB pieces, up to 150 MB, straight into private
-  storage; an artist's song is not playable until Abe publishes it; Abe's own
-  Tip jar page takes the same long uploads. **Part 2 NOT DONE: the song
-  library and set list builder** (every upload stays in a library, the set list
-  is the artist's ordered pick, only new uploads need approval, set list
-  changes go live on their own, same for Abe's SANC sessions). Not tested on
-  a real deploy: pieces in real Blobs, an hour-long song, Safari.
+- **Status:** BUILT, awaiting merge (part 1 merged #110; part 2 in the
+  library and set list PR). Every song stays in a library; the set list is the
+  ordered pick (`setList` of song ids in `site.json`, on `tipJar` and on each
+  `tipJar.guests[]`; `lib/tipjar.js` `applySetList`; helpers in
+  `netlify/edge-lib/audio.js`). Abe: Tip jar dashboard, "Your library and set
+  list" (tick On, Up/Down, Save set list; action `setlist`). Artists: same on
+  `/artist/` once live (action `setlist`, one commit to `main`, no approval).
+  A new upload still waits for Abe and joins the end of the set list when he
+  publishes it. Removing a song also removes it from the set list; the last
+  song on the set list cannot be removed while other songs sit in the library.
+  Not tested on a real deploy. Still open: chapter times for a long recording,
+  how Abe reviews an hour-long file. Note: titles of library songs that are
+  off the set list are still in the public `site.json` (audio stays private).
 - **Abe's design (2026-12-19):** every song an artist uploads stays in their
   library. The set list is the artist's own ordered pick from the library, and
   they change it at will. **Only new uploads need Abe's approval**; reordering

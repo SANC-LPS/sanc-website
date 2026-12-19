@@ -16,7 +16,7 @@ import { readConfig, checkToken, readCookie } from '../edge-lib/session.js';
 import { commitChange, gh, exists, validateAdd, slug, SCENES, PERFORMERS } from './tools-tipjar.mjs';
 import { realStore, SETTINGS_KEY, listAccounts } from '../edge-lib/artists.js';
 import { audioKey } from './artist.mjs';
-import { putAudio, delAudio, setLive, readSlice, parseRange, realAudioStore, AUDIO_TYPES, sessionKey } from '../edge-lib/audio.js';
+import { putAudio, delAudio, setLive, readSlice, parseRange, realAudioStore, AUDIO_TYPES, sessionKey, setListAdd, setListDrop } from '../edge-lib/audio.js';
 
 const AUDIO_DIR = 'site-audio';
 const AUDIO_EXT = /\.(mp3|m4a|ogg|wav)$/i;
@@ -55,6 +55,7 @@ export function view(site, coll) {
         collectiveId: String(g.collectiveId || ''), name: String(g.name || ''), agreed: String(g.agreed || ''),
         tipUrl: String(g.tipUrl || ''), tipLabel: String(g.tipLabel || ''), scene: String(g.scene || '') || 'street',
         performer: String(g.performer || '') || 'punk', line: String(g.line || ''), hidden: g.hidden === true,
+        setList: Array.isArray(g.setList) ? g.setList.map(String) : null,
         sessions: (Array.isArray(g.sessions) ? g.sessions : []).map(function (s) {
           return { title: String(s.title || ''), date: String(s.date || ''), file: sessionKey(s) };
         })
@@ -295,6 +296,8 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
         const list = Array.isArray(g.sessions) ? g.sessions : [];
         const k = list.findIndex(function (s) { return sessionKey(s) === file; });
         if (k < 0) throw fail(404, 'That song is already gone.');
+        const why = list[k].id ? setListDrop(g, String(list[k].id)) : '';
+        if (why) throw fail(400, why);
         list.splice(k, 1);
         g.sessions = list;
         if (!list.length) g.hidden = true; // no song left: hide, or the build would stop
@@ -303,7 +306,7 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
       if (file.indexOf('private:') === 0) { try { await delAudio(await audioStore(), file.slice(8)); } catch (e) { /* the page change is done */ } }
       try { // keep the artist's own list in step
         const st = await getStore(), ac = await accountFor(st, id);
-        if (ac) { const acct = await st.get(ac.key); acct.songs = (acct.songs || []).filter(function (x) { return String(x.file) !== file; }); await st.set(ac.key, acct); }
+        if (ac) { const acct = await st.get(ac.key); acct.songs = (acct.songs || []).filter(function (x) { return String(x.file) !== file; }); if (Array.isArray(acct.setList)) acct.setList = acct.setList.filter(function (x) { return 'private:' + x !== file; }); await st.set(ac.key, acct); }
       } catch (e) { /* the page change is done; the artist's list is tidied next time */ }
       return reply({ ok: true }, res);
     }
@@ -468,7 +471,7 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
           if (f.i < 0) throw fail(404, 'They are not a guest artist any more.');
           const g = f.list[f.i];
           g.sessions = Array.isArray(g.sessions) ? g.sessions : [];
-          if (!g.sessions.some(function (x) { return x.id === sid; })) g.sessions.push({ title: sg.title, id: sid, date: sg.date }); // a retry after a lost reply must not add it twice
+          if (!g.sessions.some(function (x) { return x.id === sid; })) { g.sessions.push({ title: sg.title, id: sid, date: sg.date }); setListAdd(g, sid); } // a retry after a lost reply must not add it twice
           if (g.hidden === true && body.show === true) g.hidden = false;
           return {};
         }, function () { return 'Guest artists: publish a new song for ' + acct.name + ' (from the tools dashboard)'; });
@@ -476,6 +479,7 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
       const fr2 = (await st.get(key)) || acct; // new uploads may have arrived during the commit
       const mine = (fr2.songs || []).find(function (x) { return x.id === sid; });
       if (mine) { mine.file = file; delete mine.pending; }
+      if (Array.isArray(fr2.setList) && fr2.setList.indexOf(sid) < 0) fr2.setList.push(sid);
       await st.set(key, fr2);
       try { await st.del(audioKey(key, sid)); } catch (e) { /* kept copy is harmless */ }
       return reply({ ok: true }, res);

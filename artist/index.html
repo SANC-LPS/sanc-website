@@ -102,7 +102,9 @@
     <section class="card">
       <h2>2. Your songs</h2>
       <p class="hint" style="margin:0 0 .5rem">Think of it as a coffee-shop set: about <span id="maxmin">60</span> minutes of music. Choose all your songs in one go. Files can be mp3, m4a, ogg or wav, up to <span id="maxmb">20</span> MB each. Only upload your own original songs that have not been released, and that you keep all the rights to. No covers and no samples.</p>
+      <p class="hint" id="sethead" hidden style="margin:0 0 .5rem">Every song stays in your library. Tick <b>On</b> for the songs that play on your page and use Up and Down to set the order. Changes to your set list go live on their own. A brand-new song waits for Abe to listen first. Delete removes a song for good.</p>
       <div id="songs"></div>
+      <div class="row"><button type="button" class="go" id="sgoset" hidden>Save set list</button></div>
       <div id="minutes" class="hint" style="margin:.4rem 0"></div>
       <div class="note" id="mnote" role="status"></div>
       <form id="sform" novalidate>
@@ -176,8 +178,22 @@
     if (j.published && rq) note('pnote', 'Waiting for Abe: your changes to the banner text or tip link. Your live page still shows what he approved.');
     var h = '', s = j.songs || [];
     if (!s.length) h = '<p>No songs yet.</p>';
-    for (var i = 0; i < s.length; i++) h += '<div class="song"><div>' + esc(s[i].title) + (s[i].pending ? ' <b>(waiting for Abe to listen)</b>' : '') + '<div class="hint">' + esc(s[i].date) + ', ' + (s[i].seconds ? fmt(s[i].seconds) + ', ' : '') + Math.round(s[i].size / 100000) / 10 + ' MB</div></div><button type="button" data-del="' + esc(s[i].id) + '" data-title="' + esc(s[i].title) + '">Delete</button></div>';
-    $('songs').innerHTML = h;
+    var live = !!j.published, i;
+    if (live) {
+      // the set list: live songs on it first, in play order; then live songs that are only in the library; then new songs waiting for Abe
+      var by = {}, on = [], off = [], wait = [];
+      for (i = 0; i < s.length; i++) { by[s[i].id] = s[i]; if (s[i].pending) wait.push(s[i]); }
+      var order = j.setList || s.filter(function (x) { return !x.pending; }).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }).map(function (x) { return x.id; });
+      for (i = 0; i < order.length; i++) { if (by[order[i]] && !by[order[i]].pending) { on.push(by[order[i]]); by[order[i]].inSet = true; } }
+      for (i = 0; i < s.length; i++) { if (!s[i].pending && !s[i].inSet) off.push(s[i]); }
+      sitems = on.map(function (x) { return { s: x, on: true }; }).concat(off.map(function (x) { return { s: x, on: false }; })).concat(wait.map(function (x) { return { s: x, on: false, wait: true }; }));
+      sdirty = false;
+      drawSongs();
+    } else {
+      for (i = 0; i < s.length; i++) h += songRow(s[i], '');
+      $('songs').innerHTML = h;
+      $('sethead').hidden = true; $('sgoset').hidden = true;
+    }
     var tot = 0, unk = 0; for (i = 0; i < s.length; i++) { if (s[i].seconds) tot += s[i].seconds; else unk++; }
     var mins = Math.round(tot / 60);
     $('minutes').textContent = s.length ? 'Your set so far: ' + mins + ' of ' + limits.minutes + ' minutes' + (unk ? ' (' + unk + ' song' + (unk > 1 ? 's' : '') + ' with no length recorded not counted)' : '') + '.' : '';
@@ -188,6 +204,43 @@
     $('reviewnote').textContent = j.ready ? 'Sent. Abe will listen and publish your page. You can still change things until then.' : 'When your banner and all your songs are in, press the button. Abe then listens once and publishes your page.';
     $('sdate').value = $('sdate').value || today();
   }
+  var sitems = [], sdirty = false;
+  function songRow(x, extra) {
+    return '<div class="song"><div>' + esc(x.title) + (x.pending ? ' <b>(waiting for Abe to listen)</b>' : '') + '<div class="hint">' + esc(x.date) + ', ' + (x.seconds ? fmt(x.seconds) + ', ' : '') + Math.round(x.size / 100000) / 10 + ' MB</div></div>' + extra + '<button type="button" data-del="' + esc(x.id) + '" data-title="' + esc(x.title) + '">Delete</button></div>';
+  }
+  function drawSongs() {
+    var h = '';
+    for (var i = 0; i < sitems.length; i++) {
+      var it = sitems[i], extra = '';
+      if (!it.wait) extra = '<label style="flex:none;display:flex;align-items:center;gap:.3rem;margin:0"><input type="checkbox" data-on="' + i + '"' + (it.on ? ' checked' : '') + '> On</label>' +
+        (it.on ? '<button type="button" data-mv="' + i + '" data-d="-1" aria-label="Move up">Up</button><button type="button" data-mv="' + i + '" data-d="1" aria-label="Move down">Down</button>' : '');
+      h += songRow(it.s, extra);
+    }
+    $('songs').innerHTML = h;
+    $('sethead').hidden = false; $('sgoset').hidden = !sdirty;
+  }
+  document.addEventListener('change', function (e) {
+    var i = e.target && e.target.getAttribute && e.target.getAttribute('data-on');
+    if (i === null || i === undefined) return;
+    sitems[Number(i)].on = e.target.checked;
+    sitems = sitems.filter(function (x) { return x.on; }).concat(sitems.filter(function (x) { return !x.on && !x.wait; })).concat(sitems.filter(function (x) { return x.wait; }));
+    sdirty = true; drawSongs();
+  });
+  document.addEventListener('click', function (e) {
+    var i = e.target && e.target.getAttribute && e.target.getAttribute('data-mv');
+    if (i === null || i === undefined) return;
+    var a = Number(i), b = a + Number(e.target.getAttribute('data-d'));
+    if (b < 0 || b >= sitems.length || !sitems[b].on) return;
+    var t = sitems[a]; sitems[a] = sitems[b]; sitems[b] = t;
+    sdirty = true; drawSongs();
+  });
+  $('sgoset').addEventListener('click', function () {
+    if (busy) return;
+    var ids = sitems.filter(function (x) { return x.on; }).map(function (x) { return x.s.id; });
+    if (!ids.length) { note('snote', 'Keep at least one song on your set list.', true); return; }
+    busy = true; ok(''); note('snote', '');
+    call('POST', { action: 'setlist', ids: ids }, function (st, j) { if (after(st, j, 'snote')) note('snote', 'Set list saved. It is live in a minute or two.'); });
+  });
   function after(status, j, nid) { busy = false; $('psave').disabled = false; $('sgo').disabled = false; $('rgo').disabled = false; if (status !== 200) { if (nid) note(nid, j.error, true); else err(j.error); return false; } err(''); show(j); return true; }
 
   call('GET', null, function (st, j) { if (st !== 200) { $('loading').hidden = true; $('login').hidden = false; err(j.error); return; } show(j); });

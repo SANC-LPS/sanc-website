@@ -5,6 +5,7 @@
 //                     { action: "song-chunk", uploadId, index, data }       one piece (up to 3 MB) of a song
 //                     { action: "song-finish", uploadId, count, title, date } puts the pieces together
 //                     { action: "song-delete", id }
+//                     { action: "setlist", ids }   the ordered pick of live songs that play on the page (goes live on its own)
 // Before Abe publishes an artist, everything they save stays private in Netlify Blobs. Once published, only these go live on
 // their own, each as one commit to main touching just their own guest entry and audio files: the room and performer, and
 // removing one of their songs. Everything else waits for Abe (Abe's decision, 2026-12-19): a new song stays private until he
@@ -18,7 +19,7 @@ import {
 } from '../edge-lib/artists.js';
 import { readCookie } from '../edge-lib/session.js';
 import { commitChange } from './tools-tipjar.mjs';
-import { delAudio, putPiece, finishPieces, dropPieces, realAudioStore, sessionKey } from '../edge-lib/audio.js';
+import { delAudio, putPiece, finishPieces, dropPieces, realAudioStore, sessionKey, setListIds, pickSetList, setListDrop } from '../edge-lib/audio.js';
 
 const HEAD = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' };
 function json(status, body, extra) { return new Response(JSON.stringify(body), { status: status, headers: Object.assign({}, HEAD, extra || {}) }); }
@@ -162,13 +163,32 @@ export async function handle(request, env, now, store, delay, audioStore) {
           const k = g.sessions.findIndex(function (x) { return sessionKey(x) === file; });
           if (k < 0) return {}; // Abe already removed it
           if (g.sessions.length < 2) throw userErr(400, 'Keep at least one song on your page. Add another before deleting this one.');
+          const why = g.sessions[k].id ? setListDrop(g, String(g.sessions[k].id)) : '';
+          if (why) throw userErr(400, why);
           g.sessions.splice(k, 1);
+          acct.setList = Array.isArray(g.setList) ? g.setList.slice() : undefined;
           return file.indexOf('private:') === 0 ? {} : { remove: [file.slice(1)] }; // a protected song has no file in the repo
         }, 'Artist update: ' + acct.name + ' removed a song (from /artist/)');
         if (file.indexOf('private:') === 0) { try { await delAudio(audioStore || await realAudioStore(), file.slice(8)); } catch (e) { /* the page change is done */ } }
       }
       acct.songs.splice(i, 1);
       try { await store.del(audioKey(key, id)); await delAudio(audioStore || await realAudioStore(), id); } catch (e) { /* nothing left to delete */ }
+      await store.set(key, acct);
+      return json(200, Object.assign({ ok: true, signedIn: true }, publicAccount(acct)));
+    }
+
+    // The set list: the artist's own ordered pick from the songs Abe has already published. Reordering or switching songs on and
+    // off needs no approval (Abe's design, 2026-12-19); only a brand-new song does.
+    if (b.action === 'setlist') {
+      if (!acct.published) return json(400, { error: 'Your set list opens once you are live.' });
+      const ids = (Array.isArray(b.ids) ? b.ids : []).map(String);
+      let after = null;
+      await liveEdit(env, acct, function (g) {
+        const why = pickSetList(g, ids);
+        if (why) throw userErr(400, why);
+        after = g.setList.slice();
+      }, 'Artist update: ' + acct.name + ' changed their set list (from /artist/)');
+      acct.setList = after;
       await store.set(key, acct);
       return json(200, Object.assign({ ok: true, signedIn: true }, publicAccount(acct)));
     }

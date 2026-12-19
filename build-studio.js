@@ -46,7 +46,7 @@ const openMic = { url: SITE_URL + '/open-mic/', artists: [] };
 (function () {
   const jar = require('./lib/tipjar.js').tipJar(rd('site.json'), ROOT);
   if (!jar) return;
-  const one = function (name, sessions) { return { name: name, songs: sessions.length, newest: sessions[0].date, newestPretty: sessions[0].pretty }; };
+  const one = function (name, sessions) { return { name: name, songs: sessions.length, newest: sessions.newest.date, newestPretty: sessions.newest.pretty }; };
   openMic.artists.push(one(cfg.bandName, jar.sessions));
   jar.guests.forEach(function (g) { openMic.artists.push(one(g.name, g.sessions)); });
 })();

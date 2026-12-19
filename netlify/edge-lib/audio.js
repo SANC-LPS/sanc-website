@@ -166,3 +166,46 @@ export function fromThisSite(request, needHeader) {
 
 // the song a session points at: a private id or a legacy public file
 export function sessionKey(s) { return s && s.id ? 'private:' + s.id : String((s && s.file) || ''); }
+
+// ---- Library and set list (ROADMAP item 25) ----
+// An owner is site.json `tipJar` (Abe's SANC sessions) or one `tipJar.guests[]` entry. Its `sessions` are the library; the
+// optional `setList` is the ordered list of song ids that play. No setList means every session plays, newest first.
+// Only protected songs (ids) can be named; an older public file is in the library but never on a set list.
+// lib/tipjar.js stops the build on a setList that names a missing id or is empty, so every change here keeps that true.
+function songIds(owner) {
+  return (Array.isArray(owner.sessions) ? owner.sessions : []).filter(function (s) { return s && s.id; })
+    .map(function (s, i) { return { id: String(s.id), date: String(s.date || ''), i: i }; })
+    .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : a.i - b.i; })
+    .map(function (x) { return x.id; });
+}
+// the ids playing now, in play order
+export function setListIds(owner) {
+  return Array.isArray(owner.setList) ? owner.setList.map(String) : songIds(owner);
+}
+// Set the set list to `ids` (every one must be a protected song in the library, none twice, at least one). '' = done, else the reason.
+export function pickSetList(owner, ids) {
+  if (!Array.isArray(ids) || !ids.length) return 'Keep at least one song on the set list.';
+  const have = songIds(owner), seen = {};
+  for (const raw of ids) {
+    const id = String(raw);
+    if (have.indexOf(id) < 0) return 'One of those songs is not in the library any more. Reload the page.';
+    if (seen[id]) return 'A song is on the set list twice.';
+    seen[id] = true;
+  }
+  owner.setList = ids.map(String);
+  return '';
+}
+// a song joined the library: it goes to the end of the set list when there is one (without one it plays by date anyway)
+export function setListAdd(owner, id) {
+  if (Array.isArray(owner.setList) && owner.setList.indexOf(id) < 0) owner.setList.push(id);
+}
+// A song is leaving the library. Call before removing it from `sessions`. Returns '' when fine, else why it must not go:
+// the last song on the set list cannot leave while other songs sit in the library (the page would have nothing to play).
+export function setListDrop(owner, id) {
+  if (!Array.isArray(owner.setList)) return '';
+  const left = owner.setList.filter(function (x) { return String(x) !== id; });
+  const others = (Array.isArray(owner.sessions) ? owner.sessions : []).filter(function (s) { return !(s && s.id === id); });
+  if (!left.length && others.length) return 'That is the last song on the set list. Put another song on the set list first.';
+  if (!left.length) delete owner.setList; else owner.setList = left;
+  return '';
+}

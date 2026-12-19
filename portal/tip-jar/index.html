@@ -84,8 +84,10 @@
 </div>
 
 <div class="card">
-  <h2>Sessions on the jar</h2>
+  <h2>Your library and set list</h2>
+  <p class="hint" style="margin-top:0">Every song you add stays in the library. Tick the ones that play on the jar and use Up and Down to set the order. Changing the set list goes live in a minute or two. Remove takes a song out of the library for good.</p>
   <div id="list">Loading...</div>
+  <button type="button" class="go" id="saveset" hidden>Save set list</button>
 </div>
 
 <div class="card">
@@ -126,7 +128,7 @@
   var filled = false;
   function render(s) {
     if (!filled) { filled = true; fillLook(s); }
-    var n = s.sessions.length;
+    var n = s.sessions.length, i;
     var live = s.tipLinkSet && n > 0;
     var html = 'Tip link: <b>' + (s.tipLinkSet ? 'set' : 'NOT set') + '</b><br>' +
       'Sessions: <b>' + n + '</b><br>' +
@@ -135,15 +137,69 @@
     else if (!n) html += '<div class="hint">Add your first session below and the jar appears.</div>';
     statusEl.innerHTML = html;
 
-    if (!n) { listEl.textContent = 'None yet.'; return; }
-    var sorted = s.sessions.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    if (!n) { listEl.textContent = 'None yet.'; saveSet.hidden = true; return; }
+    // on the set list first, in play order, then the songs that are only in the library (newest first)
+    var onSet = [], off = [], k;
+    for (k = 0; k < s.setList.length; k++) {
+      for (i = 0; i < s.sessions.length; i++) { if (s.sessions[i].file === s.setList[k]) onSet.push(s.sessions[i]); }
+    }
+    for (i = 0; i < s.sessions.length; i++) { if (onSet.indexOf(s.sessions[i]) < 0) { if (s.sessions[i].onSet) onSet.push(s.sessions[i]); else off.push(s.sessions[i]); } }
+    off.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+    items = [];
+    for (i = 0; i < onSet.length; i++) items.push({ file: onSet[i].file, title: onSet[i].title, date: onSet[i].date, on: true });
+    for (i = 0; i < off.length; i++) items.push({ file: off[i].file, title: off[i].title, date: off[i].date, on: false });
+    dirty = false;
+    drawItems();
+  }
+
+  var items = [], dirty = false;
+  var saveSet = document.getElementById('saveset');
+  function drawItems() {
     var out = '';
-    for (var i = 0; i < sorted.length; i++) {
-      out += '<div class="row"><div class="t">' + esc(sorted[i].title) + '<div class="d">' + esc(sorted[i].date) + '</div></div>' +
-        '<button type="button" class="rm" data-file="' + esc(sorted[i].file) + '" data-title="' + esc(sorted[i].title) + '">Remove</button></div>';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i], priv = it.file.indexOf('private:') === 0;
+      out += '<div class="row"><div class="t">' + esc(it.title) + '<div class="d">' + esc(it.date) + (priv ? '' : ' (older public file)') + '</div></div>' +
+        (priv ? '<label style="flex:none;display:flex;align-items:center;gap:.3rem;margin:0"><input type="checkbox" class="on" data-i="' + i + '"' + (it.on ? ' checked' : '') + '> On</label>' : '') +
+        (priv && it.on ? '<button type="button" class="rm mv" data-i="' + i + '" data-d="-1" aria-label="Move up">Up</button><button type="button" class="rm mv" data-i="' + i + '" data-d="1" aria-label="Move down">Down</button>' : '') +
+        '<button type="button" class="rm" data-file="' + esc(it.file) + '" data-title="' + esc(it.title) + '">Remove</button></div>';
     }
     listEl.innerHTML = out;
+    saveSet.hidden = !dirty;
   }
+
+  listEl.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || t.className !== 'on') return;
+    var it = items[Number(t.getAttribute('data-i'))];
+    it.on = t.checked;
+    // keep the ticked songs together at the top
+    items = items.filter(function (x) { return x.on; }).concat(items.filter(function (x) { return !x.on; }));
+    dirty = true;
+    drawItems();
+  });
+  listEl.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || t.className.indexOf('mv') < 0) return;
+    var i = Number(t.getAttribute('data-i')), j = i + Number(t.getAttribute('data-d'));
+    if (j < 0 || j >= items.length || !items[j].on) return;
+    var tmp = items[i]; items[i] = items[j]; items[j] = tmp;
+    dirty = true;
+    drawItems();
+  });
+  saveSet.addEventListener('click', function () {
+    if (busy) return;
+    var ids = [];
+    for (var i = 0; i < items.length; i++) { if (items[i].on && items[i].file.indexOf('private:') === 0) ids.push(items[i].file.slice(8)); }
+    if (!ids.length) { say('bad', 'Keep at least one song on the set list.'); return; }
+    setBusy(true);
+    say('wait', 'Saving the set list...');
+    call('POST', { action: 'setlist', ids: ids }, function (status, j) {
+      setBusy(false);
+      if (status !== 200) { say('bad', j.error); return; }
+      render(j);
+      say('good', 'Set list saved. The home page updates in a minute or two.');
+    });
+  });
 
   function call(method, body, cb) {
     var x = new XMLHttpRequest();
@@ -171,7 +227,7 @@
     });
   }
 
-  function setBusy(b) { busy = b; go.disabled = b; document.getElementById('golook').disabled = b; }
+  function setBusy(b) { busy = b; go.disabled = b; saveSet.disabled = b; document.getElementById('golook').disabled = b; }
 
   // ---- how the jar looks and reads ----
   var pal = { accent: '', paper: '', tint: '' };
@@ -289,8 +345,8 @@
 
   listEl.addEventListener('click', function (e) {
     var t = e.target;
-    if (!t || t.className.indexOf('rm') < 0 || busy) return;
-    if (!window.confirm('Take "' + t.getAttribute('data-title') + '" off the jar? The audio file stays saved; it just stops playing.')) return;
+    if (!t || t.className.indexOf('rm') < 0 || !t.getAttribute('data-file') || busy) return;
+    if (!window.confirm('Remove "' + t.getAttribute('data-title') + '" from your library? It stops playing and the audio is deleted. To keep the song and only stop it playing, untick On and save the set list.')) return;
     setBusy(true);
     say('wait', 'Removing...');
     call('POST', { action: 'remove', file: t.getAttribute('data-file') }, function (status, j) {
