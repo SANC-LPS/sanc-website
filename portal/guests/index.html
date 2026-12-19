@@ -20,6 +20,7 @@
   .status b { color: var(--gold); font-weight: 400; }
   .row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .55rem 0; border-top: 1px solid rgba(232,224,204,.15); }
   .row:first-of-type { border-top: 0; }
+  .msin { width: 14rem; max-width: 100%; padding: .35rem .5rem; background: #0d0d0b; color: #e8e0cc; border: 1px solid rgba(232,224,204,.4); font: inherit; }
   .row .t { min-width: 0; overflow-wrap: anywhere; }
   .row .d { font-size: .8rem; opacity: .7; }
   label { display: block; margin: .8rem 0 .25rem; font-size: .9rem; }
@@ -184,8 +185,9 @@
     if (!s.members.length) out = 'No one yet. Add an artist when they sign up.';
     for (i = 0; i < s.members.length; i++) {
       var m = s.members[i];
-      out += '<div class="row"><div class="t">' + esc(m.name) + '<div class="d">Signed up ' + esc(m.joined) + '</div><div class="d">Website: ' + (m.site ? esc(m.site) : 'not set (cannot use the embed yet)') + '</div></div>' +
-        '<button type="button" class="rm" data-act="msite" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '" data-site="' + esc(m.site || '') + '">Website</button> ' +
+      out += '<div class="row"><div class="t">' + esc(m.name) + '<div class="d">Signed up ' + esc(m.joined) + '</div><div class="d">Website: ' + (m.site ? esc(m.site) : 'not set (cannot use the embed yet)') + '</div>' +
+        '<div class="d"><input type="text" class="msin" maxlength="100" placeholder="example.com" value="' + esc(m.site || '') + '" aria-label="Website for ' + esc(m.name) + '"> ' +
+        '<button type="button" class="rm" data-act="msite" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '">Save website</button></div></div> ' +
         '<button type="button" class="rm" data-act="mrm" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '">Remove</button></div>';
     }
     $('members').innerHTML = out;
@@ -284,10 +286,10 @@
       setBusy(true); say('wait', 'Deleting...');
       call('POST', { action: 'signup-delete', key: t.getAttribute('data-key') }, done('Sign-up deleted.'));
     } else if (act === 'msite') {
-      var ns = window.prompt('Website for ' + t.getAttribute('data-name') + ' (plain address like example.com; leave empty to clear it):', t.getAttribute('data-site') || '');
-      if (ns === null) return;
+      var inp = t.parentNode.querySelector('.msin');
+      var ns = inp ? inp.value.replace(/^\s+|\s+$/g, '') : '';
       setBusy(true); say('wait', 'Saving...');
-      call('POST', { action: 'member-site', id: id, site: ns }, done('Website saved. The embed works on that site after Netlify rebuilds (a minute or two).'));
+      call('POST', { action: 'member-site', id: id, site: ns }, done(ns ? 'Website saved for ' + t.getAttribute('data-name') + '. The embed works on that site after Netlify rebuilds (a minute or two).' : 'Website cleared.'));
     } else if (act === 'mrm') {
       if (!window.confirm('Take ' + t.getAttribute('data-name') + ' off the collective list?')) return;
       setBusy(true); say('wait', 'Removing...');
