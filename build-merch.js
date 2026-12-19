@@ -1000,6 +1000,60 @@ if (problems.length) {
 }
 fs.writeFileSync(HOME, home);
 
+// The Open Mic sessions page (/open-mic/): the same tip jar block as the home page, on a page of its own. The head
+// styles, favicons, nav and footer are cut from the home page so the two never drift. Always written, so the nav link
+// on the home page is never dead; without a jar it says sessions are coming and carries noindex.
+(function () {
+  const jar = tipJarBlock(site);
+  const live = jar.indexOf('id="tip-jar"') >= 0;
+  const headFrom = home.indexOf('<link rel="icon"');
+  const headTo = home.indexOf('</style>') + '</style>'.length;
+  if (headFrom < 0 || headTo < 10) { console.error('[open-mic] cannot find the home page head'); process.exit(1); }
+  const navM = /<nav>[\s\S]*?<\/nav>/.exec(home);
+  const footM = /<footer>[\s\S]*?<\/footer>/.exec(home);
+  if (!navM || !footM) { console.error('[open-mic] cannot find the home page nav or footer'); process.exit(1); }
+  const nav = navM[0].replace(/href="#/g, 'href="/#');
+  const title = 'Open Mic Sessions | Second Adam & the New Creations';
+  const desc = 'Live acoustic Open Mic sessions from Second Adam & the New Creations. Tap the scene to listen. Tips are optional.';
+  const url = 'https://secondadamnewcreations.com/open-mic/';
+  const img = 'https://secondadamnewcreations.com/site-img/og-sanc-logo.jpg';
+  const ld = { '@context': 'https://schema.org', '@type': 'WebPage', '@id': url + '#page', url: url, name: 'Open Mic Sessions', description: desc };
+  const page = [
+    '<!DOCTYPE html>', '<html lang="en">', '<head>', '<meta charset="UTF-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">',
+    '<title>' + esc(title) + '</title>',
+    '<meta name="description" content="' + esc(desc) + '">',
+    live ? '' : '<meta name="robots" content="noindex">',
+    '<link rel="canonical" href="' + url + '">',
+    '<meta property="og:site_name" content="Second Adam &amp; the New Creations">',
+    '<meta property="og:type" content="website">',
+    '<meta property="og:title" content="' + esc(title) + '">',
+    '<meta property="og:description" content="' + esc(desc) + '">',
+    '<meta property="og:url" content="' + url + '">',
+    '<meta property="og:image" content="' + img + '">',
+    '<meta name="twitter:card" content="summary_large_image">',
+    '<meta name="twitter:title" content="' + esc(title) + '">',
+    '<meta name="twitter:description" content="' + esc(desc) + '">',
+    '<meta name="twitter:image" content="' + img + '">',
+    '<script type="application/ld+json">', JSON.stringify(ld, null, 2), '</script>',
+    home.slice(headFrom, headTo),
+    '</head>', '<body>', '', nav, '',
+    '<main>',
+    '<section style="padding:7rem 2rem 0;text-align:center;background:var(--ink);">',
+    '  <span class="section-label">SANC</span>',
+    '  <h1 class="section-title" style="margin-bottom:.4rem;">Open Mic sessions</h1>',
+    live ? '  <p style="max-width:34rem;margin:0 auto;opacity:.85;">Live acoustic sessions from Second Adam &amp; the New Creations. Tap the scene to listen. Tips are optional and go straight to the artist.</p>'
+         : '  <p style="max-width:34rem;margin:0 auto 4rem;opacity:.85;">The first Open Mic sessions are coming soon. Check back.</p>',
+    '</section>',
+    live ? jar : '',
+    '</main>', '', footM[0], '',
+    '<script>(function(){var y=new Date().getFullYear();var e=document.querySelectorAll(\'.yr\');for(var i=0;i<e.length;i++){e[i].textContent=y;}})();</script>',
+    '</body>', '</html>', ''
+  ].filter(function (l) { return l !== ''; }).join('\n');
+  fs.mkdirSync(path.join(ROOT, 'open-mic'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, 'open-mic', 'index.html'), page);
+})();
+
 // Previews for the tip jar look page (/portal/tip-jar/): every room with every performer, drawn with a stand-in
 // banner colour (#fe00fe) that the page swaps for the chosen one. Build output, gitignored, behind the tools login.
 (function () {
