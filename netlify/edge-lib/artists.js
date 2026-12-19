@@ -4,14 +4,14 @@
 // email. A sign-up is a request: status "pending" until Abe approves it on the dashboard, which also adds the artist
 // to the collective list (name and date only). The password is kept only as a salted PBKDF2 hash.
 
-export const TERMS_VERSION = '5';
+export const TERMS_VERSION = '6';
 
 // The words the artist accepts. Plain language, from the "deal in plain words" section of the draft terms.
 // Changing any word means a new version number, so each acceptance says exactly which text was accepted.
 export const TERMS = [
   'Listening is free. Tips are optional.',
   'Tips go straight to you. You have your own tip link (for example PayPal or Venmo). The SANC site does not collect, hold or split any money.',
-  'Hosting options and sharing: the BIR Open Mic and its embed tool are open only to members of the Biblical indie rock collective, and they are shared by every member, Abe included. Your songs can play (1) on the BIR Open Mic on the SANC site, (2) in an embed on another collective member\'s site, and (3) in an embed on your own site, where your music is front and center and you are the host; anyone else who plays there, including SANC, is a guest artist on your site. The embed tool is planned and is not built yet. Listening is free, and tips go straight to your own tip link. Wherever a tip is given, on the SANC site or in an embed on a member\'s site, we all consider giving up to, and no more than, 10% of the value of that tip to the owner of the site that hosted it, at the end of each month, as thanks for hosting. Nothing is taken automatically, nobody is penalised for not giving, and nobody is asked to give from tips that came through their own site.',
+  'Hosting options and sharing: the BIR Open Mic and its embed tool are open only to members of the Biblical indie rock collective, and they are shared by every member, Abe included. Your songs can play (1) on the BIR Open Mic on the SANC site, (2) in an embed on another collective member\'s site, and (3) in an embed on your own site, where your music is front and center and you are the host; anyone else who plays there, including SANC, is a guest artist on your site. The embed tool is planned and is not built yet. Listening is free, and tips go straight to your own tip link.',
   'Your music stays yours. You give the SANC site permission to publish the audio you upload, your name and your banner or logo on its BIR Open Mic scene, and in embeds of that scene on other sites once the embed tool exists, for as long as you are listed. You can ask for it to be taken down at any time.',
   'You confirm you own or control what you upload.',
   'Nothing goes live until Abe approves your sign-up and you have said yes in writing to being hosted.',
