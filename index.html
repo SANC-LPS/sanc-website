@@ -170,6 +170,11 @@
     transition: color 0.3s, opacity 0.3s;
   }
   .nav-links a:hover { color: var(--gold); opacity: 1; }
+  .nav-links a.nav-login {
+    display: inline-flex; align-items: center; min-height: 36px; padding: 0 0.9rem;
+    color: var(--gold); opacity: 1; border: 1px solid rgba(232,184,75,0.6);
+  }
+  .nav-links a.nav-login:hover, .nav-links a.nav-login:focus-visible { background: var(--gold); color: var(--ink); }
 
   /* HERO */
   .hero {
@@ -578,6 +583,7 @@
     <li><a href="/blog">Blog</a></li>
     <li><a href="#connect">Connect</a></li>
     <li><a href="/merch">Merch</a></li>
+    <li><a class="nav-login" href="/login/" rel="nofollow">Log in</a></li>
   </ul>
 </nav>
 
