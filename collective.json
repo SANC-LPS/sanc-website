@@ -10,7 +10,8 @@
     {
       "id": "abe",
       "name": "Abe",
-      "joined": "2026-12-19"
+      "joined": "2026-12-19",
+      "site": "change-event-tracker.netlify.app"
     }
   ]
 }
