@@ -43,7 +43,7 @@ const music = JSON.parse(fs.readFileSync(path.join(ROOT, 'music.json'), 'utf8'))
 
 add('/merch/', path.join('merch', 'index.html'));
 
-// Open Mic sessions: listed only when the page carries the tip jar (without one it is noindex).
+// BIR Open Mic: listed only when the page carries the tip jar (without one it is noindex).
 (function () {
   const f = path.join(ROOT, 'open-mic', 'index.html');
   if (fs.existsSync(f) && fs.readFileSync(f, 'utf8').indexOf('id="tip-jar"') >= 0) add('/open-mic/', path.join('open-mic', 'index.html'));
