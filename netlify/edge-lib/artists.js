@@ -11,11 +11,11 @@ export const TERMS_VERSION = '7';
 export const TERMS = [
   'Listening is free. Tips are optional.',
   'Tips go straight to you. You have your own tip link (for example PayPal or Venmo). The SANC site does not collect, hold or split any money.',
-  'Hosting options and sharing: the BIR Open Mic and its embed tool are open only to members of the Biblical indie rock collective, and they are shared by every member, Abe included. Your songs can play (1) on the BIR Open Mic on the SANC site, (2) in an embed on another collective member\'s site, and (3) in an embed on your own site, where your music is front and center and you are the host; anyone else who plays there, including SANC, is a guest artist on your site.',
+  'Hosting options and sharing: the BIR Open Mic and its embed tool are open only to current members of the Biblical indie rock collective who have affirmed the Sower Project\'s confession, and they are shared by every member, Abe included. Your songs can play (1) on the BIR Open Mic on the SANC site, (2) in an embed on another collective member\'s site, and (3) in an embed on your own site, where your music is front and center and you are the host; anyone else who plays there, including SANC, is a guest artist on your site.',
   'Your music stays yours. You give the SANC site permission to publish the audio you upload, your name and your banner or logo on the BIR Open Mic and in its embeds on other members\' sites, for as long as you are listed. You can ask for it to be taken down at any time.',
   'You confirm you own or control what you upload.',
   'Nothing goes live until Abe approves your sign-up. After that one approval, the changes you save to your profile and songs go live on their own.',
-  'Abe moderates the BIR Open Mic. He can hide or remove a song, an artist or a profile at any time.',
+  'Abe hosts the BIR Open Mic tool and, for now, is its sole moderator. He decides whether a song, a profile or any other upload is unsuitable or out of line with the collective\'s confession, and he can hide or remove it at any time.',
   'We count plays and taps on the tip button for each artist and each site, nothing else: no names, no listener details and no tip amounts. Abe may share those counts with the collective.',
   'We keep your name and email only to review your sign-up and contact you about it. You can ask Abe to delete them.'
 ];
