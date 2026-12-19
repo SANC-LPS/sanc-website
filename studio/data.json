@@ -303,5 +303,22 @@
    "image": "/signal/hunt/week13-fromhere.jpg",
    "url": "https://secondadamnewcreations.com/blog/campaign-recap-sanc-bir-top-hunt/"
   }
- ]
+ ],
+ "openMic": {
+  "url": "https://secondadamnewcreations.com/open-mic/",
+  "artists": [
+   {
+    "name": "Second Adam & the New Creations",
+    "songs": 4,
+    "newest": "2026-09-12",
+    "newestPretty": "Sep 12, 2026"
+   },
+   {
+    "name": "Abe",
+    "songs": 1,
+    "newest": "2026-12-19",
+    "newestPretty": "Dec 19, 2026"
+   }
+  ]
+ }
 }

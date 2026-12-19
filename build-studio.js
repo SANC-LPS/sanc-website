@@ -39,6 +39,18 @@ fs.readdirSync(postsDir).filter(function (f) { return /\.md$/.test(f); }).forEac
 });
 posts.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
 
+// BIR Open Mic: who has content on the set list right now (SANC first, then the published
+// guests), straight from the same validated record the home page and /open-mic/ read.
+// No jar (no tip link or no sessions) means no open mic card.
+const openMic = { url: SITE_URL + '/open-mic/', artists: [] };
+(function () {
+  const jar = require('./lib/tipjar.js').tipJar(rd('site.json'), ROOT);
+  if (!jar) return;
+  const one = function (name, sessions) { return { name: name, songs: sessions.length, newest: sessions[0].date, newestPretty: sessions[0].pretty }; };
+  openMic.artists.push(one(cfg.bandName, jar.sessions));
+  jar.guests.forEach(function (g) { openMic.artists.push(one(g.name, g.sessions)); });
+})();
+
 const albums = [];
 music.albums.forEach(function (m) {
   const a = (merch.albums || []).find(function (x) { return x.id === m.id; });
@@ -71,7 +83,7 @@ if (problems.length) {
 const json = JSON.stringify({
   band: cfg.bandName, site: SITE_URL, handle: cfg.handle, cta: cfg.cta,
   hashtags: cfg.hashtags, merchHashtags: cfg.merchHashtags,
-  albums: albums, products: products, posts: posts
+  albums: albums, products: products, posts: posts, openMic: openMic
 }, null, 1).replace(/[\u007f-\uffff]/g, function (c) { return '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4); }) + '\n';
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, json);

@@ -897,7 +897,7 @@ function tipJarBlock(site) {
   const items = artists[0].sessions.map(function (s, i) {
     return '      <li><button type="button" class="tip-jar-item' + (i === 0 ? ' is-current' : '') +
       '" data-src="' + esc(s.src) + '" data-title="' + esc(s.title) + '"><span class="tip-jar-item-title">' +
-      esc(s.title) + '</span> <span class="tip-jar-item-date">' + esc(s.pretty) + '</span></button></li>';
+      esc(s.title) + '</span></button></li>';
   }).join('\n');
   // data for the switcher: every artist's line, tip link and sessions; each scene sits in an inert <template>
   const data = JSON.stringify(artists.map(function (a, k) {
@@ -921,8 +921,9 @@ function tipJarBlock(site) {
     return m ? '<span class="tip-jar-hook">' + esc(m[1]) + '</span> ' + esc(m[2]) : esc(t);
   };
   const script = "(function(){var r=document.getElementById('tip-jar');if(!r)return;" +
-    "var a=r.querySelector('audio'),c=r.querySelector('.tip-jar-case'),t=r.querySelector('.tip-jar-now-title'),d=r.querySelector('.tip-jar-date'),ul=r.querySelector('.tip-jar-list'),sty=r.querySelector('#tip-jar-scene-css'),n=0,cur=0,busy=false,i,b=r.querySelectorAll('.tip-jar-item'),D=null,sb=r.querySelector('.tip-jar-shuffle'),sh=true,bag=[];" +
+    "var a=r.querySelector('audio'),c=r.querySelector('.tip-jar-case'),t=r.querySelector('.tip-jar-now-title'),d=r.querySelector('.tip-jar-date'),stt=r.querySelector('.tip-jar-set-title'),ul=r.querySelector('.tip-jar-list'),sty=r.querySelector('#tip-jar-scene-css'),n=0,cur=0,busy=false,i,b=r.querySelectorAll('.tip-jar-item'),D=null,sb=r.querySelector('.tip-jar-shuffle'),sh=true,bag=[];" +
     "function label(){c.setAttribute('aria-label',(a.paused?'Play':'Pause')+' acoustic session: '+t.textContent);}" +
+    "function fit(){var z=22;stt.style.fontSize='';while(stt.scrollWidth>stt.clientWidth&&z>11){z-=1;stt.style.fontSize=z+'px';}}fit();if(window.addEventListener){window.addEventListener('resize',fit);}if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fit);}" +
     "function mark(k){for(i=0;i<b.length;i++){b[i].className=i===k?'tip-jar-item is-current':'tip-jar-item';}if(b[k]&&ul.scrollHeight>ul.clientHeight){ul.scrollTop=b[k].offsetTop-(ul.clientHeight-b[k].offsetHeight)/2;}}" +
     "function refill(x){var q;bag=[];for(q=0;q<b.length;q++){if(q!==x){bag.push(q);}}}" +
     "function nextRand(){if(!bag.length){refill(n);}return bag.splice(Math.floor(Math.random()*bag.length),1)[0];}" +
@@ -934,8 +935,14 @@ function tipJarBlock(site) {
     "a.addEventListener('play',function(){r.classList.add('playing');r.classList.add('played');c.setAttribute('aria-pressed','true');label();});" +
     "a.addEventListener('pause',function(){r.classList.remove('playing');c.setAttribute('aria-pressed','false');label();});" +
     "a.addEventListener('ended',function(){pick(sh&&b.length>1?nextRand():(n+1)%b.length,true);});" +
-    "function more(n){var e=r.querySelector('.tip-jar-count');ul.className=n>2?'tip-jar-list more':'tip-jar-list';ul.scrollTop=0;if(e){e.hidden=n<3;e.textContent=n+' songs. Scroll for more.';}}" +
-    "ul.addEventListener('scroll',function(){if(ul.className.indexOf('more')<0){return;}ul.className='tip-jar-list more'+(ul.scrollTop+ul.clientHeight>=ul.scrollHeight-4?' end':'');});" +
+    "var lb=ul.parentNode,th=lb.querySelector('.tip-jar-thumb'),tr=lb.querySelector('.tip-jar-track');" +
+    "function thumb(){var H=ul.scrollHeight,V=ul.clientHeight,p,u=lb.querySelector('.tip-jar-up'),dn=lb.querySelector('.tip-jar-down');if(!th||H<=V){return;}p=Math.max(22,V/H*100);th.style.height=p+'%';th.style.top=(H-V>0?ul.scrollTop/(H-V)*(100-p):0)+'%';u.className=ul.scrollTop<=1?'tip-jar-up off':'tip-jar-up';dn.className=ul.scrollTop+V>=H-1?'tip-jar-down off':'tip-jar-down';}" +
+    "function more(n){lb.className=n>2?'tip-jar-listbox more':'tip-jar-listbox';ul.scrollTop=0;thumb();}" +
+    "ul.addEventListener('scroll',thumb);" +
+    "if(window.addEventListener){window.addEventListener('load',thumb);window.addEventListener('resize',thumb);}thumb();" +
+    "var sk=false,skT=0;function skgo(){skT=0;var sv=c.querySelector('svg');if(sk||a.paused||!sv||!c.querySelector('.tj-skater')){return;}sk=true;sv.setAttribute('class','tj-skating');setTimeout(function(){sv.removeAttribute('class');},6500);}" +
+    "a.addEventListener('play',function(){if(!sk&&!skT&&c.querySelector('.tj-skater')&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){skT=setTimeout(skgo,5000+Math.random()*15000);}});" +
+    "a.addEventListener('pause',function(){if(skT){clearTimeout(skT);skT=0;}});" +
     "var m=r.querySelector('.tip-jar-mini'),mt=m.querySelector('.tip-jar-mini-title'),away=false;" +
     "function mini(){m.hidden=!(away&&!a.paused);mt.textContent=t.textContent;}" +
     "a.addEventListener('play',mini);a.addEventListener('pause',mini);a.addEventListener('loadstart',mini);" +
@@ -949,8 +956,8 @@ function tipJarBlock(site) {
     "function swap(k){var A=D[k],tp=document.getElementById(A.tpl),old=c.querySelector('svg'),h='',f;cur=k;" +
     "f=tp.content.cloneNode(true);sty.textContent=f.querySelector('style').textContent;if(old){c.removeChild(old);}c.insertBefore(f.querySelector('svg'),c.firstChild);" +
     "r.querySelector('.tip-jar-line').innerHTML=ln(A.line);" +
-    "for(i=0;i<A.sessions.length;i++){h+='<li><button type=\"button\" class=\"tip-jar-item\" data-src=\"'+esc(A.sessions[i].src)+'\" data-title=\"'+esc(A.sessions[i].title)+'\"><span class=\"tip-jar-item-title\">'+esc(A.sessions[i].title)+'</span> <span class=\"tip-jar-item-date\">'+esc(A.sessions[i].pretty)+'</span></button></li>';}" +
-    "ul.innerHTML=h;ul.hidden=A.sessions.length<2;more(A.sessions.length);if(sb){sb.hidden=A.sessions.length<2;}wire();d.textContent='Last uploaded '+A.sessions[0].pretty;" +
+    "for(i=0;i<A.sessions.length;i++){h+='<li><button type=\"button\" class=\"tip-jar-item\" data-src=\"'+esc(A.sessions[i].src)+'\" data-title=\"'+esc(A.sessions[i].title)+'\"><span class=\"tip-jar-item-title\">'+esc(A.sessions[i].title)+'</span></button></li>';}" +
+    "ul.innerHTML=h;lb.hidden=A.sessions.length<2;more(A.sessions.length);if(sb){sb.hidden=A.sessions.length<2;}wire();d.textContent='Set list last updated '+A.sessions[0].pretty;stt.textContent=A.name+\"'s set list\";fit();" +
     "var tb=r.querySelector('.tip-jar-tip');tb.href=A.tip;tb.textContent=A.button;" +
     "stage(k);pick(0,false);refill(0);}" +
     "r.tjStart=function(k){if(k>0&&k<D.length){swap(k);}};" +
@@ -966,18 +973,18 @@ function tipJarBlock(site) {
   return [
     '<section id="tip-jar" aria-labelledby="tip-jar-title">',
     '  <div class="tip-jar-inner">',
-    '    <span class="section-label">BIR Open Mic</span>',
-    '    <h2 class="section-title" id="tip-jar-title">' + esc(j.heading) + '</h2>',
+    '    <h2 class="section-title tip-jar-brand" id="tip-jar-title">BIR Open Mic</h2>',
+    '    <p class="tip-jar-sub">' + esc(j.heading) + '</p>',
     '    <p class="tip-jar-line">' + lineHtml(j.line) + '</p>',
     '    <button type="button" class="tip-jar-case" aria-pressed="false" aria-label="Play acoustic session: ' + esc(first.title) + '">' + svg + '<span class="tip-jar-play" aria-hidden="true"></span></button>',
     '    <a class="cta-btn cta-gold tip-jar-tip" href="' + esc(j.tip.url) + '" target="_blank" rel="noopener">' + esc(j.button) + '</a>',
     onstage,
     '    <div class="tip-jar-set">',
-    '      <h3 class="tip-jar-set-title">Open mic set list</h3>',
-    artists[0].sessions.length > 1 || multi ? '    <ul class="tip-jar-list' + (artists[0].sessions.length > 2 ? ' more' : '') + '"' + (artists[0].sessions.length > 1 ? '' : ' hidden') + '>\n' + items + '\n    </ul>' : '    <ul class="tip-jar-list" hidden>\n' + items + '\n    </ul>',
-    '      <p class="tip-jar-count"' + (artists[0].sessions.length > 2 ? '' : ' hidden') + '>' + artists[0].sessions.length + ' songs. Scroll for more.</p>',
+    '      <h3 class="tip-jar-set-title">' + esc(artists[0].name) + "'s set list</h3>",
+    '      <div class="tip-jar-listbox' + (artists[0].sessions.length > 2 ? ' more' : '') + '"' + (artists[0].sessions.length > 1 ? '' : ' hidden') + '><ul class="tip-jar-list">\n' + items + '\n    </ul>' +
+      '<div class="tip-jar-bar" aria-hidden="true"><span class="tip-jar-up"></span><div class="tip-jar-track"><i class="tip-jar-thumb"></i></div><span class="tip-jar-down"></span></div></div>',
     '      <p class="tip-jar-now" aria-live="polite">Session: <span class="tip-jar-now-title">' + esc(first.title) + '</span></p>',
-    '      <p class="tip-jar-date">Last uploaded ' + esc(first.pretty) + '</p>',
+    '      <p class="tip-jar-date">Set list last updated ' + esc(first.pretty) + '</p>',
     '      <button type="button" class="tip-jar-shuffle" aria-pressed="true"' + (artists[0].sessions.length > 1 ? '' : ' hidden') + '>Shuffle: on</button>',
     '      <audio controls preload="none" src="' + esc(first.src) + '"></audio>',
     '    </div>',
@@ -1029,7 +1036,7 @@ fs.writeFileSync(HOME, home);
   if (!navM || !footM) { console.error('[open-mic] cannot find the home page nav or footer'); process.exit(1); }
   const nav = navM[0].replace(/href="#/g, 'href="/#');
   const title = 'BIR Open Mic | Second Adam & the New Creations';
-  const desc = 'BIR Open Mic: live acoustic sessions from Second Adam & the New Creations. Tap the scene to listen. Tips are optional.';
+  const desc = 'BIR Open Mic: live acoustic sessions from Second Adam & the New Creations. Tap the scene to listen.';
   const url = 'https://secondadamnewcreations.com/open-mic/';
   const img = 'https://secondadamnewcreations.com/site-img/og-sanc-logo.jpg';
   const ld = { '@context': 'https://schema.org', '@type': 'WebPage', '@id': url + '#page', url: url, name: 'BIR Open Mic', description: desc };
@@ -1057,10 +1064,10 @@ fs.writeFileSync(HOME, home);
     '<section style="padding:7rem 2rem 0;text-align:center;background:var(--ink);">',
     '  <span class="section-label">SANC</span>',
     '  <h1 class="section-title" style="margin-bottom:.4rem;">BIR Open Mic</h1>',
-    live ? '  <p style="max-width:34rem;margin:0 auto;opacity:.85;">Live acoustic sessions from Second Adam &amp; the New Creations. Tap the scene to listen. Tips are optional and go straight to the artist.</p>'
+    live ? '  <p style="max-width:34rem;margin:0 auto;opacity:.85;">Live acoustic sessions from Second Adam &amp; the New Creations. Tap the scene to listen.</p>'
          : '  <p style="max-width:34rem;margin:0 auto 4rem;opacity:.85;">The first BIR Open Mic sessions are coming soon. Check back.</p>',
     '</section>',
-    live ? jar.replace('<span class="section-label">BIR Open Mic</span>', '<span class="section-label">Live acoustic sessions</span>') : '',
+    live ? jar.replace('id="tip-jar-title">BIR Open Mic</h2>', 'id="tip-jar-title">Live acoustic sessions</h2>') : '',
     '</main>', '', footM[0], '',
     '<script>(function(){var y=new Date().getFullYear();var e=document.querySelectorAll(\'.yr\');for(var i=0;i<e.length;i++){e[i].textContent=y;}})();</script>',
     '<script src="/site-js/admin-menu.js" defer></script>',
