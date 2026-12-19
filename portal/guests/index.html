@@ -78,6 +78,14 @@
 </div>
 
 <div class="card">
+  <h2>Daily ping in Claude</h2>
+  <p class="hint" style="margin-top:0">Once a day a scheduled Claude task reads what is waiting for you (names and kinds of action only) and pings your phone. It needs a token that lets it read that list and nothing else. Make one here, then paste it into the secure form Claude shows you in the chat. Never paste it into the chat itself.</p>
+  <div class="d" id="pinginfo"></div>
+  <div id="pingshow" class="d" style="display:none"><b>Your token (shown once):</b><br><input type="text" id="pingtok" readonly style="width:100%" aria-label="Ping token"></div>
+  <div class="btns"><button type="button" class="rm" data-act="pingmake">Make a new token</button></div>
+</div>
+
+<div class="card">
   <h2>Sign-up requests</h2>
   <p class="hint" style="margin-top:0">Artists join at <b>/join/</b> (a page nothing links to yet). They accept the terms, give a name and email, and appear here. Approving adds their name to the collective list.</p>
   <div class="row" style="border-top:0"><div class="t">Sign-up is <b id="sustate">...</b></div><button type="button" class="rm" id="sutoggle">Loading</button></div>
@@ -228,6 +236,7 @@
     }
     $('members').innerHTML = out;
 
+    $('pinginfo').textContent = s.pingSince ? 'A token was made on ' + String(s.pingSince).slice(0, 10) + '. Making a new one cancels the old one.' : 'No token yet.';
     var wl = s.waiting || [], wh = '';
     for (i = 0; i < wl.length; i++) wh += '<div class="d"><strong>' + esc(wl[i].name) + '</strong>: ' + esc(wl[i].text) + '</div>';
     $('waiting').innerHTML = wl.length ? '<div class="g"><div class="nm">Waiting for you<span class="tag off">' + wl.length + '</span></div>' + wh + '</div>' : '<div class="d">Nothing is waiting for you.</div>';
@@ -313,6 +322,16 @@
       var ns = inp ? inp.value.replace(/^\s+|\s+$/g, '') : '';
       setBusy(true); say('wait', 'Saving...');
       call('POST', { action: 'member-site', id: id, site: ns }, done(ns ? 'Website saved for ' + t.getAttribute('data-name') + '. The embed works on that site after Netlify rebuilds (a minute or two).' : 'Website cleared.'));
+    } else if (act === 'pingmake') {
+      if (state.pingSince && !window.confirm('Make a new token? The old one stops working, so the daily ping stops until the new one is saved in Claude.')) return;
+      setBusy(true); say('wait', 'Making the token...');
+      call('POST', { action: 'ping-token' }, function (status, j) {
+        setBusy(false);
+        if (status !== 200) { say('bad', j.error); return; }
+        $('pingtok').value = j.token; $('pingshow').style.display = 'block'; $('pingtok').focus(); $('pingtok').select();
+        state.pingSince = new Date().toISOString(); $('pinginfo').textContent = 'A new token was made just now.';
+        say('good', 'Token made. Copy it now: it is not shown again.');
+      });
     } else if (act === 'mrm') {
       var gone = t.getAttribute('data-guest') === '1';
       if (!window.confirm('Remove ' + t.getAttribute('data-name') + ' from the collective' + (gone ? ' and from the open mic (their songs stop playing; the audio files stay saved)' : '') + '?')) return;

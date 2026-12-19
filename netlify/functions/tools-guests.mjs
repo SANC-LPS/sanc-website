@@ -15,7 +15,7 @@
 
 import { readConfig, checkToken, readCookie } from '../edge-lib/session.js';
 import { commitChange, gh, exists, validateAdd, slug, SCENES, PERFORMERS } from './tools-tipjar.mjs';
-import { realStore, SETTINGS_KEY, listAccounts, waitingList } from '../edge-lib/artists.js';
+import { realStore, SETTINGS_KEY, listAccounts, waitingList, makePingToken, PING_KEY } from '../edge-lib/artists.js';
 import { audioKey } from './artist.mjs';
 import { putAudio, delAudio, setLive, readSlice, parseRange, realAudioStore, AUDIO_TYPES, sessionKey, setListAdd, setListDrop } from '../edge-lib/audio.js';
 
@@ -172,7 +172,7 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
       const st = await getStore();
       const set = await st.get(SETTINGS_KEY);
       const su = await listAccounts(st);
-      return Object.assign(v, { signupOpen: !!(set && set.signupOpen === true), signups: su, waiting: waitingList(su), signupsError: '' });
+      return Object.assign(v, { signupOpen: !!(set && set.signupOpen === true), signups: su, waiting: waitingList(su), pingSince: String(((await st.get(PING_KEY)) || {}).createdAt || ''), signupsError: '' });
     } catch (e) {
       return Object.assign(v, { signupOpen: false, signups: [], waiting: [], signupsError: 'Sign-up requests are not available (' + String(e.message || e).slice(0, 80) + ').' });
     }
@@ -242,6 +242,11 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
         return {};
       }, function () { return 'Collective: ' + (st.site ? 'set website of ' + who + ' to ' + st.site : 'clear website of ' + who) + ' (from the tools dashboard)'; });
       return reply({ ok: true }, res);
+    }
+
+    if (body.action === 'ping-token') { // the token for the daily ping: shown once, only its hash is kept; making a new one cancels the old
+      const token = await makePingToken(await getStore(), now);
+      return json(200, { token: token });
     }
 
     if (body.action === 'member-remove') {

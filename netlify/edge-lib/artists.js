@@ -120,6 +120,29 @@ export function waitingList(accounts) {
   return out;
 }
 
+// ---- the daily ping to Abe in Claude (ROADMAP item 23, part A) ----------------------------------------------------
+// A read-only token lets a scheduled Claude task read the waiting list (names and kinds only) at /api/waiting. Abe makes
+// it on the Guest artists page; the page shows it once, the store keeps only its SHA-256 hash.
+export const PING_KEY = 'pingToken';
+export async function makePingToken(store, now) {
+  const b = new Uint8Array(32);
+  crypto.getRandomValues(b);
+  const token = 'sanc_ping_' + toHex(b);
+  await store.set(PING_KEY, { hash: await sha256Hex(token), createdAt: new Date(now).toISOString() });
+  return token;
+}
+export async function pingTokenOk(store, header) {
+  const m = /^Bearer ([A-Za-z0-9_]{20,120})$/.exec(String(header || '').trim());
+  if (!m) return false;
+  const rec = await store.get(PING_KEY);
+  if (!rec || !rec.hash) return false;
+  const h = await sha256Hex(m[1]);
+  if (h.length !== rec.hash.length) return false;
+  let d = 0;
+  for (let i = 0; i < h.length; i++) d |= h.charCodeAt(i) ^ rec.hash.charCodeAt(i);
+  return d === 0;
+}
+
 // ---- artist sign-in (step 2) -------------------------------------------------------------------------------------
 
 export const ARTIST_COOKIE = 'sanc_artist';
