@@ -31,7 +31,8 @@
   button { min-height: 48px; padding: 0 1.2rem; background: none; color: var(--cream); border: 1px solid rgba(232,224,204,.4); cursor: pointer; font: .9rem "Special Elite", monospace; }
   button.go { width: 100%; margin-top: 1.1rem; background: var(--gold); color: var(--ink); border-color: var(--gold); font: 1.3rem "Bebas Neue", Impact, sans-serif; letter-spacing: .08em; }
   button.go[disabled] { opacity: .5; cursor: default; }
-  button.rm { min-height: 40px; padding: 0 .8rem; flex: none; }
+  button.rm { min-height: 40px; padding: .35rem .8rem; flex: none; }
+  #members button.rm { white-space: normal; text-align: left; max-width: 100%; line-height: 1.25; }
   a.rm { display: inline-flex; align-items: center; min-height: 40px; padding: 0 .8rem; flex: none; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; font-size: .9rem; }
   .hint { font-size: .8rem; opacity: .75; margin-top: .3rem; }
   #toast { position: fixed; z-index: 50; max-width: min(22rem, calc(100vw - 16px)); padding: .6rem .8rem; background: var(--ink); border: 1px solid var(--cream); color: var(--cream); font: .9rem "Special Elite", monospace; box-shadow: 0 4px 14px rgba(0,0,0,.6); display: none; }
@@ -57,6 +58,8 @@
   .chk label { margin: 0; }
   .g { border-top: 1px solid rgba(232,224,204,.2); padding: .8rem 0; }
   .g:first-of-type { border-top: 0; }
+  #members .g, #members .g:first-of-type { border: 1px solid rgba(232,184,75,.45); border-left: 4px solid var(--gold); background: var(--card); padding: .9rem .9rem; margin: 1.1rem 0; }
+  #members .g:first-of-type { margin-top: .6rem; }
   .g .nm { font-size: 1.05rem; }
   .tag { display: inline-block; font-size: .75rem; padding: .05rem .5rem; border: 1px solid rgba(232,224,204,.4); margin-left: .4rem; }
   .tag.on { border-color: var(--good); color: var(--good); }
