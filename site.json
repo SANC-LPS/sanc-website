@@ -64,7 +64,26 @@
       "paper": "",
       "tint": ""
     },
-    "guests": [],
+    "guests": [
+      {
+        "name": "Abe",
+        "collectiveId": "abe",
+        "agreed": "2026-12-19",
+        "tipUrl": "https://www.paypal.com/ncp/payment/6JRX6DE737SQY",
+        "tipLabel": "",
+        "scene": "street",
+        "performer": "punk",
+        "line": "",
+        "sessions": [
+          {
+            "title": "Playing around",
+            "file": "/site-audio/abe-playing-around-2026-12-19.m4a",
+            "date": "2026-12-19"
+          }
+        ],
+        "hidden": false
+      }
+    ],
     "sessions": [
       {
         "title": "Our Mighty Victor",
