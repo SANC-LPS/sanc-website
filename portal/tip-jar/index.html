@@ -97,7 +97,7 @@
     <input type="date" id="date">
     <label for="file">Audio file</label>
     <input type="file" id="file" accept=".mp3,.m4a,.ogg,.wav,audio/*">
-    <p class="hint">mp3, m4a, ogg or wav, up to 4 MB. A 3 to 4 minute mp3 or m4a fits.</p>
+    <p class="hint">mp3, m4a, ogg or wav, up to 150 MB. A one-hour mp3 at 128 kbps is about 58 MB. It goes up in pieces, so keep this page open until it says Published.</p>
     <button type="submit" class="go" id="go">Publish to the jar</button>
   </form>
 </div>
@@ -106,7 +106,7 @@
 
 <script>
 (function () {
-  var MAX = 4000000;
+  var MAX = 150000000;
   var statusEl = document.getElementById('status');
   var listEl = document.getElementById('list');
   var msg = document.getElementById('msg');
@@ -311,25 +311,36 @@
     if (!date) { say('bad', 'Pick the date you recorded it.'); return; }
     if (!f) { say('bad', 'Choose the audio file.'); return; }
     if (!/\.(mp3|m4a|ogg|wav)$/i.test(f.name)) { say('bad', 'The file must be an mp3, m4a, ogg or wav.'); return; }
-    if (f.size > MAX) { say('bad', 'That file is ' + (f.size / 1000000).toFixed(1) + ' MB. The most this page can send is 4 MB. Export it as an mp3 or m4a at a lower quality and try again.'); return; }
+    if (f.size > MAX) { say('bad', 'That file is ' + (f.size / 1000000).toFixed(0) + ' MB. The most this page takes is 150 MB (about a two-hour set as an mp3).'); return; }
     setBusy(true);
-    say('wait', 'Sending the audio...');
-    var r = new FileReader();
-    r.onerror = function () { setBusy(false); say('bad', 'Could not read that file. Pick it again.'); };
-    r.onload = function () {
-      var url = String(r.result);
-      var data = url.slice(url.indexOf(',') + 1);
-      say('wait', 'Publishing... this takes a few seconds.');
-      call('POST', { action: 'add', title: title, date: date, filename: f.name, data: data }, function (status, j) {
-        setBusy(false);
-        if (status !== 200) { say('bad', j.error); return; }
-        render(j);
-        document.getElementById('title').value = '';
-        document.getElementById('file').value = '';
-        say('good', 'Published. The jar updates on the home page in a minute or two.');
-      });
-    };
-    r.readAsDataURL(f);
+    var up = '', k, PIECE = 2097152, count = Math.ceil(f.size / PIECE), sent = 0;
+    for (k = 0; k < 16; k++) { up += Math.floor(Math.random() * 16).toString(16); }
+    function b64(buf) { var bytes = new Uint8Array(buf), s = '', i, n = 0x8000; for (i = 0; i < bytes.length; i += n) { s += String.fromCharCode.apply(null, bytes.subarray(i, i + n)); } return window.btoa(s); }
+    function sendNext() {
+      if (sent >= count) {
+        say('wait', 'Publishing... this takes a few seconds.');
+        call('POST', { action: 'song-finish', uploadId: up, count: count, title: title, date: date }, function (status, j) {
+          setBusy(false);
+          if (status !== 200) { say('bad', j.error); return; }
+          render(j);
+          document.getElementById('title').value = '';
+          document.getElementById('file').value = '';
+          say('good', 'Published. The jar updates on the home page in a minute or two.');
+        });
+        return;
+      }
+      say('wait', 'Sending the audio... ' + Math.round(sent / count * 100) + '%');
+      var r = new FileReader();
+      r.onerror = function () { setBusy(false); say('bad', 'Could not read that file. Pick it again.'); };
+      r.onload = function () {
+        call('POST', { action: 'song-chunk', uploadId: up, index: sent, last: sent === count - 1, data: b64(r.result) }, function (status, j) {
+          if (status !== 200) { setBusy(false); say('bad', j.error); return; }
+          sent++; sendNext();
+        });
+      };
+      r.readAsArrayBuffer(f.slice(sent * PIECE, Math.min(f.size, (sent + 1) * PIECE)));
+    }
+    sendNext();
   });
 
   load();

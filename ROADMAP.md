@@ -787,10 +787,11 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 24. Protect the artists' audio from public download
 
-- **Status:** BUILT on a branch 2026-12-19 after Abe approved the plan (keep it
-  in Netlify, no listening limits). **Abe must test it on the deploy preview
-  before merging**: it has only been run against fakes and a local server.
-  Nothing real has been tried on Netlify Blobs or Safari. Original ask: "we need
+- **Status:** BUILT and merged (#108, 2026-12-19) after Abe approved the plan
+  (keep it in Netlify, no listening limits). **Abe still has to test it on the
+  live site** (upload a short song, play it, skip, swipe away): it has only
+  been run against fakes and a local server. Nothing real has been tried on
+  Netlify Blobs or Safari. Original ask: "we need
   to be able to protect those audio files, they belong to each guest and myself".
 - **Today:** every song is a plain file in `site-audio/` in the public GitHub
   repo and is served from the public site, so anyone who finds a link, or
@@ -858,9 +859,15 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 25. Song library and set list builder, long live sessions
 
-- **Status:** BLOCKED on item 24 (private audio storage must exist first: a
-  one-hour recording is about 58 MB at 128 kbps, the current limit is 20 MB,
-  and the public repo cannot hold files that size).
+- **Status:** IN PROGRESS. Item 24 is merged (#108), so this is unblocked, and
+  Abe said to work the roadmap (2026-12-19). **Part 1 DONE in this PR: long
+  uploads.** Uploads go up in 2 MiB pieces, up to 150 MB, straight into private
+  storage; an artist's song is not playable until Abe publishes it; Abe's own
+  Tip jar page takes the same long uploads. **Part 2 NOT DONE: the song
+  library and set list builder** (every upload stays in a library, the set list
+  is the artist's ordered pick, only new uploads need approval, set list
+  changes go live on their own, same for Abe's SANC sessions). Not tested on
+  a real deploy: pieces in real Blobs, an hour-long song, Safari.
 - **Abe's design (2026-12-19):** every song an artist uploads stays in their
   library. The set list is the artist's own ordered pick from the library, and
   they change it at will. **Only new uploads need Abe's approval**; reordering

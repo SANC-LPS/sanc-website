@@ -19,10 +19,68 @@ export async function realAudioStore() {
     get: async function (k) { return (await s.get(k, { type: 'json' })) || null; },
     set: async function (k, v) { await s.setJSON(k, v); },
     del: async function (k) { await s.delete(k); },
+    list: async function (prefix) { const r = await s.list({ prefix: prefix }); return (r.blobs || []).map(function (x) { return x.key; }); },
     getRaw: async function (k) { const r = await s.get(k, { type: 'arrayBuffer' }); return r ? Buffer.from(r) : null; },
     setRaw: async function (k, buf) { await s.set(k, buf); }
   };
 }
+
+// A song can be written as it arrives, a piece at a time, without ever holding it all in memory (a one-hour set is about
+// 58 MB). `live: false` keeps it out of reach of /api/audio-token until Abe publishes it (setLive).
+export function audioWriter(store, id) {
+  let pending = Buffer.alloc(0), n = 0, size = 0;
+  async function flush(all) {
+    while (pending.length >= CHUNK || (all && pending.length)) {
+      const part = pending.subarray(0, CHUNK);
+      pending = pending.subarray(part.length);
+      await store.setRaw('a/' + id + '/' + n, part);
+      n++;
+    }
+  }
+  return {
+    add: async function (buf) { size += buf.length; pending = pending.length ? Buffer.concat([pending, buf]) : Buffer.from(buf); await flush(false); },
+    size: function () { return size; },
+    finish: async function (type, live) { await flush(true); await store.set('a/' + id + '/m', { type: type, size: size, n: Math.max(1, n), live: live !== false }); },
+    abort: async function () { for (let i = 0; i < n; i++) await store.del('a/' + id + '/' + i); }
+  };
+}
+
+export async function setLive(store, id, live) {
+  const m = await store.get('a/' + id + '/m');
+  if (!m) return false;
+  m.live = live !== false;
+  await store.set('a/' + id + '/m', m);
+  return true;
+}
+
+// Uploads arrive already cut to size: every piece but the last is exactly CHUNK bytes, and each is written straight to its
+// final key `a/<id>/<n>`, so finishing an hour-long song only writes the manifest (a function must answer within seconds).
+// A piece is refused for an id that already has a manifest, so nobody can overwrite a song that exists.
+export async function putPiece(store, id, index, buf, last) {
+  if (!ID_RE.test(id)) return 'That upload was not valid. Start again.';
+  if (await store.get('a/' + id + '/m')) return 'That upload id is already used. Start the song again.';
+  if (buf.length < 1 || buf.length > CHUNK || (!last && buf.length !== CHUNK)) return 'That upload piece was the wrong size. Start the song again.';
+  await store.setRaw('a/' + id + '/' + index, buf);
+  return '';
+}
+
+// Checks all `count` pieces are there, finds the type from the first, the size from the last, and writes the manifest.
+// Returns { ext, size } or { error }.
+export async function finishPieces(store, id, count, sniff, maxBytes, live) {
+  const have = new Set(await store.list('a/' + id + '/'));
+  for (let i = 0; i < count; i++) if (!have.has('a/' + id + '/' + i)) return { error: 'Part of the song did not arrive. Start the song again.' };
+  const first = await store.getRaw('a/' + id + '/0');
+  const ext = sniff(first);
+  if (!ext) return { error: 'That does not look like an mp3, m4a, ogg or wav audio file.' };
+  const lastPiece = count === 1 ? first : await store.getRaw('a/' + id + '/' + (count - 1));
+  if (!lastPiece || lastPiece.length > CHUNK) return { error: 'That upload piece was the wrong size. Start the song again.' };
+  const size = (count - 1) * CHUNK + lastPiece.length;
+  if (size > maxBytes) return { error: 'That file is over ' + (maxBytes / 1000000) + ' MB.' };
+  await store.set('a/' + id + '/m', { type: AUDIO_TYPES[ext], size: size, n: count, live: live !== false });
+  return { ext: ext, size: size };
+}
+
+export async function dropPieces(store, id, count) { for (let i = 0; i < count; i++) { try { await store.del('a/' + id + '/' + i); } catch (e) { /* nothing there */ } } }
 
 export function newAudioId() {
   const b = new Uint8Array(8);
@@ -31,11 +89,11 @@ export function newAudioId() {
 }
 
 // Pieces first, manifest last: a song with no manifest does not exist yet.
-export async function putAudio(store, id, buf, type) {
+export async function putAudio(store, id, buf, type, live) {
   if (!ID_RE.test(id)) throw new Error('Bad audio id.');
   const n = Math.max(1, Math.ceil(buf.length / CHUNK));
   for (let i = 0; i < n; i++) await store.setRaw('a/' + id + '/' + i, buf.subarray(i * CHUNK, Math.min(buf.length, (i + 1) * CHUNK)));
-  await store.set('a/' + id + '/m', { type: type, size: buf.length, n: n });
+  await store.set('a/' + id + '/m', { type: type, size: buf.length, n: n, live: live !== false });
 }
 
 export async function delAudio(store, id) {
