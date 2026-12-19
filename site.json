@@ -65,7 +65,13 @@
       "tint": ""
     },
     "guests": [],
-    "sessions": []
+    "sessions": [
+      {
+        "title": "Our Mighty Victor",
+        "file": "/site-audio/our-mighty-victor-2026-09-12.m4a",
+        "date": "2026-09-12"
+      }
+    ]
   },
   "newsletter": {
     "url": "",
