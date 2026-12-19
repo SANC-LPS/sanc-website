@@ -112,8 +112,9 @@ export const ARTIST_COOKIE = 'sanc_artist';
 export const ARTIST_MAX_AGE = 7 * 24 * 3600; // seconds
 export const MAX_SONGS = 20; // a safety ceiling for the repo; the real guide is the set length below
 export const SET_MINUTES = 60; // a coffee-shop set; the artist is told, nothing is blocked
-export const MAX_SONG_BYTES = 20 * 1000 * 1000;
-export const MAX_CHUNK_BYTES = 3 * 1000 * 1000;
+export const MAX_SONG_BYTES = 150 * 1000 * 1000; // a one-hour set is about 58 MB at 128 kbps; this leaves room for better quality
+export const MAX_PIECES = 72; // about MAX_SONG_BYTES / MAX_CHUNK_BYTES
+export const MAX_CHUNK_BYTES = 2 * 1024 * 1024; // the page cuts every song into pieces of exactly this size (the last is shorter)
 const SCENES = ['street', 'coffee', 'church'];
 const PERFORMERS = ['punk', 'emo', 'skater', 'metal'];
 

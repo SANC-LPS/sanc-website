@@ -14,11 +14,11 @@
 
 import {
   verifyPassword, makeArtistToken, readArtistToken, artistCookie, clearArtistCookie, publicAccount, validateProfile, sniffAudio,
-  sha256Hex, normEmail, ACCOUNT_PREFIX, MAX_SONGS, SET_MINUTES, MAX_SONG_BYTES, MAX_CHUNK_BYTES, LOCK_AFTER, LOCK_MS, ARTIST_COOKIE, realStore
+  sha256Hex, normEmail, ACCOUNT_PREFIX, MAX_SONGS, SET_MINUTES, MAX_SONG_BYTES, MAX_CHUNK_BYTES, MAX_PIECES, LOCK_AFTER, LOCK_MS, ARTIST_COOKIE, realStore
 } from '../edge-lib/artists.js';
 import { readCookie } from '../edge-lib/session.js';
 import { commitChange } from './tools-tipjar.mjs';
-import { delAudio, realAudioStore, sessionKey } from '../edge-lib/audio.js';
+import { delAudio, putPiece, finishPieces, dropPieces, realAudioStore, sessionKey } from '../edge-lib/audio.js';
 
 const HEAD = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' };
 function json(status, body, extra) { return new Response(JSON.stringify(body), { status: status, headers: Object.assign({}, HEAD, extra || {}) }); }
@@ -117,12 +117,11 @@ export async function handle(request, env, now, store, delay, audioStore) {
       const upload = String(b.uploadId || '');
       const idx = Number(b.index);
       const data = String(b.data || '');
-      if (!/^[a-f0-9]{16}$/.test(upload) || !Number.isInteger(idx) || idx < 0 || idx > 6) return json(400, { error: 'That upload piece was not valid. Start the song again.' });
+      if (!/^[a-f0-9]{16}$/.test(upload) || !Number.isInteger(idx) || idx < 0 || idx >= MAX_PIECES) return json(400, { error: 'That upload piece was not valid. Start the song again.' });
       if (!/^[A-Za-z0-9+\/]+={0,2}$/.test(data) || data.length < 8) return json(400, { error: 'That upload piece did not arrive. Try again.' });
-      const buf = Buffer.from(data, 'base64');
-      if (buf.length > MAX_CHUNK_BYTES) return json(400, { error: 'That upload piece is too big.' });
       if ((acct.songs || []).length >= MAX_SONGS) return json(400, { error: 'You have the most songs allowed (' + MAX_SONGS + '). Delete one to add another.' });
-      await store.setRaw(chunkKey(key, upload, idx), buf);
+      const bad = await putPiece(audioStore || await realAudioStore(), upload, idx, Buffer.from(data, 'base64'), b.last === true);
+      if (bad) return json(400, { error: bad });
       return json(200, { ok: true });
     }
 
@@ -132,32 +131,24 @@ export async function handle(request, env, now, store, delay, audioStore) {
       const title = String(b.title || '').trim();
       const date = String(b.date || '').trim();
       const today = new Date(now).toISOString().slice(0, 10);
-      if (!/^[a-f0-9]{16}$/.test(upload) || !Number.isInteger(count) || count < 1 || count > 7) return json(400, { error: 'That upload was not valid. Start the song again.' });
+      if (!/^[a-f0-9]{16}$/.test(upload) || !Number.isInteger(count) || count < 1 || count > MAX_PIECES) return json(400, { error: 'That upload was not valid. Start the song again.' });
       if (!title || title.length > 100) return json(400, { error: 'Give the song a title of 1 to 100 characters.' });
       if (!isDate(date)) return json(400, { error: 'The date must look like 2026-12-18.' });
       if (date > today) return json(400, { error: 'The date is in the future. Use the day you recorded it.' });
       acct.songs = acct.songs || [];
       if (acct.songs.length >= MAX_SONGS) return json(400, { error: 'You have the most songs allowed (' + MAX_SONGS + ').' });
-      const pieces = [];
-      for (let i = 0; i < count; i++) {
-        const p = await store.getRaw(chunkKey(key, upload, i));
-        if (!p) return json(400, { error: 'Part of the song did not arrive. Start the song again.' });
-        pieces.push(p);
-      }
-      const whole = Buffer.concat(pieces);
-      const clean = async function () { for (let i = 0; i < count; i++) await store.del(chunkKey(key, upload, i)); };
-      if (whole.length > MAX_SONG_BYTES) { await clean(); return json(400, { error: 'That file is over ' + (MAX_SONG_BYTES / 1000000) + ' MB.' }); }
-      const ext = sniffAudio(whole);
-      if (!ext) { await clean(); return json(400, { error: 'That does not look like an mp3, m4a, ogg or wav audio file.' }); }
+      // The pieces were written straight into private storage as they arrived (not playable until Abe publishes the song).
+      const astore = audioStore || await realAudioStore();
       const id = upload;
+      const done = await finishPieces(astore, id, count, sniffAudio, MAX_SONG_BYTES, false);
+      if (done.error) { await dropPieces(astore, id, count); return json(400, { error: done.error }); }
+      const ext = done.ext;
       const secs = Math.round(Number(b.seconds));
       const seconds = secs > 0 && secs <= 86400 ? secs : 0; // measured by the artist's browser; a guide only
-      await store.setRaw(audioKey(key, id), whole);
-      const entry = { id: id, title: title, date: date, size: whole.length, ext: ext, seconds: seconds };
+      const entry = { id: id, title: title, date: date, size: done.size, ext: ext, seconds: seconds };
       if (acct.published) entry.pending = true; // after going live, a new song waits for Abe to listen and publish it
       acct.songs.push(entry);
       await store.set(key, acct);
-      await clean();
       return json(200, Object.assign({ ok: true, signedIn: true }, publicAccount(acct)));
     }
 
@@ -177,7 +168,7 @@ export async function handle(request, env, now, store, delay, audioStore) {
         if (file.indexOf('private:') === 0) { try { await delAudio(audioStore || await realAudioStore(), file.slice(8)); } catch (e) { /* the page change is done */ } }
       }
       acct.songs.splice(i, 1);
-      await store.del(audioKey(key, id));
+      try { await store.del(audioKey(key, id)); await delAudio(audioStore || await realAudioStore(), id); } catch (e) { /* nothing left to delete */ }
       await store.set(key, acct);
       return json(200, Object.assign({ ok: true, signedIn: true }, publicAccount(acct)));
     }

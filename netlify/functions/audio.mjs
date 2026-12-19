@@ -15,7 +15,7 @@ export async function handle(request, env, now, store) {
   const id = await verifyAudio(secret, token, now);
   if (!id) return plain(403, 'This link has expired. Reload the page.');
   const first = await store.get('a/' + id + '/m');
-  if (!first) return plain(404, 'Not found.');
+  if (!first || first.live === false) return plain(404, 'Not found.');
   const range = parseRange(request.headers.get('range'), first.size);
   if (!range) return plain(416, 'Bad range.', { 'Content-Range': 'bytes */' + first.size });
   const r = await readSlice(store, id, range.start, range.end);

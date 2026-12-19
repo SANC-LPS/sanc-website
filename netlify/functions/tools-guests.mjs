@@ -16,7 +16,7 @@ import { readConfig, checkToken, readCookie } from '../edge-lib/session.js';
 import { commitChange, gh, exists, validateAdd, slug, SCENES, PERFORMERS } from './tools-tipjar.mjs';
 import { realStore, SETTINGS_KEY, listAccounts } from '../edge-lib/artists.js';
 import { audioKey } from './artist.mjs';
-import { putAudio, delAudio, realAudioStore, AUDIO_TYPES, sessionKey } from '../edge-lib/audio.js';
+import { putAudio, delAudio, setLive, readSlice, parseRange, realAudioStore, AUDIO_TYPES, sessionKey } from '../edge-lib/audio.js';
 
 const AUDIO_DIR = 'site-audio';
 const AUDIO_EXT = /\.(mp3|m4a|ogg|wav)$/i;
@@ -141,6 +141,15 @@ async function accountFor(st, id) {
   return all.find(function (x) { return x.collectiveId === id && x.published; }) || null;
 }
 
+// A song uploaded now is already in the private audio store (not live). One saved whole by an older version is moved there.
+async function haveAudio(st, astore, acctKey, sg) {
+  if (await astore.get('a/' + sg.id + '/m')) return true;
+  const raw = await st.getRaw(audioKey(acctKey, sg.id));
+  if (!raw) return false;
+  await putAudio(astore, sg.id, raw, AUDIO_TYPES[sg.ext] || 'application/octet-stream', false);
+  return true;
+}
+
 export async function handle(request, env, now, storeIn, audioStoreIn) {
   if (!sameOrigin(request)) return json(403, { error: 'Not allowed.' });
   const cfg = readConfig(function (k) { return env[k]; });
@@ -173,10 +182,22 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
       const st = await getStore();
       const ac = /^account\/[0-9a-f]{64}$/.test(ak) ? await st.get(ak) : null;
       const song = ac && (ac.songs || []).find(function (x) { return x.id === sid; });
-      const buf = song ? await st.getRaw(audioKey(ak, sid)) : null;
-      if (!buf) return json(404, { error: 'That song is not there.' });
+      if (!song) return json(404, { error: 'That song is not there.' });
       const types = { mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', wav: 'audio/wav' };
-      return new Response(buf, { status: 200, headers: { 'Content-Type': types[song.ext] || 'application/octet-stream', 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
+      const astore0 = await audioStore();
+      const man = await astore0.get('a/' + sid + '/m');
+      if (!man) { // an older song, saved whole before long sets were possible
+        const buf = await st.getRaw(audioKey(ak, sid));
+        if (!buf) return json(404, { error: 'That song is not there.' });
+        return new Response(buf, { status: 200, headers: { 'Content-Type': types[song.ext] || 'application/octet-stream', 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
+      }
+      // Abe listens before publishing: the same slices as the public player (a long song cannot go out in one reply), after the tools login
+      const rg = parseRange(request.headers.get('range'), man.size);
+      if (!rg) return new Response('Bad range.', { status: 416, headers: { 'Content-Range': 'bytes */' + man.size } });
+      const r = await readSlice(astore0, sid, rg.start, rg.end);
+      if (!r) return json(404, { error: 'That song is not there.' });
+      if (r.unsatisfiable) return new Response('Bad range.', { status: 416, headers: { 'Content-Range': 'bytes */' + r.size } });
+      return new Response(new Uint8Array(r.body), { status: 206, headers: { 'Content-Type': r.type, 'Content-Length': String(r.body.length), 'Content-Range': 'bytes ' + r.start + '-' + r.end + '/' + r.size, 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
     }
     if (request.method === 'GET') {
       return json(200, await withSignups(view(await readSiteRaw(ghToken, BRANCH), await readCollective(ghToken, BRANCH))));
@@ -343,18 +364,16 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
       const v = validateGuest({ name: pr.name, agreed: agreed, tipUrl: pr.tipUrl, tipLabel: pr.tipLabel, scene: pr.scene, performer: pr.performer, line: pr.line, hidden: false }, today);
       if (v.error) return json(400, { error: v.error });
       const audios = [];
-      for (const sg of songs) {
-        const raw = await st.getRaw(audioKey(key, sg.id));
-        if (!raw) return json(400, { error: 'The audio for "' + sg.title + '" is missing. Ask the artist to upload it again.' });
-        audios.push({ song: sg, raw: raw });
-      }
-      // the songs go into private storage first; the commit then records only their ids
       const astore = await audioStore();
-      const made = []; // only audio this request created is tidied up on failure: an id that already has audio may be live
+      for (const sg of songs) {
+        if (!(await haveAudio(st, astore, key, sg))) return json(400, { error: 'The audio for "' + sg.title + '" is missing. Ask the artist to upload it again.' });
+        audios.push({ song: sg });
+      }
+      // the songs are already in private storage; publishing makes them playable, and the commit records only their ids
+      const flipped = []; // only audio this request made playable is hidden again on failure: an id that was already live stays live
       for (const a of audios) {
-        if (await astore.get('a/' + a.song.id + '/m')) continue;
-        await putAudio(astore, a.song.id, a.raw, AUDIO_TYPES[a.song.ext] || 'application/octet-stream');
-        made.push(a.song.id);
+        const m = await astore.get('a/' + a.song.id + '/m');
+        if (m && m.live === false) { await setLive(astore, a.song.id, true); flipped.push(a.song.id); }
       }
       let res;
       try {
@@ -371,7 +390,7 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
             scene: v.guest.scene, performer: v.guest.performer, line: v.guest.line, sessions: sessions, hidden: false });
           return {};
         }, function () { return 'Guest artists: publish ' + pr.name + ' (from the tools dashboard)'; });
-      } catch (e) { for (const mid of made) { try { await delAudio(astore, mid); } catch (e2) { /* nothing to tidy */ } } throw e; }
+      } catch (e) { for (const fid of flipped) { try { await setLive(astore, fid, false); } catch (e2) { /* nothing to tidy */ } } throw e; }
       const fr3 = (await st.get(key)) || acct; // songs may have been added while the commit ran
       const filed = {}; audios.forEach(function (x) { filed[x.song.id] = x.song.file; });
       fr3.songs = (fr3.songs || []).map(function (x) { return filed[x.id] ? Object.assign({}, x, { file: filed[x.id] }) : Object.assign({}, x, { pending: true }); }); // a late upload waits for review
@@ -431,17 +450,17 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
       if (body.decision === 'reject') {
         const fr = (await st.get(key)) || acct;
         fr.songs = (fr.songs || []).filter(function (x) { return x.id !== sid; });
-        try { await st.del(audioKey(key, sid)); } catch (e) { /* nothing left to delete */ }
+        try { await st.del(audioKey(key, sid)); await delAudio(await audioStore(), sid); } catch (e) { /* nothing left to delete */ }
         await st.set(key, fr);
         return reply({ ok: true }, view(await readSiteRaw(ghToken, BRANCH), await readCollective(ghToken, BRANCH)));
       }
       if (body.decision !== 'publish') return json(400, { error: 'Publish or reject.' });
-      const raw = await st.getRaw(audioKey(key, sid));
-      if (!raw) return json(400, { error: 'The audio for "' + sg.title + '" is missing. Ask the artist to upload it again.' });
-      const file = 'private:' + sid;
       const astore = await audioStore();
-      const madeNow = !(await astore.get('a/' + sid + '/m')); // an id that already has audio may be live: never tidy that up
-      if (madeNow) await putAudio(astore, sid, raw, AUDIO_TYPES[sg.ext] || 'application/octet-stream');
+      if (!(await haveAudio(st, astore, key, sg))) return json(400, { error: 'The audio for "' + sg.title + '" is missing. Ask the artist to upload it again.' });
+      const file = 'private:' + sid;
+      const m0 = await astore.get('a/' + sid + '/m');
+      const madeNow = !!(m0 && m0.live === false); // only hide it again on failure if this request made it playable
+      if (madeNow) await setLive(astore, sid, true);
       let res;
       try {
         res = await change(ghToken, async function (site) {
@@ -453,7 +472,7 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
           if (g.hidden === true && body.show === true) g.hidden = false;
           return {};
         }, function () { return 'Guest artists: publish a new song for ' + acct.name + ' (from the tools dashboard)'; });
-      } catch (e) { if (madeNow) { try { await delAudio(astore, sid); } catch (e2) { /* nothing to tidy */ } } throw e; }
+      } catch (e) { if (madeNow) { try { await setLive(astore, sid, false); } catch (e2) { /* nothing to tidy */ } } throw e; }
       const fr2 = (await st.get(key)) || acct; // new uploads may have arrived during the commit
       const mine = (fr2.songs || []).find(function (x) { return x.id === sid; });
       if (mine) { mine.file = file; delete mine.pending; }

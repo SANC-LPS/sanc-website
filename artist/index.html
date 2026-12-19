@@ -240,13 +240,13 @@
     a.src = u;
   }
   function uploadOne(f, title, date, step, cb) {
-    var size = 2500000, count = Math.ceil(f.size / size), up = rid(), i = 0, secs = 0;
+    var size = 2097152, count = Math.ceil(f.size / size), up = rid(), i = 0, secs = 0;
     function fin(st, j) { cb(st, j); }
     function next() {
       if (i >= count) { call('POST', { action: 'song-finish', uploadId: up, count: count, title: title, date: date, seconds: secs }, fin); return; }
       var r = new FileReader();
       r.onload = function () {
-        call('POST', { action: 'song-chunk', uploadId: up, index: i, data: b64(r.result) }, function (st, j) {
+        call('POST', { action: 'song-chunk', uploadId: up, index: i, last: i === count - 1, data: b64(r.result) }, function (st, j) {
           if (st !== 200) { fin(st, j); return; }
           i++; step(i / count); next();
         });

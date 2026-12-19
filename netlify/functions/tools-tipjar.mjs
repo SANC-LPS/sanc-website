@@ -8,7 +8,8 @@
 // The repo is public and publish="." serves it, so this function is the only place the token is ever used.
 
 import { readConfig, checkToken, readCookie } from '../edge-lib/session.js';
-import { newAudioId, putAudio, delAudio, realAudioStore, AUDIO_TYPES, sessionKey } from '../edge-lib/audio.js';
+import { newAudioId, putAudio, delAudio, putPiece, finishPieces, dropPieces, realAudioStore, AUDIO_TYPES, sessionKey } from '../edge-lib/audio.js';
+import { sniffAudio, MAX_SONG_BYTES, MAX_PIECES } from '../edge-lib/artists.js';
 
 const OWNER = 'SANC-LPS';
 const REPO = 'sanc-website';
@@ -224,6 +225,44 @@ export async function handle(request, env, now, audioStore) {
       const id = newAudioId();
       const astore = audioStore || await realAudioStore();
       await putAudio(astore, id, Buffer.from(String(body.data), 'base64'), AUDIO_TYPES[ext]);
+      let out;
+      try {
+        out = await commitChange(ghToken, async function (site) {
+          const j = (site.tipJar = site.tipJar || {});
+          const list = (j.sessions = Array.isArray(j.sessions) ? j.sessions : []);
+          list.push({ title: title, id: id, date: date });
+          return { site: site, title: title };
+        }, function (plan) { return 'Tip jar: add session "' + plan.title + '" (from the tools dashboard)'; });
+      } catch (e) { try { await delAudio(astore, id); } catch (e2) { /* nothing to tidy */ } throw e; }
+      return json(200, Object.assign({ ok: true, commit: out.commit }, summary(out.site)));
+    }
+
+    // A long recording (a live set of an hour or more) goes up in pieces, like an artist's songs, and is assembled in private storage.
+    if (body.action === 'song-chunk') {
+      const upload = String(body.uploadId || '');
+      const idx = Number(body.index);
+      const data = String(body.data || '');
+      if (!Number.isInteger(idx) || idx < 0 || idx >= MAX_PIECES) return json(400, { error: 'That upload piece was not valid. Start again.' });
+      if (!/^[A-Za-z0-9+\/]+={0,2}$/.test(data) || data.length < 8) return json(400, { error: 'That upload piece did not arrive. Try again.' });
+      const bad = await putPiece(audioStore || await realAudioStore(), upload, idx, Buffer.from(data, 'base64'), body.last === true);
+      if (bad) return json(400, { error: bad });
+      return json(200, { ok: true });
+    }
+
+    if (body.action === 'song-finish') {
+      const upload = String(body.uploadId || '');
+      const count = Number(body.count);
+      const title = String(body.title || '').trim();
+      const date = String(body.date || '').trim();
+      const today = new Date(now).toISOString().slice(0, 10);
+      if (!/^[a-f0-9]{16}$/.test(upload) || !Number.isInteger(count) || count < 1 || count > MAX_PIECES) return json(400, { error: 'That upload was not valid. Start again.' });
+      if (!title || title.length > 100) return json(400, { error: 'Give the session a title of 1 to 100 characters.' });
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(Date.parse(date))) return json(400, { error: 'The date must look like 2026-12-18.' });
+      if (date > today) return json(400, { error: 'The date is in the future. Use the day you recorded it.' });
+      const astore = audioStore || await realAudioStore();
+      const id = upload;
+      const done = await finishPieces(astore, id, count, sniffAudio, MAX_SONG_BYTES, true); // Abe's own session: playable as soon as the commit lands
+      if (done.error) { await dropPieces(astore, id, count); return json(400, { error: done.error }); }
       let out;
       try {
         out = await commitChange(ghToken, async function (site) {

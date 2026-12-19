@@ -17,7 +17,7 @@ export async function handle(request, env, now, store) {
   const tokens = {};
   for (const id of ids) {
     const m = await store.get('a/' + id + '/m');
-    if (!m) continue; // a song that is not there gets no link
+    if (!m || m.live === false) continue; // a song that is not there, or not published yet, gets no link
     const t = await signAudio(secret, id, now);
     tokens[id] = { url: '/api/audio/' + t.token, exp: t.exp };
   }
