@@ -1113,6 +1113,9 @@ fs.writeFileSync(HOME, home);
     '</head>', '<body>',
     live ? jar : '<p style="padding:2rem;text-align:center">The BIR Open Mic is not open yet.</p>',
     live ? '<script>' + start + '</script>' : '',
+    // tell the page that frames us how tall we are, so the site owner's iframe needs no scrollbar (the snippet on /artist/ listens)
+    live ? '<script>' + "(function(){var last=0;function send(){var h=Math.ceil(document.body.getBoundingClientRect().height);if(!h||h===last){return;}last=h;try{window.parent.postMessage({type:'bir-open-mic',height:h},'*');}catch(e){}}" +
+      "window.addEventListener('load',send);window.addEventListener('resize',send);if(window.ResizeObserver){new ResizeObserver(send).observe(document.body);}else{setInterval(send,1000);}})();" + '</script>' : '',
     '</body>', '</html>', ''
   ].filter(function (l) { return l !== ''; }).join('\n');
   fs.mkdirSync(path.join(ROOT, 'embed'), { recursive: true });

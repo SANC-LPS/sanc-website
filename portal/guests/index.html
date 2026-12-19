@@ -128,6 +128,12 @@
           '<div class="btns"><button type="button" class="rm" data-act="rqok" data-at="' + esc(rq.at) + '" data-tipurl="' + esc(rq.tipUrl) + '" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '" data-tip="' + (rq.tipUrl !== cur.tipUrl ? '1' : '0') + '">Approve the change</button>' +
           '<button type="button" class="rm" data-act="rqno" data-at="' + esc(rq.at) + '" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '">Reject</button></div>';
       }
+      var sr = a.siteRequest;
+      if (sr) {
+        w += '<div class="d"><span class="tag off">Website waiting</span> They want the embed on <b>' + esc(sr.site) + '</b>' + (a.site ? ' (now ' + esc(a.site) + ')' : '') + '. Check it is their own site before you allow it.</div>' +
+          '<div class="btns"><button type="button" class="rm" data-act="siteok" data-at="' + esc(sr.at) + '" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '" data-site="' + esc(sr.site) + '">Allow ' + esc(sr.site) + '</button>' +
+          '<button type="button" class="rm" data-act="siteno" data-at="' + esc(sr.at) + '" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '">Reject</button></div>';
+      }
       for (var z = 0; z < sg.length; z++) {
         if (!sg[z].pending) continue;
         w += '<div class="d"><span class="tag off">New song waiting</span> ' + esc(sg[z].title) + ' (' + esc(sg[z].date) + ', ' + Math.round(sg[z].size / 100000) / 10 + ' MB)<br><audio controls preload="none" src="/api/tools-guests?audio=' + encodeURIComponent(a.key) + '&amp;id=' + encodeURIComponent(sg[z].id) + '" style="width:100%"></audio></div>' +
@@ -258,6 +264,14 @@
       if (!window.confirm('Reject the change from ' + t.getAttribute('data-name') + '? Their live page stays as it is.')) return;
       setBusy(true); say('wait', 'Rejecting...');
       call('POST', { action: 'signup-request', key: t.getAttribute('data-key'), decision: 'reject', at: Number(t.getAttribute('data-at')) }, done('Change rejected. Their live page is unchanged.'));
+    } else if (act === 'siteok') {
+      if (!window.confirm('Allow ' + t.getAttribute('data-site') + ' to show the BIR Open Mic embed for ' + t.getAttribute('data-name') + '? Only allow a site that is theirs.')) return;
+      setBusy(true); say('wait', 'Saving...');
+      call('POST', { action: 'signup-site', key: t.getAttribute('data-key'), decision: 'approve', at: Number(t.getAttribute('data-at')) }, done('Allowed. It works on their site after Netlify rebuilds (a minute or two). Tell them.'));
+    } else if (act === 'siteno') {
+      if (!window.confirm('Reject the website request from ' + t.getAttribute('data-name') + '?')) return;
+      setBusy(true); say('wait', 'Rejecting...');
+      call('POST', { action: 'signup-site', key: t.getAttribute('data-key'), decision: 'reject', at: Number(t.getAttribute('data-at')) }, done('Request rejected.'));
     } else if (act === 'songok') {
       setBusy(true); say('wait', 'Publishing the song... this saves the audio to the site.');
       call('POST', { action: 'signup-song', key: t.getAttribute('data-key'), id: id, decision: 'publish' }, done('Song published. It plays after Netlify rebuilds (a minute or two).'));
