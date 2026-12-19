@@ -167,7 +167,9 @@
       return '<div class="d"><b>Published</b> on the site. ' + (mailed ? '<span class="tag on">Told they are live</span> ' : '<span class="tag off">Do not forget: tell them they are live</span> ') +
         '<a class="rm" data-act="livemailed" data-key="' + esc(a.key) + '" href="' + esc(liveMail(a)) + '">' + (mailed ? 'Email again' : 'Email them that it is live') + '</a></div>';
     }
-    if (!p && !sg.length) return '<div class="d">Approved. They have not saved a profile or songs yet.</div>';
+    if (!p && !sg.length) return '<div class="d">Approved. <span class="tag off">Still setting up</span> They have not saved a profile or songs yet.</div>';
+    var secs = 0; for (var q = 0; q < sg.length; q++) secs += sg[q].seconds || 0;
+    h += '<div class="d">' + (a.readyAt ? '<span class="tag on">Ready for review</span> They pressed Send to Abe for review.' : '<span class="tag off">Still setting up</span> They have not pressed Send to Abe for review yet.') + (secs ? ' Set length: ' + Math.round(secs / 60) + ' min.' : '') + '</div>';
     if (p) h += '<div class="d">Banner: ' + esc(p.name) + '. Room: ' + esc(p.scene) + ', performer: ' + esc(p.performer) + '. Tip link: ' + esc(p.tipUrl || '(none)') + (p.tipLabel ? ' (button: ' + esc(p.tipLabel) + ')' : '') + (p.line ? '. Line: ' + esc(p.line) : '') + '</div>';
     for (var k = 0; k < sg.length; k++) {
       h += '<div class="d">' + esc(sg[k].title) + ' (' + esc(sg[k].date) + ', ' + Math.round(sg[k].size / 100000) / 10 + ' MB)<br><audio controls preload="none" src="/api/tools-guests?audio=' + encodeURIComponent(a.key) + '&amp;id=' + encodeURIComponent(sg[k].id) + '" style="width:100%"></audio></div>';

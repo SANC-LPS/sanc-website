@@ -12,7 +12,7 @@
 
 import {
   verifyPassword, makeArtistToken, readArtistToken, artistCookie, clearArtistCookie, publicAccount, validateProfile, sniffAudio,
-  sha256Hex, normEmail, ACCOUNT_PREFIX, MAX_SONGS, MAX_SONG_BYTES, MAX_CHUNK_BYTES, LOCK_AFTER, LOCK_MS, ARTIST_COOKIE, realStore
+  sha256Hex, normEmail, ACCOUNT_PREFIX, MAX_SONGS, SET_MINUTES, MAX_SONG_BYTES, MAX_CHUNK_BYTES, LOCK_AFTER, LOCK_MS, ARTIST_COOKIE, realStore
 } from '../edge-lib/artists.js';
 import { readCookie } from '../edge-lib/session.js';
 import { commitChange, exists, slug } from './tools-tipjar.mjs';
@@ -59,7 +59,7 @@ export async function handle(request, env, now, store, delay) {
 
     if (request.method === 'GET') {
       if (!acct) return json(200, { signedIn: false });
-      return json(200, Object.assign({ signedIn: true }, publicAccount(acct), { limits: { songs: MAX_SONGS, bytes: MAX_SONG_BYTES, chunk: MAX_CHUNK_BYTES } }));
+      return json(200, Object.assign({ signedIn: true }, publicAccount(acct), { limits: { songs: MAX_SONGS, minutes: SET_MINUTES, bytes: MAX_SONG_BYTES, chunk: MAX_CHUNK_BYTES } }));
     }
     if (request.method !== 'POST') return json(405, { error: 'Not allowed.' });
     if (!/^application\/json/i.test(request.headers.get('content-type') || '')) return json(415, { error: 'Send JSON.' });
@@ -80,7 +80,7 @@ export async function handle(request, env, now, store, delay) {
         return bad();
       }
       if (a.fails || a.lockedUntil) { a.fails = 0; a.lockedUntil = 0; await store.set(k, a); }
-      return json(200, Object.assign({ ok: true, signedIn: true }, publicAccount(a), { limits: { songs: MAX_SONGS, bytes: MAX_SONG_BYTES, chunk: MAX_CHUNK_BYTES } }),
+      return json(200, Object.assign({ ok: true, signedIn: true }, publicAccount(a), { limits: { songs: MAX_SONGS, minutes: SET_MINUTES, bytes: MAX_SONG_BYTES, chunk: MAX_CHUNK_BYTES } }),
         { 'Set-Cookie': artistCookie(await makeArtistToken(secret, k, now)) });
     }
     if (b.action === 'logout') return json(200, { ok: true, signedIn: false }, { 'Set-Cookie': clearArtistCookie() });
@@ -138,6 +138,8 @@ export async function handle(request, env, now, store, delay) {
       const ext = sniffAudio(whole);
       if (!ext) { await clean(); return json(400, { error: 'That does not look like an mp3, m4a, ogg or wav audio file.' }); }
       const id = upload;
+      const secs = Math.round(Number(b.seconds));
+      const seconds = secs > 0 && secs <= 86400 ? secs : 0; // measured by the artist's browser; a guide only
       if (acct.published) {
         let file = '';
         await liveEdit(env, acct, async function (g, head, token) {
@@ -149,13 +151,13 @@ export async function handle(request, env, now, store, delay) {
           g.sessions.push({ title: title, file: file, date: date });
           return { audio: { path: AUDIO_DIR + '/' + name, data: whole.toString('base64') } };
         }, 'Artist update: ' + acct.name + ' added "' + title + '" (from /artist/)');
-        acct.songs.push({ id: id, title: title, date: date, size: whole.length, ext: ext, file: file });
+        acct.songs.push({ id: id, title: title, date: date, size: whole.length, ext: ext, seconds: seconds, file: file });
         await store.set(key, acct);
         await clean();
         return json(200, Object.assign({ ok: true, signedIn: true }, publicAccount(acct)));
       }
       await store.setRaw(audioKey(key, id), whole);
-      acct.songs.push({ id: id, title: title, date: date, size: whole.length, ext: ext });
+      acct.songs.push({ id: id, title: title, date: date, size: whole.length, ext: ext, seconds: seconds });
       await store.set(key, acct);
       await clean();
       return json(200, Object.assign({ ok: true, signedIn: true }, publicAccount(acct)));
@@ -177,6 +179,15 @@ export async function handle(request, env, now, store, delay) {
       }
       acct.songs.splice(i, 1);
       await store.del(audioKey(key, id));
+      await store.set(key, acct);
+      return json(200, Object.assign({ ok: true, signedIn: true }, publicAccount(acct)));
+    }
+
+    if (b.action === 'submit-review') {
+      if (acct.published) return json(400, { error: 'You are already live.' });
+      if (!(acct.profile && acct.profile.tipUrl)) return json(400, { error: 'Save your banner with a tip link first (step 1).' });
+      if (!(acct.songs || []).length) return json(400, { error: 'Add at least one song first (step 2).' });
+      acct.readyAt = now;
       await store.set(key, acct);
       return json(200, Object.assign({ ok: true, signedIn: true }, publicAccount(acct)));
     }

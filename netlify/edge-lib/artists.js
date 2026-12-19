@@ -96,7 +96,7 @@ export async function listAccounts(store) {
   const out = [];
   for (const k of keys) {
     const a = await store.get(k);
-    if (a) out.push({ key: k, name: a.name, email: a.email, status: a.status, createdAt: a.createdAt, termsVersion: a.terms && a.terms.version, termsAcceptedAt: a.terms && a.terms.acceptedAt, collectiveId: a.collectiveId || '', published: a.published === true, profile: a.profile || null, songs: (a.songs || []).map(function (x) { return { id: x.id, title: x.title, date: x.date, size: x.size, ext: x.ext }; }) });
+    if (a) out.push({ key: k, name: a.name, email: a.email, status: a.status, createdAt: a.createdAt, termsVersion: a.terms && a.terms.version, termsAcceptedAt: a.terms && a.terms.acceptedAt, collectiveId: a.collectiveId || '', published: a.published === true, profile: a.profile || null, songs: (a.songs || []).map(function (x) { return { id: x.id, title: x.title, date: x.date, size: x.size, ext: x.ext, seconds: x.seconds || 0 }; }), readyAt: a.readyAt || 0 });
   }
   out.sort(function (x, y) { return x.createdAt < y.createdAt ? 1 : -1; });
   return out;
@@ -107,7 +107,8 @@ export async function listAccounts(store) {
 
 export const ARTIST_COOKIE = 'sanc_artist';
 export const ARTIST_MAX_AGE = 7 * 24 * 3600; // seconds
-export const MAX_SONGS = 6;
+export const MAX_SONGS = 20; // a safety ceiling for the repo; the real guide is the set length below
+export const SET_MINUTES = 60; // a coffee-shop set; the artist is told, nothing is blocked
 export const MAX_SONG_BYTES = 20 * 1000 * 1000;
 export const MAX_CHUNK_BYTES = 3 * 1000 * 1000;
 const SCENES = ['street', 'coffee', 'church'];
@@ -159,7 +160,8 @@ export function publicAccount(a) {
   return {
     name: a.name, status: a.status, published: a.published === true,
     profile: a.profile || { name: a.name, tipUrl: '', tipLabel: '', scene: 'street', performer: 'punk', line: '' },
-    songs: (a.songs || []).map(function (x) { return { id: x.id, title: x.title, date: x.date, size: x.size, ext: x.ext }; })
+    ready: !!a.readyAt,
+    songs: (a.songs || []).map(function (x) { return { id: x.id, title: x.title, date: x.date, size: x.size, ext: x.ext, seconds: x.seconds || 0 }; })
   };
 }
 
