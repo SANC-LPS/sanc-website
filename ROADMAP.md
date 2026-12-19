@@ -798,3 +798,26 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   the deploy preview before merge.
 - **Done when:** a short written plan with what it costs and what Abe must
   decide is in the final summary, and Abe has chosen.
+
+## 25. Song library and set list builder, long live sessions
+
+- **Status:** BLOCKED on item 24 (private audio storage must exist first: a
+  one-hour recording is about 58 MB at 128 kbps, the current limit is 20 MB,
+  and the public repo cannot hold files that size).
+- **Abe's design (2026-12-19):** every song an artist uploads stays in their
+  library. The set list is the artist's own ordered pick from the library, and
+  they change it at will. **Only new uploads need Abe's approval**; reordering
+  or switching on and off songs he has already approved goes live on its own.
+  Deleting from the library is separate from taking a song off the set list.
+  The same applies to Abe's own SANC sessions in the tip jar dashboard.
+- **Long sessions:** an artist (Abe included) may upload one long continuous
+  recording, such as a live coffee-hour set with talking between songs. It is
+  one library item and needs Abe's approval like any new upload; terms point 5
+  (original, unreleased, no covers or samples) covers it. Abe plans to record
+  one soon, so he can try it as soon as this is built.
+- **Open for later:** optional chapter times so listeners can jump between the
+  songs inside a long recording; how Abe reviews an hour-long file.
+- **Agent work:** after item 24, raise the file size limit and the upload
+  pieces for large files, add the library and set list to `/artist/` and the
+  tip jar dashboard, store the set list in `site.json`, and test with a long
+  file.
