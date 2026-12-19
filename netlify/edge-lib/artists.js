@@ -166,6 +166,7 @@ export function publicAccount(a) {
     profile: a.profile || { name: a.name, tipUrl: '', tipLabel: '', scene: 'street', performer: 'punk', line: '' },
     ready: !!a.readyAt,
     request: a.request || null,
+    setList: Array.isArray(a.setList) ? a.setList.slice() : null, // ids playing, in order; null = every live song, newest first
     songs: (a.songs || []).map(function (x) { return { id: x.id, title: x.title, date: x.date, size: x.size, ext: x.ext, seconds: x.seconds || 0, pending: x.pending === true }; })
   };
 }
