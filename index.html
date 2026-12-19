@@ -206,7 +206,7 @@
     pointer-events: none;
   }
   .hero-content {
-    position: relative; z-index: 2; text-align: center; padding: 2rem;
+    position: relative; z-index: 2; text-align: left; padding: 2rem; width: min(100%, 1100px); margin: 0 auto;
   }
   .hero-eyebrow {
     font-family: 'Special Elite', cursive; font-size: 0.68rem;
@@ -221,13 +221,19 @@
     animation: fadeUp 1.2s 0.2s ease both;
   }
   .hero-title em { font-style: italic; color: var(--gold); }
+  .hero-badge { display: inline-block; text-align: left; border: 3px solid var(--gold); padding: 1.1rem 1.6rem 1.2rem; background: rgba(13,13,11,0.55); animation: fadeUp 1.2s 0.2s ease both; }
+  .hero-mark { display: block; width: clamp(64px, 9vw, 96px); height: auto; margin: 0 0 0.4rem; }
+  .hero-badge .hero-title { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(5rem, 16vw, 11rem); line-height: 0.85; color: var(--gold); letter-spacing: 0.02em; animation: none; }
+  .hero-full, .hero-tag { font-family: 'Bebas Neue', sans-serif; text-transform: uppercase; color: var(--parchment); letter-spacing: 0.06em; line-height: 1.15; margin: 0; }
+  .hero-full { font-size: clamp(1.1rem, 3.2vw, 2.1rem); margin-top: 0.7rem; }
+  .hero-tag { font-size: clamp(0.9rem, 2.4vw, 1.5rem); color: var(--gold); }
   .hero-subtitle {
     font-family: 'IM Fell English', serif; font-style: italic;
     font-size: clamp(1rem, 2.2vw, 1.5rem); color: var(--muted);
     margin-top: 1.2rem; animation: fadeUp 1.2s 0.4s ease both;
   }
   .hero-tagline {
-    margin-top: 2.5rem; font-family: 'Special Elite', cursive;
+    margin-top: 1.2rem; font-family: 'Special Elite', cursive;
     font-size: 0.68rem; letter-spacing: 0.3em; text-transform: uppercase;
     color: var(--amber); opacity: 0.65; animation: fadeUp 1.2s 0.6s ease both;
   }
@@ -426,8 +432,8 @@
 
   /* HERO CALL TO ACTION */
   .hero-cta {
-    display: flex; flex-wrap: wrap; gap: 0.9rem; justify-content: center;
-    margin-top: 2.2rem; animation: fadeUp 1.2s 0.5s ease both;
+    display: flex; flex-wrap: wrap; gap: 0.9rem; justify-content: flex-start;
+    margin-top: 1.6rem; animation: fadeUp 1.2s 0.5s ease both;
   }
   .cta-btn {
     display: inline-flex; align-items: center; justify-content: center;
@@ -626,8 +632,13 @@
   <div class="hero-glow"></div>
   <div class="hero-content">
     
-    <h1 class="hero-title">Second Adam<br><em>&amp; the New Creations</em></h1>
-    <p class="hero-tagline">Poughkeepsie, New York &nbsp;&bull;&nbsp; #biblicalindierock</p>
+    <div class="hero-badge">
+      <img class="hero-mark" src="/site-img/sanc-mark-on-dark.svg" width="1000" height="871" alt="">
+      <h1 class="hero-title">SANC</h1>
+      <p class="hero-full">Second Adam &amp; the New Creations</p>
+      <p class="hero-tag">#biblicalindierock</p>
+    </div>
+    <p class="hero-tagline">Poughkeepsie, New York</p>
     <div class="hero-cta">
       <a class="cta-btn cta-gold" href="https://ffm.to/great-peace" target="_blank" rel="noopener">Listen to Great Peace</a>
       <a class="cta-btn cta-ghost" href="/merch/">Shop Merch</a>
