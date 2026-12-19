@@ -64,20 +64,7 @@
       "paper": "",
       "tint": ""
     },
-    "guests": [
-      {
-        "name": "Abe",
-        "collectiveId": "abe",
-        "agreed": "2026-12-19",
-        "tipUrl": "https://www.paypal.com/ncp/payment/6JRX6DE737SQY",
-        "tipLabel": "",
-        "scene": "street",
-        "performer": "punk",
-        "line": "",
-        "sessions": [],
-        "hidden": true
-      }
-    ],
+    "guests": [],
     "sessions": [
       {
         "title": "Another Country Night",

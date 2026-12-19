@@ -6,12 +6,5 @@
     "A guest artist on the tip jar (site.json tipJar.guests[].collectiveId) must be on this list or the build stops.",
     "Names only: no emails, phone numbers or other private details, because the repo is public."
   ],
-  "members": [
-    {
-      "id": "abe",
-      "name": "Abe",
-      "joined": "2026-12-19",
-      "site": "change-event-tracker.netlify.app"
-    }
-  ]
+  "members": []
 }
