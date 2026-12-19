@@ -81,7 +81,8 @@ collections:
                 fields:
                   - {label: "Title", name: "title", widget: "string"}
                   - {label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD"}
-                  - {label: "Audio file", name: "file", widget: "file", media_folder: "/site-audio", public_folder: "/site-audio", hint: "mp3, m4a, ogg or wav. Upload it here, then save."}
+                  - {label: "Protected song id", name: "id", widget: "string", required: false, hint: "Set by the dashboards for a protected song (kept in private storage). Do not change it, and leave the audio file empty."}
+                  - {label: "Audio file", name: "file", widget: "file", required: false, media_folder: "/site-audio", public_folder: "/site-audio", hint: "Older public songs only. mp3, m4a, ogg or wav. A new song should go through the Tip jar dashboard so it stays private."}
               - label: "Guest artists (artist switcher)"
                 name: "guests"
                 widget: "list"
@@ -115,7 +116,8 @@ collections:
                     fields:
                       - {label: "Title", name: "title", widget: "string"}
                       - {label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD"}
-                      - {label: "Audio file", name: "file", widget: "file", media_folder: "/site-audio", public_folder: "/site-audio", hint: "mp3, m4a, ogg or wav."}
+                      - {label: "Protected song id", name: "id", widget: "string", required: false, hint: "Set by the dashboards. Do not change it."}
+                      - {label: "Audio file", name: "file", widget: "file", required: false, media_folder: "/site-audio", public_folder: "/site-audio", hint: "Older public songs only."}
           - label: "Free song button"
             name: "freeSong"
             widget: "object"

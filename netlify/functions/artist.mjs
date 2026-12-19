@@ -18,6 +18,7 @@ import {
 } from '../edge-lib/artists.js';
 import { readCookie } from '../edge-lib/session.js';
 import { commitChange } from './tools-tipjar.mjs';
+import { delAudio, realAudioStore, sessionKey } from '../edge-lib/audio.js';
 
 const HEAD = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' };
 function json(status, body, extra) { return new Response(JSON.stringify(body), { status: status, headers: Object.assign({}, HEAD, extra || {}) }); }
@@ -47,7 +48,7 @@ async function liveEdit(env, acct, mutate, message) {
   }, function () { return message; });
 }
 
-export async function handle(request, env, now, store, delay) {
+export async function handle(request, env, now, store, delay, audioStore) {
   if (!sameOrigin(request)) return json(403, { error: 'Not allowed.' });
   const secret = String(env.TOOLS_SESSION_SECRET || '');
   if (secret.length < 32) return json(503, { error: 'Artist sign-in is not set up yet.' });
@@ -167,12 +168,13 @@ export async function handle(request, env, now, store, delay) {
       if (acct.published && !acct.songs[i].pending) {
         const file = String(acct.songs[i].file || '');
         await liveEdit(env, acct, function (g) {
-          const k = g.sessions.findIndex(function (x) { return String(x.file) === file; });
+          const k = g.sessions.findIndex(function (x) { return sessionKey(x) === file; });
           if (k < 0) return {}; // Abe already removed it
           if (g.sessions.length < 2) throw userErr(400, 'Keep at least one song on your page. Add another before deleting this one.');
           g.sessions.splice(k, 1);
-          return { remove: [file.slice(1)] };
+          return file.indexOf('private:') === 0 ? {} : { remove: [file.slice(1)] }; // a protected song has no file in the repo
         }, 'Artist update: ' + acct.name + ' removed a song (from /artist/)');
+        if (file.indexOf('private:') === 0) { try { await delAudio(audioStore || await realAudioStore(), file.slice(8)); } catch (e) { /* the page change is done */ } }
       }
       acct.songs.splice(i, 1);
       await store.del(audioKey(key, id));

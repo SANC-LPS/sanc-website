@@ -754,9 +754,11 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 24. Protect the artists' audio from public download
 
-- **Status:** READY, **research and plan only** (Abe, 2026-12-19: "we need to be
-  able to protect those audio files, they belong to each guest and myself").
-  Build nothing until Abe picks a plan.
+- **Status:** BUILT on a branch 2026-12-19 after Abe approved the plan (keep it
+  in Netlify, no listening limits). **Abe must test it on the deploy preview
+  before merging**: it has only been run against fakes and a local server.
+  Nothing real has been tried on Netlify Blobs or Safari. Original ask: "we need
+  to be able to protect those audio files, they belong to each guest and myself".
 - **Today:** every song is a plain file in `site-audio/` in the public GitHub
   repo and is served from the public site, so anyone who finds a link, or
   browses the repo, can download it. The repo also keeps every old copy in its
