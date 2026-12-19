@@ -544,6 +544,16 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 ## 21. Guest artists on the SANC street corner
 
 - **Status:** BLOCKED (depends on item 19 going live; decisions below are Abe's)
+- **Progress (2026-12-19):** the switcher mechanism is built and switched off:
+  `site.json` `tipJar.guests` is empty, so nothing shows. Each guest has a name,
+  `agreed` date (the artist's written yes; the build refuses a guest without it),
+  tip link, scene, performer, palette, optional logo and sessions, with a
+  "Guest artists" list in `/admin/`. SANC plays first; a listener taps another
+  artist's button and the room, banner, sessions and tip button change (short
+  fade, skipped with reduced motion; playback carries on if it was playing).
+  **Not built yet:** the stand-up, bow and walk-off change-over animation and
+  the fade of the old track; how collective membership is checked; any real
+  guest (needs their written yes, tip link, audio).
 - **Idea (Abe, 2026-12-18):** invite Biblical indie rock artists (Sower was the
   example) to play on the SANC site. The scene's banner changes to the guest
   artist, the music is that artist's live acoustic or raw audio, listeners can
@@ -692,8 +702,7 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   `site.json` `tipJar.scene` and `tipJar.performer` choose them, with selects in
   `/admin/`. Colour palettes are built: `tipJar.palette` (`accent`, `paper`, `tint`)
   recolours any scene, with `/admin/` fields; the palette is one site-wide setting
-  for now. Still to do: the guest-artist switcher hookup (item 21), so each artist
-  brings their own palette, and a scene for the stained-glass open-mic stage if still wanted
+  for now. Guests have their own palette (item 21), and a scene for the stained-glass open-mic stage if still wanted
   (the church may cover it).
 - **Done when:** each listed scene renders with every performer, the choice is
   saved per artist, the default (street corner and today's busker) is

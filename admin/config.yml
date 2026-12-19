@@ -82,6 +82,39 @@ collections:
                   - {label: "Title", name: "title", widget: "string"}
                   - {label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD"}
                   - {label: "Audio file", name: "file", widget: "file", media_folder: "/site-audio", public_folder: "/site-audio", hint: "mp3, m4a, ogg or wav. Upload it here, then save."}
+              - label: "Guest artists (artist switcher)"
+                name: "guests"
+                widget: "list"
+                required: false
+                summary: "{{fields.name}}"
+                hint: "Other artists listeners can switch to. SANC always plays first. Order here is the order of the buttons. Each artist's written yes comes first: fill in the date, or tick Hidden."
+                fields:
+                  - {label: "Artist name", name: "name", widget: "string", hint: "Shown on the switcher and the banner. Up to 40 characters."}
+                  - {label: "Hidden (keep saved, do not show)", name: "hidden", widget: "boolean", required: false, default: false}
+                  - {label: "Date the artist said yes in writing", name: "agreed", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false, hint: "Required before the artist can show."}
+                  - {label: "Tip link (https)", name: "tipUrl", widget: "string", required: false, hint: "The artist's own PayPal.me, Venmo or similar link. Tips go straight to them."}
+                  - {label: "Tip button text", name: "tipLabel", widget: "string", required: false, hint: "Empty = Tip if you like it"}
+                  - {label: "Banner logo", name: "logo", widget: "image", required: false, media_folder: "/site-img/guests", public_folder: "/site-img/guests", hint: "Optional. Empty = the name only."}
+                  - {label: "Scene", name: "scene", widget: "select", required: false, default: "street", options: [{label: "Street corner (default)", value: "street"}, {label: "Coffee shop", value: "coffee"}, {label: "Church", value: "church"}]}
+                  - {label: "Performer", name: "performer", widget: "select", required: false, default: "punk", options: [{label: "Punk", value: "punk"}, {label: "Emo", value: "emo"}, {label: "Skater", value: "skater"}, {label: "Metalhead", value: "metal"}]}
+                  - label: "Colours"
+                    name: "palette"
+                    widget: "object"
+                    required: false
+                    fields:
+                      - {label: "Accent (replaces the gold)", name: "accent", widget: "string", required: false}
+                      - {label: "Banner colour", name: "paper", widget: "string", required: false}
+                      - {label: "Tint", name: "tint", widget: "string", required: false}
+                  - {label: "Line under the heading", name: "line", widget: "text", required: false, hint: "Empty = Tap the picture to hear (name)."}
+                  - label: "Sessions"
+                    name: "sessions"
+                    widget: "list"
+                    required: false
+                    summary: "{{fields.title}} ({{fields.date}})"
+                    fields:
+                      - {label: "Title", name: "title", widget: "string"}
+                      - {label: "Date", name: "date", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD"}
+                      - {label: "Audio file", name: "file", widget: "file", media_folder: "/site-audio", public_folder: "/site-audio", hint: "mp3, m4a, ogg or wav."}
           - label: "Free song button"
             name: "freeSong"
             widget: "object"
