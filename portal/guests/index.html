@@ -31,6 +31,7 @@
   button.go { width: 100%; margin-top: 1.1rem; background: var(--gold); color: var(--ink); border-color: var(--gold); font: 1.3rem "Bebas Neue", Impact, sans-serif; letter-spacing: .08em; }
   button.go[disabled] { opacity: .5; cursor: default; }
   button.rm { min-height: 40px; padding: 0 .8rem; flex: none; }
+  a.rm { display: inline-flex; align-items: center; min-height: 40px; padding: 0 .8rem; flex: none; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; font-size: .9rem; }
   .hint { font-size: .8rem; opacity: .75; margin-top: .3rem; }
   #msg { margin: .9rem 0; padding: .8rem; border: 1px solid rgba(232,224,204,.3); display: none; }
   #msg.bad { display: block; border-color: var(--bad); color: var(--bad); }
@@ -150,6 +151,10 @@
 
   function $(id) { return document.getElementById(id); }
   function say(kind, text) { msg.className = kind; msg.textContent = text; window.scrollTo(0, 0); }
+  function mailLink(a) {
+    var body = 'Hi ' + a.name + ',\n\nYour sign-up for the BIR Open Mic is approved. Sign in here with the email and password you chose:\n\nhttps://secondadamnewcreations.com/artist/\n\nSet up your banner and add your songs there. Nothing goes live until I have your written yes.\n\nAbe';
+    return 'mailto:' + encodeURIComponent(a.email) + '?subject=' + encodeURIComponent('You are approved for the BIR Open Mic') + '&body=' + encodeURIComponent(body);
+  }
   function reviewHtml(a) {
     var p = a.profile, sg = a.songs || [], h = '';
     if (a.published) return '<div class="d"><b>Published</b> on the site.</div>';
@@ -221,7 +226,7 @@
       out += '<div class="g"><div class="nm">' + esc(a.name) + '<span class="tag ' + (a.status === 'approved' ? 'on' : 'off') + '">' + (a.status === 'approved' ? 'Approved' : 'Waiting') + '</span></div>' +
         '<div class="d">' + esc(a.email) + '</div><div class="d">Signed up ' + esc(String(a.createdAt).slice(0, 10)) + '. Accepted terms version ' + esc(a.termsVersion || '?') + ' on ' + esc(String(a.termsAcceptedAt || '').slice(0, 10)) + '</div>' +
         (a.status === 'approved' ? reviewHtml(a) : '') +
-        '<div class="btns">' + (a.status === 'approved' ? '' : '<button type="button" class="rm" data-act="suok" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '">Approve</button>') +
+        '<div class="btns">' + (a.status === 'approved' ? '<a class="rm" href="' + esc(mailLink(a)) + '">Email them the sign-in link</a>' : '<button type="button" class="rm" data-act="suok" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '">Approve</button>') +
         '<button type="button" class="rm" data-act="sudel" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '">Delete</button></div></div>';
     }
     $('signups').innerHTML = out;
@@ -281,7 +286,7 @@
     if (act === 'suok') {
       if (!window.confirm('Approve ' + t.getAttribute('data-name') + '? Their name goes on the collective list. Only do this once you have checked they are a Biblical indie rock artist.')) return;
       setBusy(true); say('wait', 'Approving...');
-      call('POST', { action: 'signup-approve', key: t.getAttribute('data-key') }, done('Approved and added to the collective. Their email stays private.'));
+      call('POST', { action: 'signup-approve', key: t.getAttribute('data-key') }, done('Approved and added to the collective. Press "Email them the sign-in link" to tell them. Their email stays private.'));
     } else if (act === 'supub') {
       var when = window.prompt('Publish ' + t.getAttribute('data-name') + '? Their song(s) go on the public site and into the repo. Type the date they said yes in writing (YYYY-MM-DD):', '');
       if (!when) return;
