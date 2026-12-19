@@ -906,9 +906,14 @@ function tipJarBlock(site) {
   const templates = multi ? artists.map(function (a, k) {
     return '  <template id="tj-scene-' + k + '"><style>' + a.scene.css + '</style>' + a.scene.svg + '</template>';
   }).join('\n') : '';
-  const switcher = multi ? '    <div class="tip-jar-artists" role="group" aria-label="Choose an artist">' + artists.map(function (a, k) {
-    return '<button type="button" class="tip-jar-artist" aria-pressed="' + (k === 0 ? 'true' : 'false') + '" data-k="' + k + '">' + esc(a.name) + '</button>';
-  }).join('') + '</div>' : '';
+  // The artist on stage sits on top; the others wait below under a plain notice. Every page load starts with SANC:
+  // nothing is stored, so a visitor's pick never changes what the next visitor sees.
+  const switcher = multi ? '    <div class="tip-jar-artists" role="group" aria-label="Artists on the BIR Open Mic">' +
+    '<p class="tip-jar-onstage">Now on stage: <strong class="tip-jar-onstage-name" tabindex="-1">' + esc(artists[0].name) + '</strong></p>' +
+    '<p class="tip-jar-pick">Want to hear someone else? Choose another Biblical indie rock artist who has signed up for the BIR Open Mic:</p>' +
+    '<div class="tip-jar-others">' + artists.slice(1).map(function (a, k) {
+      return '<button type="button" class="tip-jar-artist" data-k="' + (k + 1) + '">' + esc(a.name) + '</button>';
+    }).join('') + '</div></div>' : '';
   // the first sentence of the line is the hook: set in gold on its own line
   const lineHtml = function (t) {
     const m = /^(.+?[.!?])\s+([\s\S]*)$/.exec(String(t));
@@ -934,7 +939,8 @@ function tipJarBlock(site) {
     "m.querySelector('button').addEventListener('click',function(){a.pause();});" +
     "if('IntersectionObserver' in window){new IntersectionObserver(function(e){away=!e[0].isIntersecting;mini();},{threshold:0}).observe(r.querySelector('.tip-jar-inner'));}" +
     "var dn=document.getElementById('tip-jar-data'),sw=r.querySelectorAll('.tip-jar-artist');if(!dn||!sw.length||!window.JSON){return;}" +
-    "D=JSON.parse(dn.textContent);" +
+    "D=JSON.parse(dn.textContent);var os=r.querySelector('.tip-jar-onstage-name'),oth=r.querySelector('.tip-jar-others');" +
+    "function stage(k){var h='',q;os.textContent=D[k].name;for(q=0;q<D.length;q++){if(q!==k){h+='<button type=\"button\" class=\"tip-jar-artist\" data-k=\"'+q+'\">'+esc(D[q].name)+'</button>';}}oth.innerHTML=h;}" +
     "function ln(x){var m=/^(.+?[.!?])\\s+([\\s\\S]*)$/.exec(String(x));return m?'<span class=\"tip-jar-hook\">'+esc(m[1])+'</span> '+esc(m[2]):esc(x);}" +
     "function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');}" +
     "function swap(k){var A=D[k],tp=document.getElementById(A.tpl),old=c.querySelector('svg'),h='',f;cur=k;" +
@@ -943,16 +949,16 @@ function tipJarBlock(site) {
     "for(i=0;i<A.sessions.length;i++){h+='<li><button type=\"button\" class=\"tip-jar-item\" data-src=\"'+esc(A.sessions[i].src)+'\" data-title=\"'+esc(A.sessions[i].title)+'\"><span class=\"tip-jar-item-title\">'+esc(A.sessions[i].title)+'</span> <span class=\"tip-jar-item-date\">'+esc(A.sessions[i].pretty)+'</span></button></li>';}" +
     "ul.innerHTML=h;ul.hidden=A.sessions.length<2;if(sb){sb.hidden=A.sessions.length<2;}wire();d.textContent='Last uploaded '+A.sessions[0].pretty;" +
     "var tb=r.querySelector('.tip-jar-tip');tb.href=A.tip;tb.textContent=A.button;" +
-    "for(i=0;i<sw.length;i++){sw[i].setAttribute('aria-pressed',i===k?'true':'false');}pick(0,false);refill(0);}" +
+    "stage(k);pick(0,false);refill(0);}" +
     "function has(){return !!c.querySelector('.tj-person');}" +
     "function fade(ms,done){var v=a.volume,st=ms/20,j=0,h;if(a.paused||!ms){done();return;}h=setInterval(function(){j++;a.volume=Math.max(0,v*(1-j/st));if(j>=st){clearInterval(h);done();}},20);}" +
     "function change(k){if(busy||k===cur){return;}busy=true;var was=!a.paused,calm=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches,walk=!calm&&has();" +
-    "for(i=0;i<sw.length;i++){sw[i].disabled=true;}" +
-    "function fin(){for(i=0;i<sw.length;i++){sw[i].disabled=false;}r.classList.remove('tj-in');r.classList.remove('tj-changing');a.volume=1;busy=false;if(was){play();}}" +
+    "sw=r.querySelectorAll('.tip-jar-artist');for(i=0;i<sw.length;i++){sw[i].disabled=true;}" +
+    "function fin(){sw=r.querySelectorAll('.tip-jar-artist');for(i=0;i<sw.length;i++){sw[i].disabled=false;}os.focus();r.classList.remove('tj-in');r.classList.remove('tj-changing');a.volume=1;busy=false;if(was){play();}}" +
     "function enter(){swap(k);if(!calm&&has()){r.classList.remove('tj-changing');r.classList.add('tj-in');setTimeout(fin,1700);}else{fin();}}" +
     "if(walk){r.classList.add('tj-out');fade(700,function(){a.pause();a.volume=1;});setTimeout(function(){r.classList.remove('tj-out');a.pause();enter();},2600);}" +
     "else{r.classList.add('tj-changing');fade(calm?0:380,function(){});setTimeout(function(){a.pause();enter();},calm?0:380);}}" +
-"for(i=0;i<sw.length;i++){(function(k){sw[k].addEventListener('click',function(){change(k);});})(i);}})();";
+"oth.addEventListener('click',function(e){var x=e.target,k=x&&x.getAttribute?x.getAttribute('data-k'):null;if(k!==null){change(+k);}});})();";
   return [
     '<section id="tip-jar" aria-labelledby="tip-jar-title">',
     '  <div class="tip-jar-inner">',
@@ -970,7 +976,7 @@ function tipJarBlock(site) {
     '  </div>',
     '  <div class="tip-jar-mini" role="region" aria-label="Acoustic session player" hidden><span class="tip-jar-mini-now">Now playing: <span class="tip-jar-mini-title"></span></span><button type="button">Pause</button></div>',
     '  <style id="tip-jar-scene-css">' + css + '</style>',
-    '  <style>#tip-jar .tip-jar-mini{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:.8rem;max-width:calc(100% - 2rem);padding:.5rem .6rem .5rem 1rem;background:#0d0d0b;border:2px solid #e8b84b;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.6);color:#e8e0cc;font-family:"Special Elite",monospace;font-size:.8rem}#tip-jar .tip-jar-mini[hidden]{display:none}#tip-jar .tip-jar-mini-now{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tip-jar .tip-jar-mini button{flex:none;cursor:pointer;background:#e8b84b;color:#0d0d0b;border:0;border-radius:999px;padding:.45rem 1rem;font-family:"Bebas Neue",sans-serif;font-size:1rem;letter-spacing:.1em}' + (multi ? '#tip-jar .tip-jar-artists{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin:.6rem 0 .4rem}#tip-jar .tip-jar-artist{cursor:pointer;min-height:44px;padding:.4rem 1rem;background:none;color:#e8e0cc;border:1px solid rgba(232,224,204,.35);border-radius:999px;font-family:"Special Elite",monospace;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase}#tip-jar .tip-jar-artist[aria-pressed="true"]{color:#0d0d0b;background:#e8b84b;border-color:#e8b84b}#tip-jar .tip-jar-artist:disabled{opacity:.6;cursor:default}#tip-jar .tip-jar-case svg{transition:opacity .35s}#tip-jar.tj-changing .tip-jar-case svg{opacity:0}@media (prefers-reduced-motion:reduce){#tip-jar .tip-jar-case svg{transition:none}}' : '') + '</style>',
+    '  <style>#tip-jar .tip-jar-mini{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:.8rem;max-width:calc(100% - 2rem);padding:.5rem .6rem .5rem 1rem;background:#0d0d0b;border:2px solid #e8b84b;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.6);color:#e8e0cc;font-family:"Special Elite",monospace;font-size:.8rem}#tip-jar .tip-jar-mini[hidden]{display:none}#tip-jar .tip-jar-mini-now{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tip-jar .tip-jar-mini button{flex:none;cursor:pointer;background:#e8b84b;color:#0d0d0b;border:0;border-radius:999px;padding:.45rem 1rem;font-family:"Bebas Neue",sans-serif;font-size:1rem;letter-spacing:.1em}' + (multi ? '#tip-jar .tip-jar-artists{display:flex;flex-direction:column;align-items:center;gap:.5rem;margin:.6rem 0 .4rem;text-align:center}#tip-jar .tip-jar-onstage{margin:0;font-family:"Special Elite",monospace;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase}#tip-jar .tip-jar-onstage-name{display:inline-block;margin-left:.4rem;padding:.4rem 1rem;color:#0d0d0b;background:#e8b84b;border-radius:999px;outline-offset:3px}#tip-jar .tip-jar-pick{margin:.4rem 0 0;max-width:30rem;font-size:.85rem;opacity:.85}#tip-jar .tip-jar-others{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}#tip-jar .tip-jar-artist{cursor:pointer;min-height:44px;padding:.4rem 1rem;background:none;color:#e8e0cc;border:1px solid rgba(232,224,204,.35);border-radius:999px;font-family:"Special Elite",monospace;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase}#tip-jar .tip-jar-artist:disabled{opacity:.6;cursor:default}#tip-jar .tip-jar-case svg{transition:opacity .35s}#tip-jar.tj-changing .tip-jar-case svg{opacity:0}@media (prefers-reduced-motion:reduce){#tip-jar .tip-jar-case svg{transition:none}}' : '') + '</style>',
     multi ? '  <script type="application/json" id="tip-jar-data">' + data + '</script>' : '',
     templates,
     '  <script>' + script + '</script>',
