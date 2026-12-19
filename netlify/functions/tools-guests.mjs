@@ -2,7 +2,6 @@
 //   GET  /api/tools-guests   -> the collective list and every guest artist on the tip jar
 //   POST /api/tools-guests   -> { action: "member-add", name, joined, site? } / { action: "member-site", id, site } (site "" clears it)
 //                               { action: "member-add", name, joined } / { action: "member-remove", id }
-//                               { action: "guest-save", collectiveId, name, agreed, tipUrl, tipLabel, scene, performer, line, hidden }
 //                               { action: "guest-remove", collectiveId } / { action: "guest-hide", collectiveId, hidden }   (moderation)
 //                               { action: "signup-open", open } / { action: "signup-approve", key } / { action: "signup-delete", key }   (artist sign-up requests, kept in Netlify Blobs)
 //                               { action: "signup-publish", key, agreed, tipVerified: true }   (puts an approved artist's saved profile and songs on the live site; Abe has sent a small test payment to the tip link)
@@ -227,24 +226,8 @@ export async function handle(request, env, now, storeIn) {
     }
 
     if (body.action === 'guest-save') {
-      const v = validateGuest(body, today);
-      if (v.error) return json(400, { error: v.error });
-      if (await accountFor(await getStore().catch(function () { return null; }), id)) return json(400, { error: 'This artist changes their own banner and songs at /artist/. You can hide or remove them.' });
-      let created = false;
-      const res = await change(ghToken, async function (site, coll) {
-        if (!coll.members.some(function (m) { return String(m.id) === id; })) throw fail(400, 'Pick an artist who is on the collective list.');
-        const f = findGuest(site, id);
-        let g;
-        if (f.i >= 0) g = f.list[f.i];
-        else { g = { name: '', collectiveId: id }; f.list.push(g); created = true; }
-        const sessions = Array.isArray(g.sessions) ? g.sessions : [];
-        Object.assign(g, { name: v.guest.name, collectiveId: id, agreed: v.guest.agreed, tipUrl: v.guest.tipUrl, tipLabel: v.guest.tipLabel,
-          scene: v.guest.scene, performer: v.guest.performer, line: v.guest.line });
-        g.sessions = sessions;
-        g.hidden = v.guest.hidden || !sessions.length; // never show a guest with no song: the build would stop
-        return {};
-      }, function () { return 'Guest artists: ' + (created ? 'add' : 'update') + ' ' + v.guest.name + ' (from the tools dashboard)'; });
-      return reply({ ok: true }, res);
+      // Guests appear only when an artist signs up and Abe publishes their first set.
+      return json(400, { error: 'Guests are added when you publish an artist\'s first set. You can hide or remove them here.' });
     }
 
     if (body.action === 'guest-remove') {

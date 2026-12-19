@@ -95,36 +95,6 @@
   <div id="guests">Loading...</div>
 </div>
 
-<div class="card">
-  <h2 id="gformtitle">Add a guest artist</h2>
-  <form id="guestform" autocomplete="off">
-    <label for="gmember">Artist (from the collective)</label>
-    <select id="gmember"></select>
-    <label for="gname">Name on the banner</label>
-    <input type="text" id="gname" maxlength="40">
-    <label for="gagreed">Date they agreed to the terms</label>
-    <input type="date" id="gagreed">
-    <p class="hint">Required. For an artist who signed up, this is the date they accepted the terms. If you add someone by hand, keep their yes somewhere safe, outside this site.</p>
-    <label for="gtip">Their tip link</label>
-    <input type="text" id="gtip" placeholder="https://" inputmode="url">
-    <p class="hint">Tips go straight to this link. It must start with https://</p>
-    <label for="gbutton">Tip button text</label>
-    <input type="text" id="gbutton" maxlength="40">
-    <p class="hint">Empty = Throw an Artist a Tip.</p>
-    <label for="gscene">Room</label>
-    <select id="gscene"><option value="street">Street corner</option><option value="coffee">Coffee shop</option><option value="church">Church</option></select>
-    <label for="gperformer">Performer</label>
-    <select id="gperformer"><option value="punk">Punk</option><option value="emo">Emo</option><option value="skater">Skater</option><option value="metal">Metal</option></select>
-    <label for="gline">Line under the heading</label>
-    <textarea id="gline" maxlength="200"></textarea>
-    <p class="hint">Empty = Tap the scene to hear (name).</p>
-    <div class="chk"><input type="checkbox" id="ghidden"><label for="ghidden">Hide this artist for now</label></div>
-    <p class="hint">An artist with no song is always hidden until you add one below.</p>
-    <p class="hint">Their logo and colours are still set in Site settings for now.</p>
-    <button type="submit" class="go" id="goguest">Save guest artist</button>
-  </form>
-</div>
-
 <a class="site" href="/portal/">Back to tools</a><a class="site" href="/">Back to the website</a>
 
 <script>
@@ -132,7 +102,6 @@
   var msg = document.getElementById('msg');
   var busy = false;
   var state = { members: [], guests: [] };
-  var editing = '';
   var buttons = ['gomember', 'goguest', 'sutoggle'];
 
   function $(id) { return document.getElementById(id); }
@@ -203,17 +172,6 @@
 
   function find(list, key, val) { for (var i = 0; i < list.length; i++) if (list[i][key] === val) return list[i]; return null; }
 
-  function fillSelects() {
-    var m = '', s = '', i, used = {};
-    for (i = 0; i < state.guests.length; i++) { used[state.guests[i].collectiveId] = true; s += '<option value="' + esc(state.guests[i].collectiveId) + '">' + esc(state.guests[i].name) + '</option>'; }
-    for (i = 0; i < state.members.length; i++) {
-      var mm = state.members[i];
-      if (!used[mm.id] || editing === mm.id) m += '<option value="' + esc(mm.id) + '">' + esc(mm.name) + '</option>';
-    }
-    $('gmember').innerHTML = m || '<option value="">(everyone in the collective is already a guest)</option>';
-    if (editing) $('gmember').value = editing;
-  }
-
   function render(s) {
     state = s;
     var i, j, out = '';
@@ -245,49 +203,31 @@
     var own = {};
     for (i = 0; i < su.length; i++) if (su[i].published && su[i].collectiveId) own[su[i].collectiveId] = true;
     out = '';
-    if (!s.guests.length) out = 'No guests yet. Add an artist to the collective, then make them a guest below.';
+    if (!s.guests.length) out = 'No guests yet. An artist appears here once you publish their first set.';
     for (i = 0; i < s.guests.length; i++) {
       var g = s.guests[i];
       var showing = !g.hidden && g.sessions.length;
       out += '<div class="g"><div class="nm">' + esc(g.name) + '<span class="tag ' + (showing ? 'on' : 'off') + '">' + (showing ? 'Showing' : (g.sessions.length ? 'Hidden' : 'Hidden: needs a song')) + '</span></div>' +
-        '<div class="d">' + esc(g.scene) + ', ' + esc(g.performer) + '. Said yes ' + esc(g.agreed) + '</div>';
+        '<div class="d">' + esc(g.scene) + ', ' + esc(g.performer) + '. Agreed ' + esc(g.agreed) + '</div>';
       for (j = 0; j < g.sessions.length; j++) {
         out += '<div class="song"><span>' + esc(g.sessions[j].title) + ' <span class="d">' + esc(g.sessions[j].date) + '</span></span>' +
           '<button type="button" class="rm" data-act="srm" data-id="' + esc(g.collectiveId) + '" data-file="' + esc(g.sessions[j].file) + '" data-title="' + esc(g.sessions[j].title) + '">Remove</button></div>';
       }
       out += (own[g.collectiveId] ? '<div class="d">Runs their own page at /artist/. You moderate: hide or remove.</div>' : '') +
-        '<div class="btns">' + (own[g.collectiveId] ? '' : '<button type="button" class="rm" data-act="edit" data-id="' + esc(g.collectiveId) + '">Edit</button>') +
-        '<button type="button" class="rm" data-act="ghide" data-id="' + esc(g.collectiveId) + '" data-hidden="' + (g.hidden ? '0' : '1') + '" data-name="' + esc(g.name) + '">' + (g.hidden ? 'Show again' : 'Hide') + '</button>' +
+        '<div class="btns">' + '<button type="button" class="rm" data-act="ghide" data-id="' + esc(g.collectiveId) + '" data-hidden="' + (g.hidden ? '0' : '1') + '" data-name="' + esc(g.name) + '">' + (g.hidden ? 'Show again' : 'Hide') + '</button>' +
         '<button type="button" class="rm" data-act="grm" data-id="' + esc(g.collectiveId) + '" data-name="' + esc(g.name) + '">Remove guest</button></div></div>';
     }
     $('guests').innerHTML = out;
-    fillSelects();
   }
 
   function load() {
     call('GET', null, function (status, j) {
       if (status !== 200) { $('members').textContent = 'Could not load.'; $('guests').textContent = ''; say('bad', j.error); return; }
       render(j);
-      resetGuestForm();
     });
   }
 
-  function resetGuestForm() {
-    editing = '';
-    $('gformtitle').textContent = 'Add a guest artist';
-    $('gname').value = ''; $('gagreed').value = ''; $('gtip').value = ''; $('gbutton').value = ''; $('gline').value = '';
-    $('gscene').value = 'street'; $('gperformer').value = 'punk'; $('ghidden').checked = false;
-    fillSelects();
-    var first = state.members.length ? find(state.members, 'id', $('gmember').value) : null;
-    if (first) $('gname').value = first.name;
-  }
-
-  function done(text) { return function (status, j) { setBusy(false); if (status !== 200) { say('bad', j.error); return; } render(j); resetGuestForm(); say('good', text); }; }
-
-  $('gmember').addEventListener('change', function () {
-    var m = find(state.members, 'id', $('gmember').value);
-    if (m && !editing) $('gname').value = m.name;
-  });
+  function done(text) { return function (status, j) { setBusy(false); if (status !== 200) { say('bad', j.error); return; } render(j); say('good', text); }; }
 
   document.addEventListener('click', function (e) {
     var t = e.target;
@@ -351,16 +291,6 @@
       if (!window.confirm('Remove "' + t.getAttribute('data-title') + '" from the open mic? The audio file is deleted from the site.')) return;
       setBusy(true); say('wait', 'Removing...');
       call('POST', { action: 'song-remove', collectiveId: id, file: t.getAttribute('data-file') }, done('Song removed. The site updates in a minute or two.'));
-    } else if (act === 'edit') {
-      var g = find(state.guests, 'collectiveId', id);
-      if (!g) return;
-      editing = id;
-      $('gformtitle').textContent = 'Edit ' + g.name;
-      fillSelects();
-      $('gmember').value = id;
-      $('gname').value = g.name; $('gagreed').value = g.agreed; $('gtip').value = g.tipUrl; $('gbutton').value = g.tipLabel; $('gline').value = g.line;
-      $('gscene').value = g.scene; $('gperformer').value = g.performer; $('ghidden').checked = g.hidden;
-      $('guestform').scrollIntoView();
     }
   });
 
@@ -383,20 +313,8 @@
       setBusy(false);
       if (status !== 200) { say('bad', j.error); return; }
       $('mname').value = ''; $('msite').value = '';
-      render(j); resetGuestForm(); say('good', 'Added to the collective.');
+      render(j); say('good', 'Added to the collective.');
     });
-  });
-
-  $('guestform').addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (busy) return;
-    var id = $('gmember').value;
-    if (!id) { say('bad', 'Pick an artist from the collective. Add them above first.'); return; }
-    setBusy(true); say('wait', 'Saving...');
-    call('POST', {
-      action: 'guest-save', collectiveId: id, name: $('gname').value, agreed: $('gagreed').value, tipUrl: $('gtip').value.replace(/^\s+|\s+$/g, ''),
-      tipLabel: $('gbutton').value, scene: $('gscene').value, performer: $('gperformer').value, line: $('gline').value, hidden: $('ghidden').checked
-    }, done('Saved. The site updates in a minute or two. An artist with no song stays hidden until they add one.'));
   });
 
   load();
