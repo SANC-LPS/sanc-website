@@ -61,7 +61,7 @@ collections:
             fields:
               - {label: "Heading", name: "heading", widget: "string", required: false, hint: "Empty = Fresh from the street corner"}
               - {label: "Line under the heading", name: "line", widget: "text", required: false, hint: "Empty = the default wording"}
-              - {label: "Tip button text", name: "button", widget: "string", required: false, hint: "Empty = Tip if you like it"}
+              - {label: "Tip button text", name: "button", widget: "string", required: false, hint: "Empty = Throw an Artist a Tip"}
               - {label: "Scene", name: "scene", widget: "select", required: false, default: "street", options: [{label: "Street corner (default)", value: "street"}, {label: "Coffee shop", value: "coffee"}, {label: "Church", value: "church"}], hint: "The drawn room. Empty = street corner."}
               - {label: "Performer", name: "performer", widget: "select", required: false, default: "punk", options: [{label: "Punk", value: "punk"}, {label: "Emo", value: "emo"}, {label: "Skater", value: "skater"}, {label: "Metalhead", value: "metal"}], hint: "Who plays in the coffee shop and church. The street corner keeps its own busker."}
               - label: "Colours"
@@ -94,7 +94,7 @@ collections:
                   - {label: "Collective member", name: "collectiveId", widget: "relation", collection: "settings", file: "collective", search_fields: ["members.*.name"], display_fields: ["members.*.name"], value_field: "members.*.id", required: false, hint: "Must already be on the Collective members list. Add them there first."}
                   - {label: "Date the artist said yes in writing", name: "agreed", widget: "datetime", date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false, hint: "Required before the artist can show."}
                   - {label: "Tip link (https)", name: "tipUrl", widget: "string", required: false, hint: "The artist's own PayPal.me, Venmo or similar link. Tips go straight to them."}
-                  - {label: "Tip button text", name: "tipLabel", widget: "string", required: false, hint: "Empty = Tip if you like it"}
+                  - {label: "Tip button text", name: "tipLabel", widget: "string", required: false, hint: "Empty = Throw an Artist a Tip"}
                   - {label: "Banner logo", name: "logo", widget: "image", required: false, media_folder: "/site-img/guests", public_folder: "/site-img/guests", hint: "Optional. Empty = the name only."}
                   - {label: "Scene", name: "scene", widget: "select", required: false, default: "street", options: [{label: "Street corner (default)", value: "street"}, {label: "Coffee shop", value: "coffee"}, {label: "Church", value: "church"}]}
                   - {label: "Performer", name: "performer", widget: "select", required: false, default: "punk", options: [{label: "Punk", value: "punk"}, {label: "Emo", value: "emo"}, {label: "Skater", value: "skater"}, {label: "Metalhead", value: "metal"}]}
