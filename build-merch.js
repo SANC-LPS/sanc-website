@@ -935,10 +935,9 @@ function tipJarBlock(site) {
     "a.addEventListener('pause',function(){r.classList.remove('playing');c.setAttribute('aria-pressed','false');label();});" +
     "a.addEventListener('ended',function(){pick(sh&&b.length>1?nextRand():(n+1)%b.length,true);});" +
     "var lb=ul.parentNode,th=lb.querySelector('.tip-jar-thumb'),tr=lb.querySelector('.tip-jar-track');" +
-    "function thumb(){var H=ul.scrollHeight,V=ul.clientHeight,p;if(!th||H<=V){return;}p=Math.max(22,V/H*100);th.style.height=p+'%';th.style.top=(H-V>0?ul.scrollTop/(H-V)*(100-p):0)+'%';}" +
+    "function thumb(){var H=ul.scrollHeight,V=ul.clientHeight,p,u=lb.querySelector('.tip-jar-up'),dn=lb.querySelector('.tip-jar-down');if(!th||H<=V){return;}p=Math.max(22,V/H*100);th.style.height=p+'%';th.style.top=(H-V>0?ul.scrollTop/(H-V)*(100-p):0)+'%';u.className=ul.scrollTop<=1?'tip-jar-up off':'tip-jar-up';dn.className=ul.scrollTop+V>=H-1?'tip-jar-down off':'tip-jar-down';}" +
     "function more(n){lb.className=n>2?'tip-jar-listbox more':'tip-jar-listbox';ul.scrollTop=0;thumb();}" +
     "ul.addEventListener('scroll',thumb);" +
-    "lb.querySelector('.tip-jar-up').addEventListener('click',function(){ul.scrollTop-=30;});lb.querySelector('.tip-jar-down').addEventListener('click',function(){ul.scrollTop+=30;});" +
     "if(window.addEventListener){window.addEventListener('load',thumb);window.addEventListener('resize',thumb);}thumb();" +
     "var sk=false,skT=0;function skgo(){skT=0;var sv=c.querySelector('svg');if(sk||a.paused||!sv||!c.querySelector('.tj-skater')){return;}sk=true;sv.setAttribute('class','tj-skating');setTimeout(function(){sv.removeAttribute('class');},6500);}" +
     "a.addEventListener('play',function(){if(!sk&&!skT&&c.querySelector('.tj-skater')&&!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){skT=setTimeout(skgo,5000+Math.random()*15000);}});" +
@@ -982,7 +981,7 @@ function tipJarBlock(site) {
     '    <div class="tip-jar-set">',
     '      <h3 class="tip-jar-set-title">Open mic set list</h3>',
     '      <div class="tip-jar-listbox' + (artists[0].sessions.length > 2 ? ' more' : '') + '"' + (artists[0].sessions.length > 1 ? '' : ' hidden') + '><ul class="tip-jar-list">\n' + items + '\n    </ul>' +
-      '<div class="tip-jar-bar"><button type="button" class="tip-jar-up" aria-label="Scroll the set list up"></button><div class="tip-jar-track"><i class="tip-jar-thumb"></i></div><button type="button" class="tip-jar-down" aria-label="Scroll the set list down"></button></div></div>',
+      '<div class="tip-jar-bar" aria-hidden="true"><span class="tip-jar-up"></span><div class="tip-jar-track"><i class="tip-jar-thumb"></i></div><span class="tip-jar-down"></span></div></div>',
     '      <p class="tip-jar-now" aria-live="polite">Session: <span class="tip-jar-now-title">' + esc(first.title) + '</span></p>',
     '      <p class="tip-jar-date">Last uploaded ' + esc(first.pretty) + '</p>',
     '      <button type="button" class="tip-jar-shuffle" aria-pressed="true"' + (artists[0].sessions.length > 1 ? '' : ' hidden') + '>Shuffle: on</button>',
