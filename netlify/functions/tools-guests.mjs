@@ -350,28 +350,37 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
       }
       // the songs go into private storage first; the commit then records only their ids
       const astore = await audioStore();
-      for (const a of audios) await putAudio(astore, a.song.id, a.raw, AUDIO_TYPES[a.song.ext] || 'application/octet-stream');
+      const made = []; // only audio this request created is tidied up on failure: an id that already has audio may be live
+      for (const a of audios) {
+        if (await astore.get('a/' + a.song.id + '/m')) continue;
+        await putAudio(astore, a.song.id, a.raw, AUDIO_TYPES[a.song.ext] || 'application/octet-stream');
+        made.push(a.song.id);
+      }
       let res;
       try {
         res = await change(ghToken, async function (site, coll) {
           if (!coll.members.some(function (m) { return String(m.id) === acct.collectiveId; })) throw fail(400, 'They are not on the collective list.');
-          if (findGuest(site, acct.collectiveId).i >= 0) throw fail(400, 'They are already a guest artist.');
           const f = findGuest(site, acct.collectiveId);
           const sessions = audios.map(function (a) { a.song.file = 'private:' + a.song.id; return { title: a.song.title, id: a.song.id, date: a.song.date }; });
+          if (f.i >= 0) { // already on the site: fine if this is a retry of the same publish, otherwise refuse
+            const have = Array.isArray(f.list[f.i].sessions) ? f.list[f.i].sessions : [];
+            if (sessions.every(function (x) { return have.some(function (h) { return h.id === x.id; }); })) return {};
+            throw fail(400, 'They are already a guest artist.');
+          }
           f.list.push({ name: v.guest.name, collectiveId: acct.collectiveId, agreed: v.guest.agreed, tipUrl: v.guest.tipUrl, tipLabel: v.guest.tipLabel,
             scene: v.guest.scene, performer: v.guest.performer, line: v.guest.line, sessions: sessions, hidden: false });
           return {};
         }, function () { return 'Guest artists: publish ' + pr.name + ' (from the tools dashboard)'; });
-      } catch (e) { for (const a of audios) { try { await delAudio(astore, a.song.id); } catch (e2) { /* nothing to tidy */ } } throw e; }
+      } catch (e) { for (const mid of made) { try { await delAudio(astore, mid); } catch (e2) { /* nothing to tidy */ } } throw e; }
       const fr3 = (await st.get(key)) || acct; // songs may have been added while the commit ran
       const filed = {}; audios.forEach(function (x) { filed[x.song.id] = x.song.file; });
       fr3.songs = (fr3.songs || []).map(function (x) { return filed[x.id] ? Object.assign({}, x, { file: filed[x.id] }) : Object.assign({}, x, { pending: true }); }); // a late upload waits for review
-      for (const x of audios) { try { await st.del(audioKey(key, x.song.id)); } catch (e) { /* kept copy is harmless */ } }
       fr3.tipVerified = true;
       fr3.published = true;
       fr3.publishedAt = new Date(now).toISOString();
       fr3.agreed = agreed;
       await st.set(key, fr3);
+      for (const x of audios) { try { await st.del(audioKey(key, x.song.id)); } catch (e) { /* kept copy is harmless */ } } // only after the account says published, so a retry can still find the audio
       return reply({ ok: true }, res);
     }
 
@@ -431,7 +440,8 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
       if (!raw) return json(400, { error: 'The audio for "' + sg.title + '" is missing. Ask the artist to upload it again.' });
       const file = 'private:' + sid;
       const astore = await audioStore();
-      await putAudio(astore, sid, raw, AUDIO_TYPES[sg.ext] || 'application/octet-stream');
+      const madeNow = !(await astore.get('a/' + sid + '/m')); // an id that already has audio may be live: never tidy that up
+      if (madeNow) await putAudio(astore, sid, raw, AUDIO_TYPES[sg.ext] || 'application/octet-stream');
       let res;
       try {
         res = await change(ghToken, async function (site) {
@@ -439,16 +449,16 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
           if (f.i < 0) throw fail(404, 'They are not a guest artist any more.');
           const g = f.list[f.i];
           g.sessions = Array.isArray(g.sessions) ? g.sessions : [];
-          g.sessions.push({ title: sg.title, id: sid, date: sg.date });
+          if (!g.sessions.some(function (x) { return x.id === sid; })) g.sessions.push({ title: sg.title, id: sid, date: sg.date }); // a retry after a lost reply must not add it twice
           if (g.hidden === true && body.show === true) g.hidden = false;
           return {};
         }, function () { return 'Guest artists: publish a new song for ' + acct.name + ' (from the tools dashboard)'; });
-      } catch (e) { try { await delAudio(astore, sid); } catch (e2) { /* nothing to tidy */ } throw e; }
+      } catch (e) { if (madeNow) { try { await delAudio(astore, sid); } catch (e2) { /* nothing to tidy */ } } throw e; }
       const fr2 = (await st.get(key)) || acct; // new uploads may have arrived during the commit
       const mine = (fr2.songs || []).find(function (x) { return x.id === sid; });
       if (mine) { mine.file = file; delete mine.pending; }
-      try { await st.del(audioKey(key, sid)); } catch (e) { /* kept copy is harmless */ }
       await st.set(key, fr2);
+      try { await st.del(audioKey(key, sid)); } catch (e) { /* kept copy is harmless */ }
       return reply({ ok: true }, res);
     }
 

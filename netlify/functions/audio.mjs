@@ -10,7 +10,8 @@ export async function handle(request, env, now, store) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return plain(405, 'Not allowed.');
   const secret = String(env.TOOLS_SESSION_SECRET || '');
   if (!fromThisSite(request, false)) return plain(403, 'Not allowed.');
-  const token = decodeURIComponent(new URL(request.url).pathname.replace(/^\/api\/audio\//, ''));
+  let token = '';
+  try { token = decodeURIComponent(new URL(request.url).pathname.replace(/^\/api\/audio\//, '')); } catch (e) { return plain(403, 'Not allowed.'); }
   const id = await verifyAudio(secret, token, now);
   if (!id) return plain(403, 'This link has expired. Reload the page.');
   const first = await store.get('a/' + id + '/m');
