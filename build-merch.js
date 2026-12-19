@@ -973,8 +973,8 @@ function tipJarBlock(site) {
   return [
     '<section id="tip-jar" aria-labelledby="tip-jar-title">',
     '  <div class="tip-jar-inner">',
-    '    <span class="section-label">BIR Open Mic</span>',
-    '    <h2 class="section-title" id="tip-jar-title">' + esc(j.heading) + '</h2>',
+    '    <h2 class="section-title tip-jar-brand" id="tip-jar-title">BIR Open Mic</h2>',
+    '    <p class="tip-jar-sub">' + esc(j.heading) + '</p>',
     '    <p class="tip-jar-line">' + lineHtml(j.line) + '</p>',
     '    <button type="button" class="tip-jar-case" aria-pressed="false" aria-label="Play acoustic session: ' + esc(first.title) + '">' + svg + '<span class="tip-jar-play" aria-hidden="true"></span></button>',
     '    <a class="cta-btn cta-gold tip-jar-tip" href="' + esc(j.tip.url) + '" target="_blank" rel="noopener">' + esc(j.button) + '</a>',
@@ -1036,7 +1036,7 @@ fs.writeFileSync(HOME, home);
   if (!navM || !footM) { console.error('[open-mic] cannot find the home page nav or footer'); process.exit(1); }
   const nav = navM[0].replace(/href="#/g, 'href="/#');
   const title = 'BIR Open Mic | Second Adam & the New Creations';
-  const desc = 'BIR Open Mic: live acoustic sessions from Second Adam & the New Creations. Tap the scene to listen. Tips are optional.';
+  const desc = 'BIR Open Mic: live acoustic sessions from Second Adam & the New Creations. Tap the scene to listen.';
   const url = 'https://secondadamnewcreations.com/open-mic/';
   const img = 'https://secondadamnewcreations.com/site-img/og-sanc-logo.jpg';
   const ld = { '@context': 'https://schema.org', '@type': 'WebPage', '@id': url + '#page', url: url, name: 'BIR Open Mic', description: desc };
@@ -1064,10 +1064,10 @@ fs.writeFileSync(HOME, home);
     '<section style="padding:7rem 2rem 0;text-align:center;background:var(--ink);">',
     '  <span class="section-label">SANC</span>',
     '  <h1 class="section-title" style="margin-bottom:.4rem;">BIR Open Mic</h1>',
-    live ? '  <p style="max-width:34rem;margin:0 auto;opacity:.85;">Live acoustic sessions from Second Adam &amp; the New Creations. Tap the scene to listen. Tips are optional and go straight to the artist.</p>'
+    live ? '  <p style="max-width:34rem;margin:0 auto;opacity:.85;">Live acoustic sessions from Second Adam &amp; the New Creations. Tap the scene to listen.</p>'
          : '  <p style="max-width:34rem;margin:0 auto 4rem;opacity:.85;">The first BIR Open Mic sessions are coming soon. Check back.</p>',
     '</section>',
-    live ? jar.replace('<span class="section-label">BIR Open Mic</span>', '<span class="section-label">Live acoustic sessions</span>') : '',
+    live ? jar.replace('id="tip-jar-title">BIR Open Mic</h2>', 'id="tip-jar-title">Live acoustic sessions</h2>') : '',
     '</main>', '', footM[0], '',
     '<script>(function(){var y=new Date().getFullYear();var e=document.querySelectorAll(\'.yr\');for(var i=0;i<e.length;i++){e[i].textContent=y;}})();</script>',
     '<script src="/site-js/admin-menu.js" defer></script>',
