@@ -551,9 +551,14 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   "Guest artists" list in `/admin/`. SANC plays first; a listener taps another
   artist's button and the room, banner, sessions and tip button change (short
   fade, skipped with reduced motion; playback carries on if it was playing).
-  **Not built yet:** the stand-up, bow and walk-off change-over animation and
-  the fade of the old track; how collective membership is checked; any real
-  guest (needs their written yes, tip link, audio).
+  **Change-over animation (2026-12-19):** in the coffee shop and church the old
+  track fades out as the performer stands, bows and walks off to the left
+  (2.6 s); the next artist's room appears and they walk in from the right and
+  sit (1.7 s); the new track starts when they sit, if music was playing. The
+  street corner has a different busker drawing, so it, and reduced motion, use
+  the short fade. **Not built yet:** a standing street busker; how collective
+  membership is checked; any real guest (needs their written yes, tip link,
+  audio).
 - **Idea (Abe, 2026-12-18):** invite Biblical indie rock artists (Sower was the
   example) to play on the SANC site. The scene's banner changes to the guest
   artist, the music is that artist's live acoustic or raw audio, listeners can
