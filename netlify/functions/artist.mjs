@@ -10,7 +10,7 @@
 // Before Abe publishes an artist, everything they save stays private in Netlify Blobs. Once published, only these go live on
 // their own, each as one commit to main touching just their own guest entry and audio files: the room and performer, and
 // removing one of their songs. Everything else waits for Abe (Abe's decision, 2026-12-19): a new song stays private until he
-// listens and publishes it, and a change to the banner name, line, button text or tip link is kept as a request (acct.request)
+// listens and publishes it, and a change to the banner name, line, button text, tip link or links is kept as a request (acct.request)
 // while the live values stay as approved; the tip link is checked by a small test payment before the first publish. Abe
 // moderates from the dashboard. Only an approved artist can save a profile or songs, so an unvetted sign-up cannot fill the store.
 
@@ -105,8 +105,9 @@ export async function handle(request, env, now, store, delay, audioStore) {
           await liveEdit(env, acct, function (g) { Object.assign(g, { scene: pr.scene, performer: pr.performer }); }, 'Artist update: ' + acct.name + ' changed their room or performer (from /artist/)');
           acct.profile = Object.assign({}, cur, { scene: pr.scene, performer: pr.performer });
         }
-        const asked = ['name', 'tipUrl', 'tipLabel', 'line'].some(function (f) { return String(pr[f] || '') !== String(cur[f] || ''); });
-        if (asked) acct.request = { name: pr.name, tipUrl: pr.tipUrl, tipLabel: pr.tipLabel, line: pr.line, at: now };
+        const asked = ['name', 'tipUrl', 'tipLabel', 'line'].some(function (f) { return String(pr[f] || '') !== String(cur[f] || ''); }) ||
+          JSON.stringify(pr.links || []) !== JSON.stringify(cur.links || []);
+        if (asked) acct.request = { name: pr.name, tipUrl: pr.tipUrl, tipLabel: pr.tipLabel, line: pr.line, links: pr.links, at: now };
         else delete acct.request;
         await store.set(key, acct);
         return json(200, Object.assign({ ok: true, signedIn: true, requested: asked }, publicAccount(acct)));

@@ -4,7 +4,7 @@
 // email. A sign-up is a request: status "pending" until Abe approves it on the dashboard, which also adds the artist
 // to the collective list (name and date only). The password is kept only as a salted PBKDF2 hash.
 
-export const TERMS_VERSION = '9';
+export const TERMS_VERSION = '10';
 
 // The words the artist accepts. Plain language, from the "deal in plain words" section of the draft terms.
 // Changing any word means a new version number, so each acceptance says exactly which text was accepted.
@@ -14,7 +14,7 @@ export const TERMS = [
   'Hosting options and sharing: the BIR Open Mic and its embed tool are open only to current members of the Biblical indie rock collective who have affirmed the Sower Project\'s confession, and they are shared by every member, Abe included. Your songs can play (1) on the BIR Open Mic on the SANC site, (2) in an embed on another collective member\'s site, and (3) in an embed on your own site, where your music is front and center and you are the host; anyone else who plays there, including SANC, is a guest artist on your site.',
   'Your music stays yours. You give the SANC site permission to publish the audio you upload, your name and your banner or logo on the BIR Open Mic and in its embeds on other members\' sites, for as long as you are listed. You can ask for it to be taken down at any time.',
   'Your songs are kept private. The audio is stored in private storage, not in a public place, and your songs play only through the BIR Open Mic on the SANC site and in its embeds. There is no download button, and the listening links stop working after a few hours. This makes casual downloading and linking to your files from other sites hard, but it does not stop someone determined: a person with some technical skill can still fetch the audio, and anything that can be played can be recorded. We cannot promise a song can never be copied.',
-  'You upload only your own original music that has not been released, and you keep all the rights to it. No covers and no samples of other people\'s recordings.',
+  'You upload only your own original music that you have the rights to, and you keep all those rights. The BIR Open Mic is meant for unreleased songs, and a live version of a song you have the rights to is also fine. No covers and no samples of other people\'s recordings.',
   'Nothing goes live until Abe approves it. He approves your sign-up and publishes your first set, and he will email you when you are approved and again when you are live. After that, you can change your room and performer and remove your own songs at any time on your own. New songs, changes to your banner name, line or button text, and any change to your tip link are reviewed by Abe before they go live. Please allow up to 48 hours for him to get to a request; he is usually faster.',
   'Abe hosts the BIR Open Mic tool and, for now, is its sole moderator. He decides whether a song, a profile or any other upload is unsuitable or out of line with the collective\'s confession, and he can hide or remove it at any time.',
   'We count plays and taps on the tip button for each artist and each site, nothing else: no names, no listener details and no tip amounts. The counts are not secret: anyone can ask Abe for them and he will share them.',
@@ -114,7 +114,7 @@ export function waitingList(accounts) {
     if (!a.published) { if (a.readyAt) out.push({ name: a.name, kind: 'review', text: 'Sent their first set for your review' }); return; }
     const n = (a.songs || []).filter(function (x) { return x.pending === true; }).length;
     if (n) out.push({ name: a.name, kind: 'song', text: n + (n === 1 ? ' new song' : ' new songs') + ' waiting for you to listen' });
-    if (a.request) out.push({ name: a.name, kind: 'request', text: 'Asked to change their banner text or tip link' });
+    if (a.request) out.push({ name: a.name, kind: 'request', text: 'Asked to change their banner text, links or tip link' });
     if (a.siteRequest) out.push({ name: a.name, kind: 'site', text: 'Asked to show the embed on their website' });
   });
   return out;
@@ -200,13 +200,31 @@ export const LOCK_MS = 15 * 60 * 1000;
 export function publicAccount(a) {
   return {
     name: a.name, status: a.status, published: a.published === true,
-    profile: a.profile || { name: a.name, tipUrl: '', tipLabel: '', scene: 'street', performer: 'punk', line: '' },
+    profile: a.profile || { name: a.name, tipUrl: '', tipLabel: '', scene: 'street', performer: 'punk', line: '', links: [] },
     ready: !!a.readyAt,
     request: a.request || null,
     collectiveId: a.collectiveId || '', site: a.site || '', siteRequest: a.siteRequest || null, // site = the address Abe allowed to show the embed
     setList: Array.isArray(a.setList) ? a.setList.slice() : null, // ids playing, in order; null = every live song, newest first
     songs: (a.songs || []).map(function (x) { return { id: x.id, title: x.title, date: x.date, size: x.size, ext: x.ext, seconds: x.seconds || 0, pending: x.pending === true }; })
   };
+}
+
+// Up to three extra links an artist shows when they are on stage: { label (1 to 30 characters), url (https) }. A row with
+// both blank is dropped. Same rules as lib/tipjar.js parseLinks, which checks them again at build time.
+export const MAX_LINKS = 3;
+export function validateLinks(raw) {
+  const list = Array.isArray(raw) ? raw : [];
+  const out = [];
+  for (let n = 0; n < list.length; n++) {
+    const label = String((list[n] && list[n].label) || '').trim();
+    const url = String((list[n] && list[n].url) || '').trim();
+    if (!label && !url) continue;
+    if (!label || label.length > 30) return { error: 'Link ' + (n + 1) + ' needs a label of 1 to 30 characters.' };
+    if (url.length > 300 || !/^https:\/\/[^\s"'<>]+$/.test(url)) return { error: 'Link ' + (n + 1) + ' must be a web address that starts with https://' };
+    out.push({ label: label, url: url });
+  }
+  if (out.length > MAX_LINKS) return { error: 'You can add up to ' + MAX_LINKS + ' links.' };
+  return { links: out };
 }
 
 export function validateProfile(b) {
@@ -223,7 +241,9 @@ export function validateProfile(b) {
   if (line.length > 200) return { error: 'The line under the heading is over 200 characters.' };
   if (SCENES.indexOf(scene) < 0) return { error: 'Pick a room from the list.' };
   if (PERFORMERS.indexOf(performer) < 0) return { error: 'Pick a performer from the list.' };
-  return { profile: { name: name, tipUrl: tipUrl, tipLabel: tipLabel, scene: scene, performer: performer, line: line } };
+  const lk = validateLinks(i.links);
+  if (lk.error) return { error: lk.error };
+  return { profile: { name: name, tipUrl: tipUrl, tipLabel: tipLabel, scene: scene, performer: performer, line: line, links: lk.links } };
 }
 
 // Is this really an audio file? Checks the first bytes for mp3, m4a, ogg or wav. Returns the extension or ''.

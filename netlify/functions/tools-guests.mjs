@@ -15,7 +15,7 @@
 
 import { readConfig, checkToken, readCookie } from '../edge-lib/session.js';
 import { commitChange, gh, exists, validateAdd, slug, SCENES, PERFORMERS } from './tools-tipjar.mjs';
-import { realStore, SETTINGS_KEY, listAccounts, waitingList, makePingToken, PING_KEY } from '../edge-lib/artists.js';
+import { realStore, SETTINGS_KEY, listAccounts, waitingList, makePingToken, PING_KEY, validateLinks } from '../edge-lib/artists.js';
 import { audioKey } from './artist.mjs';
 import { putAudio, delAudio, setLive, readSlice, parseRange, realAudioStore, AUDIO_TYPES, sessionKey, setListAdd, setListDrop } from '../edge-lib/audio.js';
 
@@ -56,6 +56,7 @@ export function view(site, coll) {
         collectiveId: String(g.collectiveId || ''), name: String(g.name || ''), agreed: String(g.agreed || ''),
         tipUrl: String(g.tipUrl || ''), tipLabel: String(g.tipLabel || ''), scene: String(g.scene || '') || 'street',
         performer: String(g.performer || '') || 'punk', line: String(g.line || ''), hidden: g.hidden === true,
+        links: (Array.isArray(g.links) ? g.links : []).map(function (l) { return { label: String((l && l.label) || ''), url: String((l && l.url) || '') }; }),
         setList: Array.isArray(g.setList) ? g.setList.map(String) : null,
         sessions: (Array.isArray(g.sessions) ? g.sessions : []).map(function (s) {
           return { title: String(s.title || ''), date: String(s.date || ''), file: sessionKey(s) };
@@ -392,6 +393,8 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
       if (!songs.length) return json(400, { error: 'They have not uploaded a song yet.' });
       const v = validateGuest({ name: pr.name, agreed: agreed, tipUrl: pr.tipUrl, tipLabel: pr.tipLabel, scene: pr.scene, performer: pr.performer, line: pr.line, hidden: false }, today);
       if (v.error) return json(400, { error: v.error });
+      const lkp = validateLinks(pr.links);
+      if (lkp.error) return json(400, { error: lkp.error });
       const audios = [];
       const astore = await audioStore();
       for (const sg of songs) {
@@ -417,6 +420,7 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
           }
           f.list.push({ name: v.guest.name, collectiveId: acct.collectiveId, agreed: v.guest.agreed, tipUrl: v.guest.tipUrl, tipLabel: v.guest.tipLabel,
             scene: v.guest.scene, performer: v.guest.performer, line: v.guest.line, sessions: sessions, hidden: false });
+          if (lkp.links.length) f.list[f.list.length - 1].links = lkp.links;
           return {};
         }, function () { return 'Guest artists: publish ' + pr.name + ' (from the tools dashboard)'; });
       } catch (e) { for (const fid of flipped) { try { await setLive(astore, fid, false); } catch (e2) { /* nothing to tidy */ } } throw e; }
@@ -453,14 +457,17 @@ export async function handle(request, env, now, storeIn, audioStoreIn) {
       if (tipChanged && body.tipVerified !== true) return json(400, { error: 'The tip link changed. Send them a small amount through the new link and confirm privately that it is theirs, then approve and tick that you did.' });
       const v = validateGuest({ name: rq.name, agreed: acct.agreed || today, tipUrl: rq.tipUrl, tipLabel: rq.tipLabel, scene: cur.scene || 'street', performer: cur.performer || 'punk', line: rq.line, hidden: false }, today);
       if (v.error) return json(400, { error: v.error });
+      const lkr = Array.isArray(rq.links) ? validateLinks(rq.links) : { links: null }; // an older request has no links: leave the live ones alone
+      if (lkr.error) return json(400, { error: lkr.error });
       const res = await change(ghToken, async function (site) {
         const f = findGuest(site, acct.collectiveId);
         if (f.i < 0) throw fail(404, 'They are not a guest artist any more.');
         Object.assign(f.list[f.i], { name: v.guest.name, tipUrl: v.guest.tipUrl, tipLabel: v.guest.tipLabel, line: v.guest.line });
+        if (lkr.links) { if (lkr.links.length) f.list[f.i].links = lkr.links; else delete f.list[f.i].links; }
         return {};
       }, function () { return 'Guest artists: approve a change for ' + rq.name + ' (from the tools dashboard)'; });
       const fresh = (await st.get(key)) || acct; // the artist may have saved while the commit ran
-      fresh.profile = Object.assign({}, fresh.profile || cur, { name: rq.name, tipUrl: rq.tipUrl, tipLabel: rq.tipLabel, line: rq.line });
+      fresh.profile = Object.assign({}, fresh.profile || cur, { name: rq.name, tipUrl: rq.tipUrl, tipLabel: rq.tipLabel, line: rq.line }, lkr.links ? { links: lkr.links } : {});
       if (tipChanged) fresh.tipVerified = true;
       if (fresh.request && Number(fresh.request.at) === Number(rq.at)) delete fresh.request; // a newer request stays
       await st.set(key, fresh);

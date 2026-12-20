@@ -43,10 +43,14 @@
   .note.on { display: block; } .note.bad { border-color: var(--bad); color: var(--bad); }
   [hidden] { display: none !important; }
   a { color: var(--gold); }
+  .sitelinks { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: 0 0 .8rem; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+  .sitelinks a { text-decoration: none; }
+  .sitelinks a:hover, .sitelinks a:focus-visible { text-decoration: underline; }
 </style>
 </head>
 <body>
 <a class="brand" href="/">SANC</a>
+<p class="sitelinks"><a href="/">Home</a><a href="/#music">Music</a><a href="/merch/">Merch</a><a href="/blog/">Blog</a><a href="/open-mic/">BIR Open Mic</a></p>
 <h1>Put the BIR Open Mic on your own site</h1>
 <p class="step">A guide for artists in the collective. No coding needed.</p>
 

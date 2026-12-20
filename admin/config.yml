@@ -109,6 +109,16 @@ collections:
                       - {label: "Banner colour", name: "paper", widget: "string", required: false}
                       - {label: "Tint", name: "tint", widget: "string", required: false}
                   - {label: "Line under the heading", name: "line", widget: "text", required: false, hint: "Empty = Tap the scene to hear (name)."}
+                  - label: "Links (up to 3)"
+                    name: "links"
+                    widget: "list"
+                    required: false
+                    max: 3
+                    summary: "{{fields.label}}"
+                    hint: "Shown under the tip button when this artist is on stage. Set by the artist's own page and approved by Abe."
+                    fields:
+                      - {label: "Label", name: "label", widget: "string", hint: "Up to 30 characters."}
+                      - {label: "Address (https)", name: "url", widget: "string"}
                   - label: "Sessions"
                     name: "sessions"
                     widget: "list"
