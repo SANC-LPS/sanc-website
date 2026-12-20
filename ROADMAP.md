@@ -62,7 +62,7 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 4. Tip link: go live
 
-- **Status:** BLOCKED
+- **Status:** DONE (checked 2026-12-20: `site.json` `tip.url` is set and the live home page shows the "Support SANC" link; the tip jar also needs it). Abe gave the service and URL.
 - **Needs from Abe:** which service, and the exact URL.
 - **Agent work:** Set `tip.url` and `tip.label` in `site.json`, rebuild.
 - **Done when:** the link renders in the footer (and on the merch page if item 3
