@@ -135,6 +135,13 @@
     var body = 'Hi ' + a.name + ',\n\nYour BIR Open Mic page is live: https://secondadamnewcreations.com/open-mic/\n\nFrom here, your room and performer change on their own, and you can remove your own songs any time. New songs, and any change to your banner name, line, button text or tip link, come to me first at https://secondadamnewcreations.com/artist/ and I will email you when they are approved. I moderate the open mic, so I may hide or remove anything outside the collective\'s confession.\n\nAbe';
     return 'mailto:' + encodeURIComponent(a.email) + '?subject=' + encodeURIComponent('You are live on the BIR Open Mic') + '&body=' + encodeURIComponent(body);
   }
+
+  // The artist's extra links, spelled out in full so Abe can judge each address. With `was`, says when they changed.
+  function linksText(list, was) {
+    function fmt(l) { var o = [], k; l = l || []; for (k = 0; k < l.length; k++) { o.push(esc(l[k].label) + ' (' + esc(l[k].url) + ')'); } return o.join(', ') || '(none)'; }
+    if (was === undefined) return (list && list.length) ? '. Links: ' + fmt(list) : '';
+    return JSON.stringify(list || []) !== JSON.stringify(was || []) ? '. <b>Links: ' + fmt(list) + '</b> (was ' + fmt(was) + '). Check each address before approving.' : '';
+  }
   function reviewHtml(a) {
     var p = a.profile, sg = a.songs || [], h = '';
     if (a.published) {
@@ -145,7 +152,7 @@
       if (rq) {
         w += '<div class="d"><span class="tag off">Change waiting</span> Name: ' + esc(rq.name) + (rq.name !== cur.name ? ' (was ' + esc(cur.name || '') + ')' : '') +
           '. Tip link: ' + esc(rq.tipUrl) + (rq.tipUrl !== cur.tipUrl ? ' (was ' + esc(cur.tipUrl || '') + ') <b>New tip link: send a small test amount and confirm with them privately.</b>' : '') +
-          '. Button: ' + esc(rq.tipLabel || '(none)') + '. Line: ' + esc(rq.line || '(none)') + '</div>' +
+          '. Button: ' + esc(rq.tipLabel || '(none)') + '. Line: ' + esc(rq.line || '(none)') + linksText(rq.links, cur.links) + '</div>' +
           '<div class="btns"><button type="button" class="rm" data-act="rqok" data-at="' + esc(rq.at) + '" data-tipurl="' + esc(rq.tipUrl) + '" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '" data-tip="' + (rq.tipUrl !== cur.tipUrl ? '1' : '0') + '">Approve the change</button>' +
           '<button type="button" class="rm" data-act="rqno" data-at="' + esc(rq.at) + '" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '">Reject</button></div>';
       }
@@ -167,7 +174,7 @@
     if (!p && !sg.length) return '<div class="d">Approved. <span class="tag off">Still setting up</span> They have not saved a profile or songs yet.</div>';
     var secs = 0; for (var q = 0; q < sg.length; q++) secs += sg[q].seconds || 0;
     h += '<div class="d">' + (a.readyAt ? '<span class="tag on">Ready for review</span> They pressed Send to Abe for review.' : '<span class="tag off">Still setting up</span> They have not pressed Send to Abe for review yet.') + (secs ? ' Set length: ' + Math.round(secs / 60) + ' min.' : '') + '</div>';
-    if (p) h += '<div class="d">Banner: ' + esc(p.name) + '. Room: ' + esc(p.scene) + ', performer: ' + esc(p.performer) + '. Tip link: ' + esc(p.tipUrl || '(none)') + (p.tipLabel ? ' (button: ' + esc(p.tipLabel) + ')' : '') + (p.line ? '. Line: ' + esc(p.line) : '') + '</div>';
+    if (p) h += '<div class="d">Banner: ' + esc(p.name) + '. Room: ' + esc(p.scene) + ', performer: ' + esc(p.performer) + '. Tip link: ' + esc(p.tipUrl || '(none)') + (p.tipLabel ? ' (button: ' + esc(p.tipLabel) + ')' : '') + (p.line ? '. Line: ' + esc(p.line) : '') + linksText(p.links) + '</div>';
     for (var k = 0; k < sg.length; k++) {
       h += '<div class="d">' + esc(sg[k].title) + ' (' + esc(sg[k].date) + ', ' + Math.round(sg[k].size / 100000) / 10 + ' MB)<br><audio controls preload="none" src="/api/tools-guests?audio=' + encodeURIComponent(a.key) + '&amp;id=' + encodeURIComponent(sg[k].id) + '" style="width:100%"></audio></div>';
     }

@@ -888,7 +888,7 @@ function tipJarBlock(site) {
   // artists[0] is SANC (the host, shown and played first); guests follow in the order written in site.json
   const artists = [{ id: 'sanc', name: 'Second Adam & the New Creations', line: j.line, button: j.button, tipUrl: j.tip.url, sessions: j.sessions,
     scene: tipJarScene(j.scene, { logo: logo, look: j.performer, palette: j.palette }) }].concat(j.guests.map(function (g) {
-    return { id: g.collectiveId, name: g.name, line: g.line, button: g.button, tipUrl: g.tipUrl, sessions: g.sessions,
+    return { id: g.collectiveId, name: g.name, line: g.line, button: g.button, tipUrl: g.tipUrl, links: g.links || [], sessions: g.sessions,
       scene: tipJarScene(g.scene, { logo: g.logo, look: g.performer, palette: g.palette, bannerName: g.name }) };
   }));
   const multi = artists.length > 1;
@@ -901,7 +901,7 @@ function tipJarBlock(site) {
   }).join('\n');
   // data for the switcher: every artist's line, tip link and sessions; each scene sits in an inert <template>
   const data = JSON.stringify(artists.map(function (a, k) {
-    return { id: a.id, name: a.name, line: a.line, button: a.button, tip: a.tipUrl, tpl: 'tj-scene-' + k,
+    return { id: a.id, name: a.name, line: a.line, button: a.button, tip: a.tipUrl, links: a.links || [], tpl: 'tj-scene-' + k,
       updated: a.sessions.newest.pretty,
       sessions: a.sessions.map(function (s) { return { src: s.src, title: s.title, pretty: s.pretty }; }) };
   })).replace(/</g, '\\u003c');
@@ -971,6 +971,7 @@ function tipJarBlock(site) {
     "for(i=0;i<A.sessions.length;i++){h+='<li><button type=\"button\" class=\"tip-jar-item\" data-src=\"'+esc(A.sessions[i].src)+'\" data-title=\"'+esc(A.sessions[i].title)+'\"><span class=\"tip-jar-item-title\">'+esc(A.sessions[i].title)+'</span></button></li>';}" +
     "ul.innerHTML=h;lb.hidden=A.sessions.length<2;more(A.sessions.length);if(sb){sb.hidden=A.sessions.length<2;}wire();d.textContent='Set list last updated '+A.updated;stt.textContent=A.name+(/s$/i.test(A.name)?\"'\":\"'s\")+\" set list\";fit();" +
     "var tb=r.querySelector('.tip-jar-tip');tb.href=A.tip;tb.textContent=A.button;" +
+    "var lk=r.querySelector('.tip-jar-links'),lh='';if(lk){for(i=0;i<(A.links||[]).length;i++){lh+='<a href=\"'+esc(A.links[i].url)+'\" target=\"_blank\" rel=\"noopener noreferrer nofollow\">'+esc(A.links[i].label)+'</a>';}lk.innerHTML=lh;lk.hidden=!lh;}" +
     "stage(k);pick(0,false);refill(0);tokens(allSrc(),aim);}" +
     "r.tjStart=function(k){if(k>0&&k<D.length){swap(k);}};" +
     "function has(){return !!c.querySelector('.tj-person');}" +
@@ -990,6 +991,7 @@ function tipJarBlock(site) {
     '    <p class="tip-jar-line">' + lineHtml(j.line) + '</p>',
     '    <button type="button" class="tip-jar-case" aria-pressed="false" aria-label="Play acoustic session: ' + esc(first.title) + '">' + svg + '<span class="tip-jar-play" aria-hidden="true"></span></button>',
     '    <a class="cta-btn cta-gold tip-jar-tip" href="' + esc(j.tip.url) + '" target="_blank" rel="noopener">' + esc(j.button) + '</a>',
+    (multi ? '    <p class="tip-jar-links" hidden></p>' : ''),
     onstage,
     '    <div class="tip-jar-set">',
     '      <h3 class="tip-jar-set-title">' + esc(artists[0].name) + (/s$/i.test(artists[0].name) ? "'" : "'s") + " set list</h3>",
@@ -1004,7 +1006,7 @@ function tipJarBlock(site) {
     '  </div>',
     '  <div class="tip-jar-mini" role="region" aria-label="Acoustic session player" hidden><span class="tip-jar-mini-now">Now playing: <span class="tip-jar-mini-title"></span></span><button type="button">Pause</button></div>',
     '  <style id="tip-jar-scene-css">' + css + '</style>',
-    '  <style>#tip-jar .tip-jar-mini{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:.8rem;max-width:calc(100% - 2rem);padding:.5rem .6rem .5rem 1rem;background:#0d0d0b;border:2px solid #e8b84b;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.6);color:#e8e0cc;font-family:"Special Elite",monospace;font-size:.8rem}#tip-jar .tip-jar-mini[hidden]{display:none}#tip-jar .tip-jar-mini-now{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tip-jar .tip-jar-mini button{flex:none;cursor:pointer;background:#e8b84b;color:#0d0d0b;border:0;border-radius:999px;padding:.45rem 1rem;font-family:"Bebas Neue",sans-serif;font-size:1rem;letter-spacing:.1em}' + (multi ? '#tip-jar .tip-jar-artists{display:flex;flex-direction:column;align-items:center;gap:.5rem;margin:.2rem 0 .2rem;text-align:center}#tip-jar .tip-jar-onstage{margin:.5rem 0 0;font-family:"Special Elite",monospace;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase}#tip-jar .tip-jar-onstage-name{display:inline-block;margin-left:.4rem;padding:.4rem .9rem;max-width:100%;font-size:.68rem;letter-spacing:.08em;line-height:1.3;color:#0d0d0b;background:#e8b84b;border-radius:999px;outline-offset:3px}#tip-jar .tip-jar-pick{margin:.2rem 0 0;max-width:30rem;font-size:.95rem;line-height:1.35;color:#e8e0cc}#tip-jar .tip-jar-pick strong{color:#e8b84b;font-weight:400}#tip-jar .tip-jar-others{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}#tip-jar .tip-jar-artist{cursor:pointer;min-height:44px;max-width:100%;padding:.4rem .9rem;background:none;color:#e8e0cc;border:1px solid rgba(232,224,204,.35);border-radius:999px;font-family:"Special Elite",monospace;font-size:.68rem;letter-spacing:.08em;line-height:1.3;text-transform:uppercase}#tip-jar .tip-jar-artist:disabled{opacity:.6;cursor:default}#tip-jar .tip-jar-case svg{transition:opacity .35s}#tip-jar.tj-changing .tip-jar-case svg{opacity:0}@media (prefers-reduced-motion:reduce){#tip-jar .tip-jar-case svg{transition:none}}' : '') + '</style>',
+    '  <style>#tip-jar .tip-jar-mini{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:.8rem;max-width:calc(100% - 2rem);padding:.5rem .6rem .5rem 1rem;background:#0d0d0b;border:2px solid #e8b84b;border-radius:999px;box-shadow:0 4px 18px rgba(0,0,0,.6);color:#e8e0cc;font-family:"Special Elite",monospace;font-size:.8rem}#tip-jar .tip-jar-mini[hidden]{display:none}#tip-jar .tip-jar-mini-now{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tip-jar .tip-jar-mini button{flex:none;cursor:pointer;background:#e8b84b;color:#0d0d0b;border:0;border-radius:999px;padding:.45rem 1rem;font-family:"Bebas Neue",sans-serif;font-size:1rem;letter-spacing:.1em}' + (multi ? '#tip-jar .tip-jar-links{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem 1.1rem;margin:.7rem 0 0;font-family:"Special Elite",monospace;font-size:.78rem;letter-spacing:.06em}#tip-jar .tip-jar-links[hidden]{display:none}#tip-jar .tip-jar-links a{color:#e8b84b}#tip-jar .tip-jar-artists{display:flex;flex-direction:column;align-items:center;gap:.5rem;margin:.2rem 0 .2rem;text-align:center}#tip-jar .tip-jar-onstage{margin:.5rem 0 0;font-family:"Special Elite",monospace;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase}#tip-jar .tip-jar-onstage-name{display:inline-block;margin-left:.4rem;padding:.4rem .9rem;max-width:100%;font-size:.68rem;letter-spacing:.08em;line-height:1.3;color:#0d0d0b;background:#e8b84b;border-radius:999px;outline-offset:3px}#tip-jar .tip-jar-pick{margin:.2rem 0 0;max-width:30rem;font-size:.95rem;line-height:1.35;color:#e8e0cc}#tip-jar .tip-jar-pick strong{color:#e8b84b;font-weight:400}#tip-jar .tip-jar-others{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}#tip-jar .tip-jar-artist{cursor:pointer;min-height:44px;max-width:100%;padding:.4rem .9rem;background:none;color:#e8e0cc;border:1px solid rgba(232,224,204,.35);border-radius:999px;font-family:"Special Elite",monospace;font-size:.68rem;letter-spacing:.08em;line-height:1.3;text-transform:uppercase}#tip-jar .tip-jar-artist:disabled{opacity:.6;cursor:default}#tip-jar .tip-jar-case svg{transition:opacity .35s}#tip-jar.tj-changing .tip-jar-case svg{opacity:0}@media (prefers-reduced-motion:reduce){#tip-jar .tip-jar-case svg{transition:none}}' : '') + '</style>',
     multi ? '  <script type="application/json" id="tip-jar-data">' + data + '</script>' : '',
     templates,
     '  <script>' + script + '</script>',

@@ -27,6 +27,9 @@
   .chk input { width: 24px; height: 24px; flex: none; margin-top: .1rem; }
   .chk label { margin: 0; }
   .hint { font-size: .8rem; opacity: .75; margin-top: .3rem; }
+  .lk { display: flex; gap: .5rem; margin-bottom: .5rem; }
+  .lk input:first-child { flex: 0 0 38%; min-width: 0; }
+  .lk input:last-child { flex: 1; min-width: 0; }
   .row { display: flex; gap: .6rem; margin-top: 1.2rem; }
   button { min-height: 48px; padding: 0 1.2rem; background: none; color: var(--cream); border: 1px solid rgba(232,224,204,.4); cursor: pointer; font: .9rem "Special Elite", monospace; }
   button.go { flex: 1; background: var(--gold); color: var(--ink); border-color: var(--gold); font: 1.3rem "Bebas Neue", Impact, sans-serif; letter-spacing: .08em; }
@@ -98,6 +101,11 @@
         <select id="pperf"><option value="punk">Punk</option><option value="emo">Emo</option><option value="skater">Skater</option><option value="metal">Metal</option></select>
         <label for="pline">A line about you (optional)</label>
         <input type="text" id="pline" maxlength="200">
+        <label>Your links (optional, up to 3)</label>
+        <p class="hint" style="margin:0 0 .4rem">Shown under your tip button when you are on stage. A label and an https address for each, for example Website, Instagram or your own music page.</p>
+        <div class="lk"><input type="text" id="pl1l" maxlength="30" placeholder="Label" aria-label="Link 1 label"><input type="text" id="pl1u" maxlength="300" placeholder="https://" aria-label="Link 1 address" inputmode="url"></div>
+        <div class="lk"><input type="text" id="pl2l" maxlength="30" placeholder="Label" aria-label="Link 2 label"><input type="text" id="pl2u" maxlength="300" placeholder="https://" aria-label="Link 2 address" inputmode="url"></div>
+        <div class="lk"><input type="text" id="pl3l" maxlength="30" placeholder="Label" aria-label="Link 3 label"><input type="text" id="pl3u" maxlength="300" placeholder="https://" aria-label="Link 3 address" inputmode="url"></div>
         <div class="row"><button type="submit" class="go" id="psave">Save my banner</button></div>
         <div class="note" id="pnote" role="status"></div>
       </form>
@@ -105,7 +113,7 @@
 
     <section class="card">
       <h2>2. Your songs</h2>
-      <p class="hint" style="margin:0 0 .5rem">Think of it as a coffee-shop set: about <span id="maxmin">60</span> minutes of music. Choose all your songs in one go. Files can be mp3, m4a, ogg or wav, up to <span id="maxmb">20</span> MB each. Only upload your own original songs that have not been released, and that you keep all the rights to. No covers and no samples.</p>
+      <p class="hint" style="margin:0 0 .5rem">Think of it as a coffee-shop set: about <span id="maxmin">60</span> minutes of music. Choose all your songs in one go. Files can be mp3, m4a, ogg or wav, up to <span id="maxmb">20</span> MB each. Only upload your own original songs, or a live version of a song, that you keep all the rights to. The open mic is meant for unreleased songs. No covers and no samples.</p>
       <p class="hint" id="sethead" hidden style="margin:0 0 .5rem">Every song stays in your library. Tick <b>On</b> for the songs that play on your page and use Up and Down to set the order. Changes to your set list go live on their own. A brand-new song waits for Abe to listen first. Delete removes a song for good.</p>
       <div id="songs"></div>
       <div class="row"><button type="button" class="go" id="sgoset" hidden>Save set list</button></div>
@@ -185,16 +193,18 @@
     $('pending').hidden = j.status === 'approved';
     $('live').hidden = !(j.status === 'approved' && j.published);
     $('work').hidden = j.status !== 'approved';
-    $('bannernote').textContent = j.published ? 'Room and performer change on their own. A new banner name, line, button text or tip link goes to Abe first; your live page stays as he approved it until then.' : 'Nothing here goes public until Abe has approved and published your page.';
-    $('nextnote').textContent = j.published ? 'You are live. You can remove your songs any time and change your room and performer on your own. New songs and changes to your banner text or tip link go to Abe first, and he will email you when they are approved. Abe moderates the open mic.' : 'Abe listens to your songs and sends you a small amount through your tip link to check it is yours. When he is happy, he publishes your banner and songs on the BIR Open Mic and emails you. After that, you can remove songs and change your room and performer on your own; new songs and banner text or tip link changes are approved by Abe first.';
+    $('bannernote').textContent = j.published ? 'Room and performer change on their own. A new banner name, line, button text, links or tip link goes to Abe first; your live page stays as he approved it until then.' : 'Nothing here goes public until Abe has approved and published your page.';
+    $('nextnote').textContent = j.published ? 'You are live. You can remove your songs any time and change your room and performer on your own. New songs and changes to your banner text, links or tip link go to Abe first, and he will email you when they are approved. Abe moderates the open mic.' : 'Abe listens to your songs and sends you a small amount through your tip link to check it is yours. When he is happy, he publishes your banner and songs on the BIR Open Mic and emails you. After that, you can remove songs and change your room and performer on your own; new songs and banner text or tip link changes are approved by Abe first.';
     var p = j.profile || {};
     var rq = j.request || null;
     if (!busy && document.activeElement.form !== $('pform')) {
       var q = rq || p;
       $('pname').value = q.name || ''; $('ptip').value = q.tipUrl || ''; $('plabel').value = q.tipLabel || '';
       $('pscene').value = p.scene || 'street'; $('pperf').value = p.performer || 'punk'; $('pline').value = q.line || '';
+      var ql = q.links || [], li;
+      for (li = 1; li <= 3; li++) { $('pl' + li + 'l').value = ql[li - 1] ? ql[li - 1].label : ''; $('pl' + li + 'u').value = ql[li - 1] ? ql[li - 1].url : ''; }
     }
-    if (j.published && rq) note('pnote', 'Waiting for Abe: your changes to the banner text or tip link. Your live page still shows what he approved.');
+    if (j.published && rq) note('pnote', 'Waiting for Abe: your changes to the banner text, links or tip link. Your live page still shows what he approved.');
     var h = '', s = j.songs || [];
     if (!s.length) h = '<p>No songs yet.</p>';
     var live = !!j.published, i;
@@ -298,7 +308,7 @@
   $('pform').addEventListener('submit', function (e) {
     e.preventDefault(); if (busy) return;
     busy = true; $('psave').disabled = true; ok(''); note('pnote', '');
-    call('POST', { action: 'profile', name: $('pname').value, tipUrl: $('ptip').value, tipLabel: $('plabel').value, scene: $('pscene').value, performer: $('pperf').value, line: $('pline').value }, function (st, j) {
+    call('POST', { action: 'profile', name: $('pname').value, tipUrl: $('ptip').value, tipLabel: $('plabel').value, scene: $('pscene').value, performer: $('pperf').value, line: $('pline').value, links: [1, 2, 3].map(function (n) { return { label: $('pl' + n + 'l').value, url: $('pl' + n + 'u').value }; }) }, function (st, j) {
       if (after(st, j, 'pnote')) note('pnote', j.requested ? 'Saved. Your room and performer are live. Your other changes are waiting for Abe to approve them.' : 'Saved. Your banner is updated.');
     });
   });
