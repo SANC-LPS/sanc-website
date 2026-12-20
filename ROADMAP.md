@@ -219,7 +219,7 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 14. Studio: other artists' own music
 
-- **Status:** BLOCKED, partly overtaken (2026-12-20). Other artists now have their own page and keep their songs in private storage (items 21, 24, 25), but the Studio tools (lyric video maker, card maker) are still Abe's alone and the device-storage design below is not built. Needs Abe to say whether he still wants it.
+- **Status:** DROPPED for now (Abe, 2026-12-20). Other artists now have their own page and keep their songs in private storage (items 21, 24, 25); the Studio tools (lyric video maker, card maker) stay Abe's alone. The device-storage design below was not built and can be reopened if he asks.
 - **Proposed design (not yet approved by Abe):** the tools run in the browser, so
   a signed-in artist enters their own albums, tracks and lyrics and the data
   stays on their own device; nothing of theirs is stored on the SANC site. That
