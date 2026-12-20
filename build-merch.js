@@ -922,7 +922,7 @@ function tipJarBlock(site) {
     return m ? '<span class="tip-jar-hook">' + esc(m[1]) + '</span> ' + esc(m[2]) : esc(t);
   };
   const script = "(function(){var r=document.getElementById('tip-jar');if(!r)return;" +
-    "var a=r.querySelector('audio'),c=r.querySelector('.tip-jar-case'),t=r.querySelector('.tip-jar-now-title'),d=r.querySelector('.tip-jar-date'),stt=r.querySelector('.tip-jar-set-title'),ul=r.querySelector('.tip-jar-list'),sty=r.querySelector('#tip-jar-scene-css'),n=0,cur=0,busy=false,i,b=r.querySelectorAll('.tip-jar-item'),D=null,sb=r.querySelector('.tip-jar-shuffle'),ctl=r.querySelector('.tip-jar-controls'),bk=r.querySelector('.tip-jar-back'),nx=r.querySelector('.tip-jar-next'),hist=[],sh=true,bag=[];" +
+    "var a=r.querySelector('audio'),c=r.querySelector('.tip-jar-case'),t=r.querySelector('.tip-jar-now-title'),d=r.querySelector('.tip-jar-date'),stt=r.querySelector('.tip-jar-set-title'),ul=r.querySelector('.tip-jar-list'),sty=r.querySelector('#tip-jar-scene-css'),n=0,cur=0,busy=false,i,b=r.querySelectorAll('.tip-jar-item'),D=null,sb=r.querySelector('.tip-jar-shuffle'),ctl=r.querySelector('.tip-jar-controls'),bk=r.querySelector('.tip-jar-back'),nx=r.querySelector('.tip-jar-next'),hist=[],sh=false,bag=[];" +
     "function label(){c.setAttribute('aria-label',(a.paused?'Play':'Pause')+' acoustic session: '+t.textContent);}" +
     "function fit(){var z=22;stt.style.fontSize='';while(stt.scrollWidth>stt.clientWidth&&z>11){z-=1;stt.style.fontSize=z+'px';}}fit();if(window.addEventListener){window.addEventListener('resize',fit);}if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fit);}" +
     "function mark(k){for(i=0;i<b.length;i++){b[i].className=i===k?'tip-jar-item is-current':'tip-jar-item';}if(b[k]&&ul.scrollHeight>ul.clientHeight){ul.scrollTop=b[k].offsetTop-(ul.clientHeight-b[k].offsetHeight)/2;}}" +
@@ -1003,7 +1003,7 @@ function tipJarBlock(site) {
       '<div class="tip-jar-bar" aria-hidden="true"><span class="tip-jar-up"></span><div class="tip-jar-track"><i class="tip-jar-thumb"></i></div><span class="tip-jar-down"></span></div></div>',
     '      <p class="tip-jar-now" aria-live="polite">Session: <span class="tip-jar-now-title">' + esc(first.title) + '</span></p>',
     '      <p class="tip-jar-date">Set list last updated ' + esc(artists[0].sessions.newest.pretty) + '</p>',
-    '      <div class="tip-jar-controls"' + (artists[0].sessions.length > 1 ? '' : ' hidden') + '><button type="button" class="tip-jar-back" aria-label="Previous song">Back</button><button type="button" class="tip-jar-shuffle" aria-pressed="true">Shuffle: on</button><button type="button" class="tip-jar-next" aria-label="Next song">Next</button></div>',
+    '      <div class="tip-jar-controls"' + (artists[0].sessions.length > 1 ? '' : ' hidden') + '><button type="button" class="tip-jar-back" aria-label="Previous song">Back</button><button type="button" class="tip-jar-next" aria-label="Next song">Next</button><button type="button" class="tip-jar-shuffle" aria-pressed="false">Shuffle: off</button></div>',
     '      <audio controls preload="none"' + (/^private:/.test(first.src) ? '' : ' src="' + esc(first.src) + '"') + '></audio>',
     '    </div>',
     switcher,
