@@ -922,7 +922,7 @@ function tipJarBlock(site) {
     return m ? '<span class="tip-jar-hook">' + esc(m[1]) + '</span> ' + esc(m[2]) : esc(t);
   };
   const script = "(function(){var r=document.getElementById('tip-jar');if(!r)return;" +
-    "var a=r.querySelector('audio'),c=r.querySelector('.tip-jar-case'),t=r.querySelector('.tip-jar-now-title'),d=r.querySelector('.tip-jar-date'),stt=r.querySelector('.tip-jar-set-title'),ul=r.querySelector('.tip-jar-list'),sty=r.querySelector('#tip-jar-scene-css'),n=0,cur=0,busy=false,i,b=r.querySelectorAll('.tip-jar-item'),D=null,sb=r.querySelector('.tip-jar-shuffle'),sh=true,bag=[];" +
+    "var a=r.querySelector('audio'),c=r.querySelector('.tip-jar-case'),t=r.querySelector('.tip-jar-now-title'),d=r.querySelector('.tip-jar-date'),stt=r.querySelector('.tip-jar-set-title'),ul=r.querySelector('.tip-jar-list'),sty=r.querySelector('#tip-jar-scene-css'),n=0,cur=0,busy=false,i,b=r.querySelectorAll('.tip-jar-item'),D=null,sb=r.querySelector('.tip-jar-shuffle'),ctl=r.querySelector('.tip-jar-controls'),bk=r.querySelector('.tip-jar-back'),nx=r.querySelector('.tip-jar-next'),hist=[],sh=true,bag=[];" +
     "function label(){c.setAttribute('aria-label',(a.paused?'Play':'Pause')+' acoustic session: '+t.textContent);}" +
     "function fit(){var z=22;stt.style.fontSize='';while(stt.scrollWidth>stt.clientWidth&&z>11){z-=1;stt.style.fontSize=z+'px';}}fit();if(window.addEventListener){window.addEventListener('resize',fit);}if(document.fonts&&document.fonts.ready){document.fonts.ready.then(fit);}" +
     "function mark(k){for(i=0;i<b.length;i++){b[i].className=i===k?'tip-jar-item is-current':'tip-jar-item';}if(b[k]&&ul.scrollHeight>ul.clientHeight){ul.scrollTop=b[k].offsetTop-(ul.clientHeight-b[k].offsetHeight)/2;}}" +
@@ -938,12 +938,16 @@ function tipJarBlock(site) {
     "function play(){var s=want();if(!fresh(s)){tokens([s],function(){aim();if(!priv(s)||T[s]){raw();}});return;}aim();raw();}" +
     "var rt=0;a.addEventListener('error',function(){var s=want(),pos=a.currentTime,now=Date.now();if(!priv(s)||now-rt<10000){return;}rt=now;delete T[s];tokens([s],function(){if(T[s]){aim();try{a.currentTime=pos;}catch(e){}raw();}});});" +
     "function pick(k,go){n=k;bag=bag.filter(function(x){return x!==k;});t.textContent=b[k].getAttribute('data-title');mark(k);label();aim();if(go){play();}}" +
-    "function wire(){b=r.querySelectorAll('.tip-jar-item');for(i=0;i<b.length;i++){(function(k){b[k].addEventListener('click',function(){pick(k,true);});})(i);}}" +
+    "function jump(k){if(k!==n){hist.push(n);if(hist.length>50){hist.shift();}}pick(k,true);}" +
+    "function skipNext(){jump(sh&&b.length>1?nextRand():(n+1)%b.length);}" +
+    "function skipBack(){if(a.currentTime>3){try{a.currentTime=0;}catch(e){}return;}if(hist.length){pick(hist.pop(),true);}else{pick((n-1+b.length)%b.length,true);}}" +
+    "if(nx){nx.addEventListener('click',skipNext);}if(bk){bk.addEventListener('click',skipBack);}" +
+    "function wire(){b=r.querySelectorAll('.tip-jar-item');for(i=0;i<b.length;i++){(function(k){b[k].addEventListener('click',function(){jump(k);});})(i);}}" +
     "c.addEventListener('click',function(){if(a.paused){play();}else{a.pause();}});wire();refill(0);tokens(allSrc(),aim);" +
     "if(sb){sb.addEventListener('click',function(){sh=!sh;sb.setAttribute('aria-pressed',sh?'true':'false');sb.textContent=sh?'Shuffle: on':'Shuffle: off';refill(n);});}" +
     "a.addEventListener('play',function(){r.classList.add('playing');r.classList.add('played');c.setAttribute('aria-pressed','true');label();});" +
     "a.addEventListener('pause',function(){r.classList.remove('playing');c.setAttribute('aria-pressed','false');label();});" +
-    "a.addEventListener('ended',function(){pick(sh&&b.length>1?nextRand():(n+1)%b.length,true);});" +
+    "a.addEventListener('ended',skipNext);" +
     "var lb=ul.parentNode,th=lb.querySelector('.tip-jar-thumb'),tr=lb.querySelector('.tip-jar-track');" +
     "function thumb(){var H=ul.scrollHeight,V=ul.clientHeight,p,u=lb.querySelector('.tip-jar-up'),dn=lb.querySelector('.tip-jar-down');if(!th||H<=V){return;}p=Math.max(22,V/H*100);th.style.height=p+'%';th.style.top=(H-V>0?ul.scrollTop/(H-V)*(100-p):0)+'%';u.className=ul.scrollTop<=1?'tip-jar-up off':'tip-jar-up';dn.className=ul.scrollTop+V>=H-1?'tip-jar-down off':'tip-jar-down';}" +
     "function more(n){lb.className=n>2?'tip-jar-listbox more':'tip-jar-listbox';ul.scrollTop=0;thumb();}" +
@@ -969,7 +973,7 @@ function tipJarBlock(site) {
     "f=tp.content.cloneNode(true);sty.textContent=f.querySelector('style').textContent;if(old){c.removeChild(old);}c.insertBefore(f.querySelector('svg'),c.firstChild);" +
     "r.querySelector('.tip-jar-line').innerHTML=ln(A.line);" +
     "for(i=0;i<A.sessions.length;i++){h+='<li><button type=\"button\" class=\"tip-jar-item\" data-src=\"'+esc(A.sessions[i].src)+'\" data-title=\"'+esc(A.sessions[i].title)+'\"><span class=\"tip-jar-item-title\">'+esc(A.sessions[i].title)+'</span></button></li>';}" +
-    "ul.innerHTML=h;lb.hidden=A.sessions.length<2;more(A.sessions.length);if(sb){sb.hidden=A.sessions.length<2;}wire();d.textContent='Set list last updated '+A.updated;stt.textContent=A.name+(/s$/i.test(A.name)?\"'\":\"'s\")+\" set list\";fit();" +
+    "ul.innerHTML=h;lb.hidden=A.sessions.length<2;more(A.sessions.length);if(ctl){ctl.hidden=A.sessions.length<2;}hist=[];wire();d.textContent='Set list last updated '+A.updated;stt.textContent=A.name+(/s$/i.test(A.name)?\"'\":\"'s\")+\" set list\";fit();" +
     "var tb=r.querySelector('.tip-jar-tip');tb.href=A.tip;tb.textContent=A.button;" +
     "var lk=r.querySelector('.tip-jar-links'),lh='';if(lk){for(i=0;i<(A.links||[]).length;i++){lh+='<a href=\"'+esc(A.links[i].url)+'\" target=\"_blank\" rel=\"noopener noreferrer nofollow\">'+esc(A.links[i].label)+'</a>';}lk.innerHTML=lh;lk.hidden=!lh;}" +
     "stage(k);pick(0,false);refill(0);tokens(allSrc(),aim);}" +
@@ -999,7 +1003,7 @@ function tipJarBlock(site) {
       '<div class="tip-jar-bar" aria-hidden="true"><span class="tip-jar-up"></span><div class="tip-jar-track"><i class="tip-jar-thumb"></i></div><span class="tip-jar-down"></span></div></div>',
     '      <p class="tip-jar-now" aria-live="polite">Session: <span class="tip-jar-now-title">' + esc(first.title) + '</span></p>',
     '      <p class="tip-jar-date">Set list last updated ' + esc(artists[0].sessions.newest.pretty) + '</p>',
-    '      <button type="button" class="tip-jar-shuffle" aria-pressed="true"' + (artists[0].sessions.length > 1 ? '' : ' hidden') + '>Shuffle: on</button>',
+    '      <div class="tip-jar-controls"' + (artists[0].sessions.length > 1 ? '' : ' hidden') + '><button type="button" class="tip-jar-back" aria-label="Previous song">Back</button><button type="button" class="tip-jar-shuffle" aria-pressed="true">Shuffle: on</button><button type="button" class="tip-jar-next" aria-label="Next song">Next</button></div>',
     '      <audio controls preload="none"' + (/^private:/.test(first.src) ? '' : ' src="' + esc(first.src) + '"') + '></audio>',
     '    </div>',
     switcher,
