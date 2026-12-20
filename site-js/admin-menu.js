@@ -1,12 +1,14 @@
 // Admin menu (hamburger, top right) on every public page, only for the signed-in tools user.
 // The tools login also sets a harmless marker cookie, sanc_in=1 (no secret in it). When it is there this draws a menu
-// button in the upper right corner: Dashboard, Tip jar, Guest artists, Traffic, Studio, Lyric video, Site editor, Log out.
+// button in the upper right corner: Back to the website, Dashboard, Tip jar, Guest artists, Traffic, Studio, Lyric video, Site editor, Log out.
 // Without the marker it does nothing. The linked pages stay behind the tools login either way. ES5, ASCII only.
 (function () {
   if (document.cookie.indexOf('sanc_in=1') < 0) return;
   var css = '' +
     '#sanc-admin{font-family:"Special Elite","Courier New",monospace;list-style:none}' +
     '#sanc-admin.sa-float{position:fixed;top:.55rem;right:.7rem;z-index:2000}' +
+    '#sanc-admin.sa-float.sa-bottom{top:auto;bottom:.7rem}' +
+    '#sanc-admin.sa-bottom .sa-panel{top:auto;bottom:calc(100% + 6px)}' +
     '#sanc-admin.sa-below{position:absolute;right:.7rem;z-index:2000}' +
     '#sanc-admin.sa-in{position:relative;display:flex;align-items:center}' +
     '#sanc-admin .sa-btn{display:flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;cursor:pointer;background:#0d0d0b;color:#e8b84b;border:1px solid rgba(232,184,75,.7)}' +
@@ -26,10 +28,11 @@
   var list = document.querySelector('nav:not(.album-more):not(.crumbs) ul');
   var box = document.createElement(list ? 'li' : 'div');
   box.id = 'sanc-admin';
-  box.className = list ? 'sa-in' : 'sa-float';
+  var cs = document.currentScript;
+  box.className = list ? 'sa-in' : 'sa-float' + (cs && cs.getAttribute('data-corner') === 'bottom' ? ' sa-bottom' : '');
   box.innerHTML = '<button type="button" class="sa-btn" aria-label="Admin menu" aria-expanded="false" aria-controls="sa-panel"><span class="sa-icon" aria-hidden="true"></span></button>' +
     '<div class="sa-panel" id="sa-panel" hidden>' +
-    '<a href="/portal/">Dashboard</a><a href="/portal/tip-jar/">Tip jar</a><a href="/portal/guests/">Guest artists</a><a href="/portal/traffic/">Traffic</a>' +
+    '<a href="/">Back to the website</a><a href="/portal/">Dashboard</a><a href="/portal/tip-jar/">Tip jar</a><a href="/portal/guests/">Guest artists</a><a href="/portal/traffic/">Traffic</a>' +
     '<a href="/studio/">Studio</a><a href="/lyric-video/">Lyric video</a><a href="/admin/">Site editor</a>' +
     '<form method="post" action="/api/tools-logout"><button type="submit">Log out</button></form></div>';
   (list || document.body).appendChild(box);
