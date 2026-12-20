@@ -85,13 +85,19 @@
         "title": "Testing some Mellow Melodies",
         "id": "4c749f85d5090fc0",
         "date": "2026-12-19"
+      },
+      {
+        "title": "O Come, O Come, Emmanuel",
+        "id": "42931db8af19ac7b",
+        "date": "2026-12-19"
       }
     ],
     "setList": [
       "65c2c2d596586b18",
       "840168d8d40b3b4a",
       "4c749f85d5090fc0",
-      "95abf53408a0cc71"
+      "95abf53408a0cc71",
+      "42931db8af19ac7b"
     ]
   },
   "newsletter": {
