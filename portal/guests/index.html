@@ -249,6 +249,7 @@
       var a = su[i];
       out += '<div class="g"><div class="nm">' + esc(a.name) + '<span class="tag ' + (a.status === 'approved' ? 'on' : 'off') + '">' + (a.status === 'approved' ? 'Approved' : 'Waiting') + '</span></div>' +
         '<div class="d">' + esc(a.email) + '</div><div class="d">Signed up ' + esc(String(a.createdAt).slice(0, 10)) + '. Accepted terms version ' + esc(a.termsVersion || '?') + ' on ' + esc(String(a.termsAcceptedAt || '').slice(0, 10)) + '</div>' +
+        ((a.status !== 'approved' && a.signupLinks && a.signupLinks.length) ? '<div class="d">Links they asked to show:' + linksText(a.signupLinks).replace(/^\. Links:/, '') + '. Check each address before approving.</div>' : '') +
         (a.status === 'approved' ? reviewHtml(a) : '') +
         '<div class="btns">' + (a.status === 'approved' ? '<a class="rm" href="' + esc(mailLink(a)) + '">Email them the sign-in link</a>' : '<button type="button" class="rm" data-act="suok" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '">Approve</button>') +
         '<button type="button" class="rm" data-act="sudel" data-key="' + esc(a.key) + '" data-name="' + esc(a.name) + '">Delete</button></div></div>';
