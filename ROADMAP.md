@@ -62,7 +62,7 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 4. Tip link: go live
 
-- **Status:** BLOCKED
+- **Status:** DONE (checked 2026-12-20: `site.json` `tip.url` is set and the live home page shows the "Support SANC" link; the tip jar also needs it). Abe gave the service and URL.
 - **Needs from Abe:** which service, and the exact URL.
 - **Agent work:** Set `tip.url` and `tip.label` in `site.json`, rebuild.
 - **Done when:** the link renders in the footer (and on the merch page if item 3
@@ -176,7 +176,8 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 13. Studio: login
 
-- **Status:** BLOCKED
+- **Status:** DONE for Abe's own tools (checked 2026-12-20: `netlify/edge-functions/tools-gate.js` and `tools-login.js` exist and CLAUDE.md describes the login: one password, 14-day cookie). Artists do not use this login: they sign in at `/artist/` (item 21). The "invite list or anyone" question below was answered by the sign-up Abe approves.
+  The text below is the original plan and is kept for the record.
 - **Decision (Abe):** the tools stay on his site, and artists in the Biblical
   indie rock network who want to use them sign in there. Free, not a profit
   product; donations, if any, use the tip link (item 4). No subscriptions or
@@ -218,7 +219,7 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 14. Studio: other artists' own music
 
-- **Status:** BLOCKED (depends on item 13)
+- **Status:** DROPPED for now (Abe, 2026-12-20). Other artists now have their own page and keep their songs in private storage (items 21, 24, 25); the Studio tools (lyric video maker, card maker) stay Abe's alone. The device-storage design below was not built and can be reopened if he asks.
 - **Proposed design (not yet approved by Abe):** the tools run in the browser, so
   a signed-in artist enters their own albums, tracks and lyrics and the data
   stays on their own device; nothing of theirs is stored on the SANC site. That
@@ -438,8 +439,7 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 19. Busker's guitar-case tip jar with live acoustic sessions
 
-- **Status:** BLOCKED (SITE SIDE DONE: the tip jar is built and renders nothing
-  until Abe supplies the tip URL and at least one session; see "Built" below)
+- **Status:** DONE (checked 2026-12-20: the BIR Open Mic with the tip jar is live at `/open-mic/` and on the home page, with sessions and a tip link). Original note: site side built to render nothing until Abe supplied the tip URL and a session; see "Built" below.
 - **Dashboard (2026-12-19):** Abe asked for a branded dashboard instead of the
   `/admin/` form editor. `/portal/tip-jar/` adds and removes sessions (title, date,
   audio file, one Publish tap) straight to the live site; see CLAUDE.md "Tip jar
@@ -511,7 +511,7 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 20. Offer the tip jar to other Biblical indie rock artists
 
-- **Status:** BLOCKED (depends on item 19 going live and on Abe's decisions)
+- **Status:** DONE in practice (2026-12-20): other artists are offered the open mic by sign-up (`/join/`, open) and the embed (`/embed/`, guide at `/embed-guide/`), still free and with no payments through the site. The "Why wait" and settings notes below were written before that and are kept for the record. Follow-ups that remain: the artists' own sites and any BIRtual integration are Abe's to start.
 - **Decision (Abe, 2026-12-18):** he wants this to be easy to offer to the other
   artists in the Biblical indie rock network, so they can have their own street
   corner on their own sites. Free, in the spirit of the network; no fees and no
@@ -561,7 +561,7 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 21. Guest artists on the SANC street corner
 
-- **Status:** BLOCKED (depends on item 19 going live; decisions below are Abe's)
+- **Status:** DONE (2026-12-20): guest artists are built and live through sign-up, approval and Publish (the hand-add form is gone, see CLAUDE.md "Guest artists dashboard" and "Artist sign-up"). The "switched off" note in Progress below is from 2026-12-19 and out of date.
 - **Progress (2026-12-19):** the switcher mechanism is built and switched off:
   `site.json` `tipJar.guests` is empty, so nothing shows. Each guest has a name,
   `agreed` date (the artist's written yes; the build refuses a guest without it),
