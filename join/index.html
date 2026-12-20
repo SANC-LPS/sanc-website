@@ -36,10 +36,14 @@
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   [hidden] { display: none !important; }
   a { color: var(--gold); }
+  .sitelinks { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: 0 0 .8rem; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+  .sitelinks a { text-decoration: none; }
+  .sitelinks a:hover, .sitelinks a:focus-visible { text-decoration: underline; }
 </style>
 </head>
 <body>
 <a class="brand" href="/">SANC</a>
+<p class="sitelinks"><a href="/">Home</a><a href="/#music">Music</a><a href="/merch/">Merch</a><a href="/blog/">Blog</a><a href="/open-mic/">BIR Open Mic</a></p>
 <h1>Join the BIR Open Mic</h1>
 
 <div id="msg" role="alert"></div>
