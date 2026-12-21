@@ -925,3 +925,28 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   pieces for large files, add the library and set list to `/artist/` and the
   tip jar dashboard, store the set list in `site.json`, and test with a long
   file.
+
+## 26. Live open mic room: a scheduled, streamed performance
+
+- **Status:** BLOCKED (idea only, 2026-12-21; needs Abe's decisions below before any build). A big build, so it is for
+  special open mic events that Abe schedules, not for every day.
+- **The idea:** a collective member suggested (2026-12-21) a live open mic, where artists play their songs on video and
+  a live audience watches in real time. The audio-only BIR Open Mic stays as it is; this would be an event room next to it.
+- **What it might look like (a sketch for Abe, not a decision):** an event page (for example under `/open-mic/`) that
+  shows the date and time and who is on the line-up before the event, the live video while it runs, the artists' tip links
+  beside the performer who is on, and a way to see the performance afterwards or not (Abe's call). Abe schedules each
+  event; nothing is always on.
+- **Open decisions for Abe:**
+  - How the video gets to the page. A hosted live-stream service whose player is embedded on our page (the site would
+    ship no video of its own) is the likely route; the service, its cost and its rules are for Abe to choose. Nothing
+    here has been checked against a real service yet, so no names, prices or limits are written down.
+  - Who performs and how they send video (one host streaming, or several artists in turn), and how the changeover works.
+  - Chat or reactions for the audience, and who moderates. Moderation stays with Abe as before (see CLAUDE.md, host
+    and guest).
+  - Whether events are recorded and kept, and how that fits the artists' agreement (terms v10 covers songs the artist has
+    the rights to; live video is new and may need its own line, and a check with the artists).
+  - How the small floating player and the live room share the page (the music should pause when the stream plays).
+- **Agent work (after Abe decides):** research the chosen service and report its real limits and costs to Abe first;
+  then an events list in `site.json` (title, start time, line-up as collective ids, stream link), an event page built by
+  `build-merch.js`, the schedule shown on the open mic page, and tests. Never invent the stream link or the times.
+- **Done when:** Abe schedules a test event and watches it go live and end on a phone.
