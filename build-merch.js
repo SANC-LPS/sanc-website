@@ -790,6 +790,7 @@ ${supportBlock}
 </script>
 
 <script src="/site-js/admin-menu.js" defer></script>
+<script src="/site-js/player.js" defer></script>
 </body>
 </html>
 `;
@@ -1129,6 +1130,8 @@ fs.writeFileSync(HOME, home);
   ].filter(function (l) { return l !== ''; }).join('\n');
   fs.mkdirSync(path.join(ROOT, 'open-mic'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'open-mic', 'index.html'), page);
+  // The same jar block on its own, for site-js/player.js to fetch and park on every other page (build output, gitignored).
+  fs.writeFileSync(path.join(ROOT, 'open-mic', 'player.html'), live ? jar : '');
 })();
 
 // The embed (/embed/): the same tip jar on a bare page that members of the collective put on their own sites in an
