@@ -102,7 +102,7 @@ export async function listAccounts(store) {
   const out = [];
   for (const k of keys) {
     const a = await store.get(k);
-    if (a) out.push({ key: k, name: a.name, email: a.email, status: a.status, createdAt: a.createdAt, termsVersion: a.terms && a.terms.version, termsAcceptedAt: a.terms && a.terms.acceptedAt, collectiveId: a.collectiveId || '', published: a.published === true, profile: a.profile || null, songs: (a.songs || []).map(function (x) { return { id: x.id, title: x.title, date: x.date, size: x.size, ext: x.ext, seconds: x.seconds || 0, pending: x.pending === true }; }), readyAt: a.readyAt || 0, request: a.request || null, siteRequest: a.siteRequest || null, site: a.site || '', tipVerified: a.tipVerified === true, signupLinks: a.signupLinks || [] });
+    if (a) out.push({ key: k, name: a.name, email: a.email, status: a.status, createdAt: a.createdAt, termsVersion: a.terms && a.terms.version, termsAcceptedAt: a.terms && a.terms.acceptedAt, collectiveId: a.collectiveId || '', published: a.published === true, profile: a.profile || null, songs: (a.songs || []).map(function (x) { return { id: x.id, title: x.title, date: x.date, size: x.size, ext: x.ext, seconds: x.seconds || 0, pending: x.pending === true, addedAt: x.addedAt || 0 }; }), readyAt: a.readyAt || 0, request: a.request || null, siteRequest: a.siteRequest || null, site: a.site || '', tipVerified: a.tipVerified === true, signupLinks: a.signupLinks || [] });
   }
   out.sort(function (x, y) { return x.createdAt < y.createdAt ? 1 : -1; });
   return out;
@@ -110,15 +110,25 @@ export async function listAccounts(store) {
 
 // What is waiting for Abe, from the dashboard's account list. Names the artist and the kind of action only: no email,
 // password or tip link ever goes in here (the list also feeds the admin menu count).
+// Each item carries `at`, the ISO time it appeared ('' when the record has no time, e.g. a song added before this field
+// existed), so the hourly check can report only what is new (see waiting.mjs).
+function isoAt(v) {
+  if (typeof v === 'number' && v > 0) return new Date(v).toISOString();
+  return typeof v === 'string' ? v : '';
+}
 export function waitingList(accounts) {
   const out = [];
   (accounts || []).forEach(function (a) {
-    if (a.status !== 'approved') { out.push({ name: a.name, kind: 'signup', text: 'New sign-up waiting for approval' }); return; }
-    if (!a.published) { if (a.readyAt) out.push({ name: a.name, kind: 'review', text: 'Sent their first set for your review' }); return; }
-    const n = (a.songs || []).filter(function (x) { return x.pending === true; }).length;
-    if (n) out.push({ name: a.name, kind: 'song', text: n + (n === 1 ? ' new song' : ' new songs') + ' waiting for you to listen' });
-    if (a.request) out.push({ name: a.name, kind: 'request', text: 'Asked to change their banner text, links or tip link' });
-    if (a.siteRequest) out.push({ name: a.name, kind: 'site', text: 'Asked to show the embed on their website' });
+    if (a.status !== 'approved') { out.push({ name: a.name, kind: 'signup', text: 'New sign-up waiting for approval', at: isoAt(a.createdAt) }); return; }
+    if (!a.published) { if (a.readyAt) out.push({ name: a.name, kind: 'review', text: 'Sent their first set for your review', at: isoAt(a.readyAt) }); return; }
+    const pend = (a.songs || []).filter(function (x) { return x.pending === true; });
+    const n = pend.length;
+    if (n) {
+      const newest = pend.reduce(function (m, x) { return Math.max(m, Number(x.addedAt) || 0); }, 0);
+      out.push({ name: a.name, kind: 'song', text: n + (n === 1 ? ' new song' : ' new songs') + ' waiting for you to listen', at: isoAt(newest) });
+    }
+    if (a.request) out.push({ name: a.name, kind: 'request', text: 'Asked to change their banner text, links or tip link', at: isoAt(a.request.at) });
+    if (a.siteRequest) out.push({ name: a.name, kind: 'site', text: 'Asked to show the embed on their website', at: isoAt(a.siteRequest.at) });
   });
   return out;
 }

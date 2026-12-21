@@ -149,7 +149,7 @@ export async function handle(request, env, now, store, delay, audioStore) {
       const ext = done.ext;
       const secs = Math.round(Number(b.seconds));
       const seconds = secs > 0 && secs <= 86400 ? secs : 0; // measured by the artist's browser; a guide only
-      const entry = { id: id, title: title, date: date, size: done.size, ext: ext, seconds: seconds };
+      const entry = { id: id, title: title, date: date, size: done.size, ext: ext, seconds: seconds, addedAt: now };
       if (acct.published) entry.pending = true; // after going live, a new song waits for Abe to listen and publish it
       acct.songs.push(entry);
       await store.set(key, acct);
