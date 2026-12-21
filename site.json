@@ -43,7 +43,13 @@
     "tipJar.sessions[]   { title, file, date } -- title is the song/session name, file is",
     "              the audio file NAME inside site-audio/ (.mp3 .m4a .ogg .wav), date is",
     "              YYYY-MM-DD. Newest date shows as 'Last uploaded'. A missing file, a bad",
-    "              date or a missing title stops the build."
+    "              date or a missing title stops the build.",
+    "",
+    "miniPlayer     the small player pinned to the bottom of the home page and /open-mic/.",
+    "              sancPlaylist and birPlaylist are the 22-character ids from a Spotify playlist link",
+    "              (https://open.spotify.com/playlist/<ID>?si=...; keep only <ID>). Each one adds a tab",
+    "              (\"SANC Releases\", \"The BIR Playlist\") above the player that shows Spotify's own",
+    "              player. Empty = no tab. Anything but 22 letters/digits stops the build."
   ],
   "freeSong": {
     "url": "",
@@ -105,6 +111,10 @@
       "4c749f85d5090fc0",
       "95abf53408a0cc71"
     ]
+  },
+  "miniPlayer": {
+    "sancPlaylist": "2sDyzayXmQK1I5RWrDudns",
+    "birPlaylist": ""
   },
   "newsletter": {
     "url": "",
