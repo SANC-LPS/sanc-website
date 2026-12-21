@@ -873,7 +873,9 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   figure. **No limits on how much anyone listens**, on the site or in an
   embed, and no pause or per-visitor cap. The one safety Abe wants designed:
   playback stops when the visitor leaves the page or the embed (shipped in
-  #107). Still to decide: whether to keep a usage alarm that only tells Abe.
+  #107). **Changed 2026-12-21 (Abe, typed, after a collective member's report):**
+  playback now keeps going in the background (another tab, the tip link) and stops
+  after 2 hours hidden instead. Still to decide: whether to keep a usage alarm that only tells Abe.
 - **Cost estimate (unverified rates: 20 credits per GB, 58 MB per hour at
   128 kbps; add-on is $5.49 per 500 credits, about $10.98 per 1,000 credits;
   Personal plan, 1,000 credits a month, already topped up two or three
