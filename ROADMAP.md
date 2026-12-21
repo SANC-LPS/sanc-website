@@ -950,3 +950,18 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
   then an events list in `site.json` (title, start time, line-up as collective ids, stream link), an event page built by
   `build-merch.js`, the schedule shown on the open mic page, and tests. Never invent the stream link or the times.
 - **Done when:** Abe schedules a test event and watches it go live and end on a phone.
+
+## 27. Apple Music tab on the small player (maybe)
+
+- **Status:** BLOCKED (a possible idea only, 2026-12-21; Abe is not sure he wants it, and it needs an Apple Music link from him).
+- **The idea:** a fourth tab on the small floating player, next to SANC Releases, BIR Open Mic and The BIR Playlist, for
+  listeners who use Apple Music. The Spotify tabs play only 30-second previews for people without a Spotify account, and
+  an Apple Music tab would probably have the same limit (full songs for subscribers, previews for others). An iTunes
+  account that only holds purchased songs is not a streaming subscription, so it probably would not unlock full
+  playback. Both points are unverified (Apple's embed cannot be loaded from the cloud session).
+- **Needs from Abe:** whether he wants it at all, and the Apple Music link to use (a SANC playlist or his artist page,
+  copied from the Apple Music app with Share, then Copy Link). Never guess the link.
+- **Agent work (if he says yes):** add the link to `site.json` `miniPlayer` (validated, build stops on a bad value, like
+  the Spotify ids), add the field to `admin/config.yml`, draw the fourth tab in the tip jar script in `build-merch.js`
+  with the embed loaded only when the tab is chosen, and note it in CLAUDE.md. Check the structure; the embed itself
+  cannot be seen from the cloud session, so Abe checks it on his phone.
