@@ -412,6 +412,13 @@ function page(pg) {
     '    </div>',
     '  </div>',
     '',
+    (a.bandcampEmbed && /^[0-9]+$/.test(String(a.bandcampEmbed.albumId))
+      ? '  <section class="listen" aria-label="Listen to ' + esc(a.title) + '">\n' +
+        '    <iframe title="Bandcamp player for ' + esc(a.title) + '" loading="lazy" src="https://bandcamp.com/EmbeddedPlayer/album=' + a.bandcampEmbed.albumId +
+        '/size=large/bgcol=0d0d0b/linkcol=e8b84b/tracklist=false/artwork=small/transparent=true/" seamless>' +
+        (a.bandcampEmbed.url ? '<a href="' + esc(a.bandcampEmbed.url) + '">' + esc(a.title) + ' on Bandcamp</a>' : '') + '</iframe>\n' +
+        '  </section>\n'
+      : ''),
     '  <section class="tracks" aria-labelledby="tracks-heading">',
     '    <h2 id="tracks-heading">Track list</h2>',
     '    <ol>',
@@ -568,6 +575,8 @@ const CSS = [
   '  .credit a { color: var(--muted); }',
   '  .credit a:hover { color: var(--gold); }',
   '',
+  '  .listen { padding: 0 0 2rem; }',
+  '  .listen iframe { display: block; border: 0; width: 100%; max-width: 700px; height: 120px; margin: 0 auto; }',
   '  .tracks { padding: 2.5rem 0; border-top: 1px solid rgba(232,184,75,0.1); }',
   '  h2 {',
   "    font-family: 'Bebas Neue', sans-serif; font-size: 1.9rem; letter-spacing: 0.1em;",
