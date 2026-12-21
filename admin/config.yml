@@ -136,6 +136,12 @@ collections:
             fields:
               - {label: "URL", name: "url", widget: "string", required: false}
               - {label: "Note", name: "note", widget: "string", required: false}
+          - label: "Small player tabs (Spotify playlists)"
+            name: "miniPlayer"
+            widget: "object"
+            fields:
+              - {label: "SANC Releases playlist id", name: "sancPlaylist", widget: "string", required: false, hint: "The 22 letters and digits after /playlist/ in the Spotify link, without the ?si= part."}
+              - {label: "The BIR Playlist id", name: "birPlaylist", widget: "string", required: false, hint: "Same, for the collective's playlist."}
           - label: "Email signup (blog)"
             name: "newsletter"
             widget: "object"
