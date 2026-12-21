@@ -126,7 +126,10 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 10. Play songs on the site
 
-- **Status:** BLOCKED
+- **Status:** DONE (Abe, 2026-12-21). Songs play in-page two ways: a Bandcamp player on each album page (Great Peace,
+  Able to Enable, Pilgrim's Progress; `merch.json` `bandcampEmbed`, drawn by `build-music.js`) and the floating BIR Open Mic
+  player on every public page, with Spotify playlist tabs (`site.json` `miniPlayer`). Not tested with real audio or on a phone
+  by the agent (Abe tried it on his own phone, 2026-12-21: it worked). The original text below is kept for the record.
 - **Needs from Abe:** the decision on how songs play, and what that needs: (a)
   embed a service player (Bandcamp, Spotify or YouTube), which needs the embed
   or track URLs, or (b) self-host audio files, which needs the audio files (or
