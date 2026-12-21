@@ -54,6 +54,7 @@ because they read the same record.
   every merch fact *and* every album link, including the ones the album pages
   show. Product `status` is `live`, `coming-soon` or `retired`; only `live` and
   `coming-soon` render.
+  An album may carry `bandcampEmbed` (`albumId`, digits from Bandcamp's own embed code, and the album `url`): `build-music.js` draws a Bandcamp player on that album's page, under the Stream button and above the track list (dark colours chosen by us); no `bandcampEmbed`, no player. Do not put the Bandcamp link in `stream.bandcamp` just to show a player: any `stream` link replaces the "Spotify, Apple Music, Bandcamp..." note with a row of only the links that are filled.
 - **`music.json`** — editorial copy only: track lists, blurbs, meta
   descriptions, release dates and types, art credits, pull-quotes. It joins to
   `merch.json` on the album `id`. Titles, years and covers are **not** repeated

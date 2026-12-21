@@ -37,8 +37,8 @@ Statuses: **READY** (can be done now), **BLOCKED** (waiting on Abe),
 
 ## 2. Free song: go live
 
-- **Status:** BLOCKED
-- **Needs from Abe:** the Bandcamp free-track URL.
+- **Status:** DROPPED for now (Abe, 2026-12-21): few people download music anymore. He may replace it with a different free gift in exchange for an email address; nothing is decided. With `freeSong.url` empty the site shows no free-song button, so nothing is visible either way.
+- **Was waiting on:** the Bandcamp free-track URL.
 - **Agent work:** Set `freeSong.url`, then verify it returns 200 in
   check-links.
 - **Done when:** `freeSong.url` is set, the build shows the free-song block, and

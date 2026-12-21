@@ -38,6 +38,7 @@
       "sortOrder": 1,
       "smartUrl": "https://ffm.to/great-peace",
       "digitalUrl": "",
+      "bandcampEmbed": { "albumId": "2219183284", "url": "https://secondadamnewcreations.bandcamp.com/album/great-peace" },
       "stream": {
         "spotify": "",
         "apple": "",
@@ -57,6 +58,7 @@
       "sortOrder": 2,
       "smartUrl": "https://ffm.to/pilgrims-progress",
       "digitalUrl": "",
+      "bandcampEmbed": { "albumId": "381458424", "url": "https://secondadamnewcreations.bandcamp.com/album/pilgrims-progress" },
       "stream": {
         "spotify": "https://open.spotify.com/album/5XXFxeiHW7w2iTosPEnra1",
         "apple": "https://music.apple.com/us/album/pilgrims-progress/1710038076",
@@ -76,6 +78,7 @@
       "sortOrder": 3,
       "smartUrl": "https://ffm.to/able-to-enable",
       "digitalUrl": "",
+      "bandcampEmbed": { "albumId": "1023987624", "url": "https://secondadamnewcreations.bandcamp.com/album/able-to-enable" },
       "stream": {
         "spotify": "",
         "apple": "",
