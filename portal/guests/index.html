@@ -90,7 +90,8 @@
 
 <div class="card">
   <h2>Sign-up requests</h2>
-  <p class="hint" style="margin-top:0">Artists join at <b>/join/</b> (a page nothing links to yet). They accept the terms, give a name and email, and appear here. Approving adds them to the BIR Open Mic artists below. They are already collective members; this does not add anyone to the collective.</p>
+  <p class="hint" style="margin-top:0">Artists join at <b>/join/</b> and sign in at <b>/artist/</b>; copy either link below to send it. They accept the terms, give a name and email, and appear here. Approving adds them to the BIR Open Mic artists below. They are already collective members; this does not add anyone to the collective.</p>
+  <div class="btns" style="margin:0 0 .6rem"><button type="button" class="rm" data-act="copylink" data-url="https://secondadamnewcreations.com/join/">Copy sign-up link</button><button type="button" class="rm" data-act="copylink" data-url="https://secondadamnewcreations.com/artist/">Copy artist sign-in link</button></div>
   <div class="row" style="border-top:0"><div class="t">Sign-up is <b id="sustate">...</b></div><button type="button" class="rm" id="sutoggle">Loading</button></div>
   <div id="signups"></div>
 </div>
@@ -273,6 +274,19 @@
     if (act === 'livemailed') { // the mail link opens as normal; remember it was used
       try { window.localStorage.setItem('sanc-live-mailed:' + t.getAttribute('data-key'), '1'); } catch (e2) { /* private mode: the reminder just stays */ }
       window.setTimeout(function () { render(state); }, 300);
+      return;
+    }
+    if (act === 'copylink') {
+      var u = t.getAttribute('data-url');
+      anchor = t.getBoundingClientRect();
+      var ok = function () { say('good', 'Copied: ' + u); };
+      var fallback = function () {
+        var ta = document.createElement('textarea'); ta.value = u; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+        var good = false; try { good = document.execCommand('copy'); } catch (e3) { good = false; }
+        document.body.removeChild(ta);
+        if (good) ok(); else say('bad', 'Could not copy. The link is ' + u);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, fallback); else fallback();
       return;
     }
     if (!act || busy) return;
