@@ -991,7 +991,9 @@ function tipJarBlock(site) {
     "a.addEventListener('play',function(){if(curTab!=='mic'){tabTo('mic');}});" +
     "var chg=m.querySelector('.tj-change');if(chg){chg.addEventListener('click',function(){if(D&&D.length>1&&!busy){dk=true;change((cur+1)%D.length);}});}" +
     "if('IntersectionObserver' in window){new IntersectionObserver(function(e){away=!e[0].isIntersecting;mini();},{threshold:0}).observe(r.querySelector('.tip-jar-inner'));}else{away=true;}mini();" +
-    "function leave(){if(!a.paused){a.pause();}}document.addEventListener('visibilitychange',function(){if(document.hidden){leave();}});window.addEventListener('pagehide',leave);" +
+    "var bgT=0,BG=7200000;function leave(){if(!a.paused){a.pause();}if(curTab!=='mic'){tabTo('mic');}}" +
+    "document.addEventListener('visibilitychange',function(){if(document.hidden){if(!bgT){bgT=setTimeout(function(){bgT=0;leave();},BG);}}else if(bgT){clearTimeout(bgT);bgT=0;}});" +
+    "window.addEventListener('pagehide',function(e){if(e&&e.persisted){leave();}});" +
     "var dn=document.getElementById('tip-jar-data'),sw=r.querySelectorAll('.tip-jar-artist');if(!dn||!sw.length||!window.JSON){return;}" +
     "D=JSON.parse(dn.textContent);var os=r.querySelector('.tip-jar-onstage-name'),oth=r.querySelector('.tip-jar-others');" +
     "function stage(k){var h='',q;os.textContent=D[k].name;for(q=0;q<D.length;q++){if(q!==k){h+='<button type=\"button\" class=\"tip-jar-artist\" data-k=\"'+q+'\">'+esc(D[q].name)+'</button>';}}oth.innerHTML=h;}" +
