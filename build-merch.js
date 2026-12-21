@@ -978,7 +978,11 @@ function tipJarBlock(site) {
     "a.addEventListener('play',function(){var q=aid();if(!seen[q]){seen[q]=1;ev('play');}});var tt=r.querySelector('.tip-jar-tip');if(tt){tt.addEventListener('click',function(){ev('tip');});}" +
     "a.addEventListener('play',mini);a.addEventListener('pause',mini);a.addEventListener('loadstart',mini);" +
     "pb.addEventListener('click',function(){if(a.paused){play();}else{a.pause();}});m.querySelector('.tj-back').addEventListener('click',skipBack);m.querySelector('.tj-next').addEventListener('click',skipNext);" +
-    "m.querySelector('.tj-hide').addEventListener('click',function(){m.className=m.className+' min';});m.querySelector('.tj-tab').addEventListener('click',function(){m.className=m.className.replace(/ ?min/,'');});" +
+    "var DK='sanc-dock';function sset(v){try{if(v){window.localStorage.setItem(DK,v);}else{window.localStorage.removeItem(DK);}}catch(e){}}" +
+    "function dmin(){if(!/ min$/.test(m.className)){m.className=m.className+' min';}sset('min');}function dopen(){m.className=m.className.replace(/ min$/,'');sset('');}" +
+    "try{if(window.localStorage.getItem(DK)==='min'){dmin();}}catch(e){}" +
+    "m.querySelector('.tj-hide').addEventListener('click',dmin);m.querySelector('.tj-tab').addEventListener('click',dopen);" +
+    "c.addEventListener('click',function(){dmin();if(curTab!=='mic'){tabTo('mic');}});" +
     "var tabs=m.querySelectorAll('.tj-tabbtn'),pl=m.querySelector('.tj-pl'),bd=m.querySelector('.tj-body'),curTab='mic';" +
     "function tabTo(k,id){var q;curTab=k;for(q=0;q<tabs.length;q++){tabs[q].setAttribute('aria-selected',tabs[q].getAttribute('data-t')===k?'true':'false');}" +
     "if(k==='mic'){pl.innerHTML='';pl.hidden=true;bd.hidden=false;return;}a.pause();bd.hidden=true;pl.hidden=false;" +
